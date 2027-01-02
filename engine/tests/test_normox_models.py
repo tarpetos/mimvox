@@ -267,7 +267,7 @@ def test_a_dub_without_a_connection_fails_before_it_transcribes(hub, tmp_path, m
     monkeypatch.setattr(handlers, "_reg_job", lambda _, work, **__: jobs.append(work) or {"job": "j"})
     monkeypatch.setattr(handlers.transcribe, "run", run)
     monkeypatch.setattr(handlers.speech, "get", lambda *_: None)
-    monkeypatch.setattr(handlers.licence, "check_file", lambda _: None)
+    monkeypatch.setattr(handlers.licensing, "check_file", lambda _: None)
     (tmp_path / "talk.wav").write_bytes(b"sound")
     ctx = SimpleNamespace(emit=lambda *_, **__: None, runtime={}, data_dir=str(tmp_path / "data"))
 

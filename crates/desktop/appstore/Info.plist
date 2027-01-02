@@ -39,7 +39,7 @@
     <string>Copyright (c) 2027 tarpetos.</string>
     <key>NSMicrophoneUsageDescription</key>
     <string>Mimvox records your voice from the microphone you pick to build your voice model.</string>
-    <!-- HTTPS and the signature check of a licence only: both exempt. -->
+    <!-- HTTPS and the signature check of a license only: both exempt. -->
     <key>ITSAppUsesNonExemptEncryption</key>
     <false/>
     <key>CFBundleLocalizations</key>

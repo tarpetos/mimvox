@@ -34,13 +34,13 @@ How clearly each voice-cloning model speaks each of the 69 languages: [voice-ben
 
 Candidates that speak Ukrainian and clone a voice zero-shot (checked November 2026): **OmniVoice** (k2-fsa, 0.6B,
 646 languages, 1852 h of Ukrainian), **FireRedTTS3-Base** (24 languages, Apache-2.0, ~3B with its autoencoder) and
-Higgs Audio v3 (4B, research licence, needs SGLang/vLLM serving on Linux: not run). XTTS-v2, Chatterbox (all versions),
+Higgs Audio v3 (4B, research license, needs SGLang/vLLM serving on Linux: not run). XTTS-v2, Chatterbox (all versions),
 CosyVoice 3 and Qwen3-TTS do not speak Ukrainian; MMS-TTS and StyleTTS2-uk do not clone a voice.
 
 Test: a test voice (reference cut to 6.9 s of its English `reference.wav`), five Ukrainian sentences
 (stress homographs `замок`/`замок`, `атлас`/`атлас`, numbers, a question) and the English *The cow on the tracks*
 paragraph of the Standard preset (73 s of speech); RVC = its trained model (rmvpe, protect 0.33). WER: Whisper
-large-v3-turbo back-transcription (numbers normalised to words, so a few points of the Ukrainian WER are Whisper's
+large-v3-turbo back-transcription (numbers normalized to words, so a few points of the Ukrainian WER are Whisper's
 spelling and declension of numbers); similarity: ECAPA (speechbrain) cosine to the centroid of the speaker's 13 dataset parts,
 where the real recordings score **0.93** against each other. RTF = generation time / speech time, warm model.
 
@@ -60,7 +60,7 @@ where the real recordings score **0.93** against each other. RTF = generation ti
 - **RVC in a foreign language:** at index rate 1.0 the English-only feature index garbled the Ukrainian (WER 25 % vs
   6 %); at 0.3 the words survive and similarity drops only from 0.87 to 0.84. The engine caps the index at 0.3 for
   languages the voice was not recorded in.
-- The reference is English, so the Ukrainian carries a light English colour (OmniVoice copies the accent of the
+- The reference is English, so the Ukrainian carries a light English color (OmniVoice copies the accent of the
   reference). A 7-12 s Ukrainian clip as `reference_uk.wav` removes it.
 
 ### End to end (real engine, OmniVoice + RVC, Windows)
@@ -273,7 +273,7 @@ zero-shot voice converter gives it the timbre of the voice's reference clip. The
 (MIT); until 0.12.1 it was Seed-VC (GPL-3.0).
 
 **Chatterbox against Seed-VC** (2026-12-16, RTX 4070, 4 sentences in each of the 70 languages, one female and one male
-target voice, 10 steps against 12). Changed sounds: the difference between MMS_FA's romanised transcripts of the recording
+target voice, 10 steps against 12). Changed sounds: the difference between MMS_FA's romanized transcripts of the recording
 before and after the conversion. Wrong letters: Whisper large-v3-turbo against the text, in the 46 languages where it
 gets under 10 % wrong before the conversion. Similarity: ZONOS3's speaker embedding against the target clip.
 
@@ -300,7 +300,7 @@ the 17.7 s `reference.wav`, 43 s of dataset audio), RTX 4070 next to the running
 
 - **ECAPA hold-out**: cosine similarity (speechbrain `spkrec-ecapa-voxceleb`) to 25 s of the owner's dataset audio that
   is in neither reference clip; the main speaker-similarity score. **ECAPA uk**: to the 11 s Ukrainian clip.
-  **WavLM-SV**: `microsoft/wavlm-base-plus-sv` to the dataset audio (it favours kNN-VC, which is built on WavLM features,
+  **WavLM-SV**: `microsoft/wavlm-base-plus-sv` to the dataset audio (it favors kNN-VC, which is built on WavLM features,
   and conversions from `reference.wav`, a crop of that audio).
 - **WER**: Whisper large-v3-turbo / Whisper base (the weaker model is more sensitive), language forced to English.
 - **non-EN %**: 100 x (1 - Whisper turbo's English language probability), an accent proxy: the non-English mass of
@@ -319,7 +319,7 @@ the 17.7 s `reference.wav`, 43 s of dataset audio), RTX 4070 next to the running
 | kNN-VC (WavLM-Large, prematched HiFi-GAN) | uk 11 s | 0.390 | 0.567 | 0.895 | 0 / 4.9 | 0.04 | 3.03 | 0.02 | 1.5 GB |
 | kNN-VC | main 17.7 s | 0.358 | 0.303 | 0.893 | 0 / 4.1 | 0.01 | 3.13 | 0.01 | 1.7 GB |
 | kNN-VC | uk + 43 s dataset* | 0.323 | 0.312 | 0.916 | 0 / 2.4 | 0.02 | 3.21 | 0.03 | 2.2 GB |
-| OpenVoice V2 tone colour converter (tau 0.3) | uk 11 s | 0.192 | 0.211 | 0.751 | 2.5 / 0 | 0.01 | 3.91 | 0.03 | 0.4 GB |
+| OpenVoice V2 tone color converter (tau 0.3) | uk 11 s | 0.192 | 0.211 | 0.751 | 2.5 / 0 | 0.01 | 3.91 | 0.03 | 0.4 GB |
 | OpenVoice V2 | main 17.7 s | 0.117 | 0.083 | 0.771 | 0 / 0 | 0.01 | 3.80 | 0.01 | 0.4 GB |
 
 \* that target contains the hold-out audio, so its hold-out score is not independent (and still lower).
@@ -493,7 +493,7 @@ End to end through the real engine process (JSON lines, imported voice from real
 | Step | Measured |
 | --- | --- |
 | Engine start until both models are ready | about **31-38 s** |
-| `voices.warm` of a trained voice (conditioning and RVC model) | about **13-22 s**, nothing else needed afterwards |
+| `voices.warm` of a trained voice (conditioning and RVC model) | about **13-22 s**, nothing else needed afterward |
 | Generate three sentences (two segments, about 15 s of speech), quality *best*, voice warm | first chunk **5.4-6.5 s**, all done in **15.8-16.5 s** |
 | Same, quality *fast* | first chunk about **5.0 s**, all done in about **13.2 s** |
 | Hand-over to training (`train.start` answers) | about **1.5 s**; both models report `loading` until the job ends |
@@ -510,7 +510,7 @@ Other findings:
   chunk finishes playing after the next one is ready, as long as generation runs at about real time (1.05-1.4x).
 - The first phrase after the app starts is slower than the rest: the models are loading (about 50 s at start-up).
 - While a voice is being trained the speech models are unloaded to give the GPU to training; they reload in about 50 s
-  afterwards.
+  afterward.
 
 ### Voice similarity (IndexTTS)
 

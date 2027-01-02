@@ -276,7 +276,7 @@ pub struct Hello {
     /// Installed but turned off.
     #[serde(default)]
     pub components_off: Vec<String>,
-    /// Installed but left out in Commercial mode: their licences forbid commercial use.
+    /// Installed but left out in Commercial mode: their licenses forbid commercial use.
     #[serde(default)]
     pub components_blocked: Vec<String>,
     /// The installed voice-cloning models, OmniVoice first.
@@ -293,9 +293,9 @@ pub struct Hello {
     pub clip_languages: Vec<String>,
     #[serde(default)]
     pub commercial: bool,
-    /// The licence of Commercial mode, as in `MVX-0427193`.
-    #[serde(default)]
-    pub licence: Option<String>,
+    /// The license of Commercial mode, as in `MVX-0427193`.
+    #[serde(rename = "licence", default)]
+    pub license: Option<String>,
     /// The `ready` data exactly as the engine sent it.
     #[serde(skip)]
     pub raw: Value,
@@ -1522,8 +1522,8 @@ pub struct WatermarkProgress {
 /// A part of the file; `licence` is null for speech made in Personal mode, and an error when it is missing.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Mark {
-    #[serde(deserialize_with = "Option::deserialize")]
-    pub licence: Option<String>,
+    #[serde(rename = "licence", deserialize_with = "Option::deserialize")]
+    pub license: Option<String>,
     pub start: f32,
     pub end: f32,
 }
@@ -1533,8 +1533,8 @@ pub struct WatermarkDone {
     pub found: bool,
     /// False with `found`: only the file's tag says Mimvox.
     pub readable: bool,
-    #[serde(default, deserialize_with = "de::string_or_none")]
-    pub licence: Option<String>,
+    #[serde(rename = "licence", default, deserialize_with = "de::string_or_none")]
+    pub license: Option<String>,
     /// What the file's comment names. Anybody can write one, so it proves nothing.
     #[serde(default, deserialize_with = "de::string_or_none")]
     pub tag: Option<String>,
@@ -1719,9 +1719,9 @@ pub struct BookSummary {
     pub output_format: Option<String>,
     #[serde(default, deserialize_with = "de::u32_or_zero")]
     pub words: u32,
-    /// The licence it is read under (`MVX-0427193`); `None`: Personal mode.
-    #[serde(default)]
-    pub licence: Option<String>,
+    /// The license it is read under (`MVX-0427193`); `None`: Personal mode.
+    #[serde(rename = "licence", default)]
+    pub license: Option<String>,
     #[serde(default)]
     pub error: Option<EngineError>,
     #[serde(flatten)]
@@ -2042,9 +2042,9 @@ pub struct OutputEntry {
     /// Redub: the language a dub was spoken in.
     #[serde(default)]
     pub to: Option<String>,
-    /// The licence it was made under (`MVX-0427193`).
-    #[serde(default)]
-    pub licence: Option<String>,
+    /// The license it was made under (`MVX-0427193`).
+    #[serde(rename = "licence", default)]
+    pub license: Option<String>,
     /// `None` for a file that is not a result of Mimvox.
     #[serde(default)]
     pub ai_generated: Option<bool>,
@@ -2053,7 +2053,7 @@ pub struct OutputEntry {
 impl OutputEntry {
     /// Speech made in Personal mode, which Commercial mode does not export.
     pub fn personal(&self) -> bool {
-        self.ai_generated == Some(true) && self.licence.is_none()
+        self.ai_generated == Some(true) && self.license.is_none()
     }
 }
 
@@ -2222,9 +2222,9 @@ mod tests {
         let done = event("watermark.done", data);
         assert_eq!(done.job(), Some("job-7"));
         let EngineEvent::WatermarkDone { done, .. } = done else { panic!("{done:?}") };
-        assert!(done.found && done.readable && done.licence.is_none() && done.tag.is_none());
-        assert_eq!(done.marks[0], Mark { licence: Some("MVX-0427193".into()), start: 0.0, end: 61.5 });
-        assert_eq!((done.marks[1].licence.as_deref(), done.seconds), (None, 90.2));
+        assert!(done.found && done.readable && done.license.is_none() && done.tag.is_none());
+        assert_eq!(done.marks[0], Mark { license: Some("MVX-0427193".into()), start: 0.0, end: 61.5 });
+        assert_eq!((done.marks[1].license.as_deref(), done.seconds), (None, 90.2));
 
         let error = event("watermark.error", json!({ "code": "cancelled", "message": "Stopped." }));
         assert_eq!(error.job(), Some("job-7"));
@@ -2255,6 +2255,6 @@ mod tests {
         let unread = event("watermark.done", json!({ "found": true, "marks": [] }));
         assert!(matches!(unread, EngineEvent::Other(_)), "an answer that leaves out what it found is not one");
         let bare = json!({ "found": true, "readable": true, "marks": [{ "start": 0, "end": 60 }] });
-        assert!(matches!(event("watermark.done", bare), EngineEvent::Other(_)), "no licence field is not Personal");
+        assert!(matches!(event("watermark.done", bare), EngineEvent::Other(_)), "no license field is not Personal");
     }
 }

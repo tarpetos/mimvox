@@ -550,7 +550,7 @@ pub fn settle(s: &mut AppState) -> bool {
     if restart_when_idle(s) {
         return true;
     }
-    let wanted = super::settings::shows_sizes(s) || super::onboarding::shows_sizes(s) || super::licence::shows_sizes(s);
+    let wanted = super::settings::shows_sizes(s) || super::onboarding::shows_sizes(s) || super::license::shows_sizes(s);
     let wanted = wanted || super::nomodel::shows_sizes(s);
     if !wanted || s.setup.sizes_asked || running(s) || s.relocate.busy() || s.shell.scripted() {
         return false;
@@ -631,7 +631,7 @@ fn start_with(s: &mut AppState, mut more: Vec<OsString>, adding: Option<String>,
         return;
     }
     more.extend(for_receiver(s));
-    *CANCELLED.lock().unwrap_or_else(|e| e.into_inner()) = false;
+    *CANCELED.lock().unwrap_or_else(|e| e.into_inner()) = false;
     stop_measuring();
     // Setup may update the engine's environment, and Windows refuses to replace files a running engine holds open.
     if !keeps_engine(s, adding.as_deref())
@@ -823,7 +823,7 @@ fn tidy_progress(line: &str) -> Option<String> {
     Some(out)
 }
 
-/// The text without terminal colour codes (`ESC [ ... m` and the like).
+/// The text without terminal color codes (`ESC [ ... m` and the like).
 fn strip_ansi(line: &str) -> String {
     let mut out = String::with_capacity(line.len());
     let mut chars = line.chars().peekable();
@@ -937,10 +937,10 @@ fn on_event(s: &mut AppState, v: &Value) {
 fn on_exit(s: &mut AppState, code: Option<i32>, signal: Option<i32>) {
     if s.setup.phase == Phase::Running {
         // Ended without its final report: stopped, or failed before the steps (the log says why).
-        let cancelled = std::mem::take(&mut *CANCELLED.lock().unwrap_or_else(|e| e.into_inner()));
+        let canceled = std::mem::take(&mut *CANCELED.lock().unwrap_or_else(|e| e.into_inner()));
         s.setup.phase = match code {
             Some(0) => Phase::Finished(true),
-            _ if cancelled => Phase::Stopped,
+            _ if canceled => Phase::Stopped,
             _ => {
                 s.setup.log.push_back(match (code, signal) {
                     (Some(c), _) => format!("Setup ended with exit code {c}."),
@@ -1003,11 +1003,11 @@ pub fn cancel(_s: &mut AppState) {
 }
 
 /// Cancel was pressed, so the end of the process is not a crash.
-static CANCELLED: Mutex<bool> = Mutex::new(false);
+static CANCELED: Mutex<bool> = Mutex::new(false);
 
 /// Called on Cancel and by `main` when the app closes.
 pub fn stop_on_exit() {
-    *CANCELLED.lock().unwrap_or_else(|e| e.into_inner()) = true;
+    *CANCELED.lock().unwrap_or_else(|e| e.into_inner()) = true;
     #[cfg(feature = "appstore")]
     crate::weights::CANCEL.store(true, std::sync::atomic::Ordering::Relaxed);
     stop_measuring();
@@ -1820,7 +1820,7 @@ mod tests {
             }
             assert!(!no_model(&s) && unchosen(&s).is_none());
             let none = can_go_without(&s);
-            assert_eq!(none, cloud && !crate::flavour::APP_STORE);
+            assert_eq!(none, cloud && !crate::flavor::APP_STORE);
             let rows = boxes(&shown(s));
             let omnivoice = rows.iter().position(|b| b.name == "OmniVoice · non-commercial use only").unwrap();
             assert_eq!(
@@ -1832,7 +1832,7 @@ mod tests {
             let is_model =
                 |name: &str| SPEECH_MODELS.iter().any(|id| name.starts_with(&component(id).unwrap().label()));
             assert_eq!(ticked.iter().filter(|name| is_model(name)).count(), 1, "{ticked:?}");
-            assert!(crate::flavour::APP_STORE || ticked.contains(&"Translation"), "{ticked:?}");
+            assert!(crate::flavor::APP_STORE || ticked.contains(&"Translation"), "{ticked:?}");
             let only: Vec<_> = rows.iter().filter(|b| b.name.contains("non-commercial")).map(|b| &b.name).collect();
             assert_eq!(only, ["OmniVoice · non-commercial use only", "Ukrainian speech · non-commercial use only"]);
             let above = &rows[omnivoice - 1];

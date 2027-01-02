@@ -18,8 +18,8 @@ import types
 from pathlib import Path
 
 
-class Cancelled(Exception):
-    """Raised inside an op by :meth:`Worker.check_cancel` after the engine cancelled it."""
+class Canceled(Exception):
+    """Raised inside an op by :meth:`Worker.check_cancel` after the engine canceled it."""
 
 
 class OpError(Exception):
@@ -462,7 +462,7 @@ class Worker:
         self.idle = list(idle)
         self.exec = concurrent.futures.ThreadPoolExecutor(max_workers=threads, thread_name_prefix="op")
         self._send_lock = threading.Lock()
-        self._cancelled = set()
+        self._canceled = set()
         self._op = threading.local() if threads > 1 else types.SimpleNamespace()
         self._busy = 0
         self._running, self._running_lock = 0, threading.Lock()
@@ -496,8 +496,8 @@ class Worker:
 
     # op thread
     def check_cancel(self):
-        if self.current is not None and self.current in self._cancelled:
-            raise Cancelled
+        if self.current is not None and self.current in self._canceled:
+            raise Canceled
 
     def progress(self, payload):
         self.send({"id": self.current, "progress": payload})
@@ -547,7 +547,7 @@ class Worker:
         if op == "cancel":
             rid = req.get("id", self.current)
             if rid is not None:
-                self._cancelled.add(rid)
+                self._canceled.add(rid)
             return
         self._busy += 1
         self._disarm_idle()
@@ -573,7 +573,7 @@ class Worker:
             gpu_fence()
             result = fn(req)
             self.send({"id": rid, "ok": True, "result": result if isinstance(result, dict) else {}})
-        except Cancelled:
+        except Canceled:
             self.send({"id": rid, "ok": False, "code": "cancelled", "error": "cancelled"})
         except OpError as exc:
             self.send(
@@ -617,7 +617,7 @@ class Worker:
             if self.trim:
                 self._trimmer.after_op()
             self.current = None
-            self._cancelled.discard(rid)
+            self._canceled.discard(rid)
 
     def _disarm_idle(self):
         for t in self._timers:

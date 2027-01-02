@@ -15,27 +15,27 @@ shop in any of them.
 | Copyright | 2027 Taras Hevlich |
 | Support address | <https://hevlich.com/mimvox/app-store-support> |
 | Privacy policy | <https://hevlich.com/mimvox/privacy> |
-| Licence agreement | Custom: the text of `APP-STORE-LICENSE.md` |
+| License agreement | Custom: the text of `APP-STORE-LICENSE.md` |
 
 ## App Privacy answers
 
 | Data | Collected | Linked to the person | Tracking | Use |
 | --- | --- | --- | --- | --- |
-| Purchase history | Yes: the signed record of the commercial licence | No | No | App functionality |
-| Email address | Yes, only of those who sign in with a licence from the website | Yes | No | App functionality |
-| Name | Yes, only with a licence from the website: it is in the licence | Yes | No | App functionality |
-| Device ID | Yes: a random number for the Mac, only with a licence from the website | Yes | No | App functionality |
+| Purchase history | Yes: the signed record of the commercial license | No | No | App functionality |
+| Email address | Yes, only of those who sign in with a license from the website | Yes | No | App functionality |
+| Name | Yes, only with a license from the website: it is in the license | Yes | No | App functionality |
+| Device ID | Yes: a random number for the Mac, only with a license from the website | Yes | No | App functionality |
 | Everything else | No | | | |
 
 ## In-app purchase
 
 | Field | Value |
 | --- | --- |
-| Reference name | Commercial licence |
+| Reference name | Commercial license |
 | Product id | `com.hevlich.mimvox.commercial` |
 | Type | Non-consumable, Family Sharing off |
 | Price | $29.99 (Apple's price tier; other countries get Apple's equivalent) |
-| Display name (35) | Commercial licence |
+| Display name (35) | Commercial license |
 | Description (55) | Use Mimvox for paid work. One payment, no end date. |
 | Display name, Ukrainian | Комерційна ліцензія |
 | Description, Ukrainian | Mimvox для платної роботи. Один платіж, назавжди. |
@@ -77,7 +77,7 @@ Everything runs on your Mac.
 >
 > FREE FOR PERSONAL USE
 > Every feature is free for non-commercial use, without limits. If you want to sell what you make, the commercial
-> licence is a single in-app purchase. Some voice models may not be used commercially; the app greys them out for you.
+> license is a single in-app purchase. Some voice models may not be used commercially; the app grays them out for you.
 >
 > Use only your own voice, or the voice of a person who allowed it. All speech from Mimvox carries an inaudible mark that
 > shows where it came from.

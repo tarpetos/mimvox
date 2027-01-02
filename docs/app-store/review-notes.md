@@ -19,29 +19,29 @@ here: the test address and its code stay out of the repository.
 
 4. External services: everything runs on the Mac. Only model data (weights) is downloaded, after the user asks for it, from
    Hugging Face and three other hosts, checked by SHA-256. No code is downloaded: all programs and Python code are in
-   the app. Our server hevlich.com is asked only about licences (see below).
+   the app. Our server hevlich.com is asked only about licenses (see below).
 
 5. Regions: the app works the same everywhere.
 
-6. Regulated content or third-party material: does not apply. The models are used under their open licences, listed in
+6. Regulated content or third-party material: does not apply. The models are used under their open licenses, listed in
    Settings, Third-party notices.
 
-Consent: the licence terms make the user answer for the consent of every person whose voice they clone, and the form
+Consent: the license terms make the user answer for the consent of every person whose voice they clone, and the form
 that imports a trained voice asks them to confirm it. All generated speech carries an inaudible mark, and Settings,
 Check a file finds it.
 
 In-app purchase (com.hevlich.mimvox.commercial): press "Commercial" at the top of the window; the dialog shows the price
 and the Buy button. All features are free for personal use. The purchase lets people sell what they make. In Commercial
-mode OmniVoice and two smaller parts are grey, because their authors do not allow commercial use. So please install
+mode OmniVoice and two smaller parts are gray, because their authors do not allow commercial use. So please install
 ZONOS3-Mini as well (Settings, Modules) to generate speech in Commercial mode.
 
-The purchase is unlocked by StoreKit alone and works offline. Afterwards our server gives the buyer a licence number. It is
-only a label written into the files they make, not a key in this app. A buyer can also save a licence file, to use the
+The purchase is unlocked by StoreKit alone and works offline. Afterward our server gives the buyer a license number. It is
+only a label written into the files they make, not a key in this app. A buyer can also save a license file, to use the
 same purchase in the version of Mimvox for other systems.
 
-Licences bought outside the app (guideline 3.1.3(b)): customers who already own the same licence can sign in with their
-email address and a code from an email. The same licence is sold in the app as the in-app purchase, and the app's
-purchase screen does not name or link to any other way to buy. To try it: Commercial, "I already have a licence", address <test address>,
+Licenses bought outside the app (guideline 3.1.3(b)): customers who already own the same license can sign in with their
+email address and a code from an email. The same license is sold in the app as the in-app purchase, and the app's
+purchase screen does not name or link to any other way to buy. To try it: Commercial, "I already have a license", address <test address>,
 Send code, code <code>.
 
 Sandbox: the local API (off by default) is why the app has the incoming connections entitlement; it answers on this Mac
@@ -52,7 +52,7 @@ only unless the user changes that.
 # Shot list for the recording
 
 By an owner, on a Mac with the newest macOS, with the processed build from TestFlight, on a user account that never had
-Mimvox, and with a purchase history that has no commercial licence. Do Not Disturb on, nothing private on the screen.
+Mimvox, and with a purchase history that has no commercial license. Do Not Disturb on, nothing private on the screen.
 Cut the waiting out of downloads.
 
 1. Open Mimvox from the Applications folder. The first screen; choose OmniVoice and ZONOS3-Mini; Download.
@@ -61,9 +61,9 @@ Cut the waiting out of downloads.
 4. Book: open a short text and let it read two sentences.
 5. Translate & dub: a 20-second video into another language.
 6. Convert voice, then Train: start it, show the progress, cancel.
-7. Commercial: the dialog with the price, Buy, Apple's sheet, the rules, the switch on Commercial, OmniVoice grey.
-8. Generate one sentence with ZONOS3-Mini. Settings, Commercial licence, Check a file: the number is found.
-9. Settings, Commercial licence: the number, Save licence file. Restore purchases is in the Commercial dialog before the
+7. Commercial: the dialog with the price, Buy, Apple's sheet, the rules, the switch on Commercial, OmniVoice gray.
+8. Generate one sentence with ZONOS3-Mini. Settings, Commercial license, Check a file: the number is found.
+9. Settings, Commercial license: the number, Save license file. Restore purchases is in the Commercial dialog before the
    purchase: show it once before step 7.
 10. Settings, Terms and privacy: open each of the four.
-11. "I already have a licence": show the form, without sending.
+11. "I already have a license": show the form, without sending.

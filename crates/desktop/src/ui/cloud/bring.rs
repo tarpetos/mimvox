@@ -10,8 +10,8 @@ use crate::state::AppState;
 use crate::ui::away::shelf::Shelf;
 use crate::ui::away::{self, fetch};
 use crate::ui::queue::{self, Away, Item, Kind, Phase};
-use crate::ui::{history, licence, redub, trash};
-use mimvox_licence::cloud::{Made, State, wav_ms};
+use crate::ui::{history, license, redub, trash};
+use mimvox_license::cloud::{Made, State, wav_ms};
 use serde_json::{Value, json};
 use std::io;
 use std::path::Path;
@@ -206,7 +206,7 @@ impl Placing {
             is_dub: item.kind == Kind::Dub,
             voice: (item.voice_id.clone(), item.voice.clone()),
             source: text.unwrap_or(&item.text).to_owned(),
-            label: licence::label(s),
+            label: license::label(s),
             takes_less,
         })
     }
@@ -384,12 +384,12 @@ fn has_kept(s: &mut AppState, id: u64, kept: Kept) {
             known.gone = Some(over.failed.unwrap_or_else(|| t("cloud.gone")));
             return note(s, id, |away| {
                 (away.phase, away.held) = (Phase::Joining, None);
-                (away.cancelling, away.fault) = (false, None);
+                (away.canceling, away.fault) = (false, None);
             });
         }
     }
     note(s, id, |away| {
-        (away.cancelling, away.fault) = (false, None);
+        (away.canceling, away.fault) = (false, None);
         // The server keeps what is not here.
         away.unreported &= over.reports && is_all_here;
     });

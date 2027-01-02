@@ -44,7 +44,7 @@ const GROUPS = [
     ["studio", "Studio: change voices, music and effects"],
   ]],
   ["Paid work", [
-    ["commercial-mode", "Commercial mode and the licence"],
+    ["commercial-mode", "Commercial mode and the license"],
     ["ai-mark", "The mark in generated speech and Check a file"],
   ]],
   ["Other programs and computers", [

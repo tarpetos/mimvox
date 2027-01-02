@@ -9,7 +9,7 @@ use crate::state::AppState;
 use crate::ui::away::shelf::{Count, Shelf};
 use crate::ui::away::{self, pack};
 use crate::ui::queue::{Away, Item, Phase};
-use mimvox_licence::cloud::{MAX_FILE, Recipe, State};
+use mimvox_license::cloud::{MAX_FILE, Recipe, State};
 use std::io;
 
 /// No price counts the search for the speakers yet: such a book is made on this computer.

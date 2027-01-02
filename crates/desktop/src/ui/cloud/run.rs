@@ -9,11 +9,11 @@ use crate::i18n::{t, tf};
 use crate::state::AppState;
 use crate::ui::away::{self, pack, recordings};
 use crate::ui::components::Tone;
-use crate::ui::licence::{self, Item as Asset};
+use crate::ui::license::{self, Item as Asset};
 use crate::ui::queue::{self, Away, Item, Kind, Phase, Status};
 use crate::ui::shell::{self, EngineStatus};
-use mimvox_licence::cloud::client::Refused;
-use mimvox_licence::cloud::{self, Created, FileIn, Kind as JobKind, Link, MAX_FILE, NewJob, Proof, State, View};
+use mimvox_license::cloud::client::Refused;
+use mimvox_license::cloud::{self, Created, FileIn, Kind as JobKind, Link, MAX_FILE, NewJob, Proof, State, View};
 use std::io;
 
 /// Changes the item's job, and saves the queue only when that changed something.
@@ -31,21 +31,21 @@ pub(super) fn note(s: &mut AppState, id: u64, change: impl FnOnce(&mut Away)) {
     }
 }
 
-/// The job's own licence is not the one here now: no request about it can be sent.
-pub(super) fn is_of_another_licence(s: &AppState, away: &Away) -> bool {
-    away.licence.is_none() || away.licence.as_deref() != licence::id(s)
+/// The job's own license is not the one here now: no request about it can be sent.
+pub(super) fn is_of_another_license(s: &AppState, away: &Away) -> bool {
+    away.license.is_none() || away.license.as_deref() != license::id(s)
 }
 
-/// The chapters of a book are paid for one by one: its job is never left to another licence.
-fn waits_for_licence(s: &AppState, id: u64) -> bool {
+/// The chapters of a book are paid for one by one: its job is never left to another license.
+fn waits_for_license(s: &AppState, id: u64) -> bool {
     let is_taken = |item: &Item| item.kind == Kind::Book && item.away.as_ref().is_some_and(|away| away.job.is_some());
     s.queue.get(id).is_some_and(is_taken)
 }
 
-/// The book's job was sent under a licence that is not here: it can only wait or be removed.
+/// The book's job was sent under a license that is not here: it can only wait or be removed.
 pub(super) fn is_stranded(s: &AppState, item: &Item) -> bool {
-    let is_foreign = item.away.as_ref().is_some_and(|away| is_of_another_licence(s, away));
-    is_foreign && !licence::reading(s) && item.made_elsewhere() && waits_for_licence(s, item.id)
+    let is_foreign = item.away.as_ref().is_some_and(|away| is_of_another_license(s, away));
+    is_foreign && !license::reading(s) && item.made_elsewhere() && waits_for_license(s, item.id)
 }
 
 /// Does what the item needs next, if anything can be done now.
@@ -65,17 +65,17 @@ pub(super) fn step(s: &mut AppState, id: u64) {
         }
         return;
     }
-    if is_of_another_licence(s, away) {
+    if is_of_another_license(s, away) {
         if !s.relocate.busy() && is_step_free(s, &item) && begun::takes(s, &item) {
             return;
         }
-        if away.cancelling && !waits_for_licence(s, id) {
+        if away.canceling && !waits_for_license(s, id) {
             return goes_on(s, id);
         }
-        note(s, id, |away| away.held = Some(t("cloud.no_licence")));
+        note(s, id, |away| away.held = Some(t("cloud.no_license")));
         return;
     }
-    if away.cancelling {
+    if away.canceling {
         return call_off(s, &item, away);
     }
     if s.relocate.busy() {
@@ -111,7 +111,7 @@ pub(super) fn hold(s: &mut AppState, id: u64, why: String) {
 /// Says once, where the user pressed, why the item is not sent yet or not at all.
 pub(super) fn says_silence(s: &mut AppState, id: u64) {
     let Some(away) = s.queue.get(id).and_then(|item| item.away.as_ref()) else { return };
-    let why = away.fault.clone().or_else(|| away.held.clone().filter(|_| !away.cancelling));
+    let why = away.fault.clone().or_else(|| away.held.clone().filter(|_| !away.canceling));
     if let Some(why) = why
         && known(s, id).is_some_and(|known| std::mem::take(&mut known.is_silent))
     {
@@ -145,10 +145,10 @@ enum May {
 /// Whether credits may be spent on the item: what Speak asks before it makes anything, for this voice and model.
 fn may_take(s: &AppState, item: &Item, away: &Away) -> May {
     if !super::usable(s) {
-        let comes_back = licence::comes_back(s);
-        return if comes_back { May::Later(t("licence.unconfirmed")) } else { May::Never(t("cloud.commercial_only")) };
+        let comes_back = license::comes_back(s);
+        return if comes_back { May::Later(t("license.unconfirmed")) } else { May::Never(t("cloud.commercial_only")) };
     }
-    if let Some(why) = licence::personal_only(s, Asset::Model(&away.model)) {
+    if let Some(why) = license::personal_only(s, Asset::Model(&away.model)) {
         return May::Never(why);
     }
     let Some(voice) = s.shell.voices.iter().find(|voice| voice.id == item.voice_id) else {
@@ -158,11 +158,11 @@ fn may_take(s: &AppState, item: &Item, away: &Away) -> May {
             May::Later(engine_wait(s))
         };
     };
-    if licence::personal_only(s, Asset::Voice(voice)).is_some() {
-        return May::Never(t("licence.choose_voice"));
+    if license::personal_only(s, Asset::Voice(voice)).is_some() {
+        return May::Never(t("license.choose_voice"));
     }
-    if licence::origin_open(s, &voice.id) {
-        return May::Never(t("licence.origin_refused"));
+    if license::origin_open(s, &voice.id) {
+        return May::Never(t("license.origin_refused"));
     }
     May::Yes
 }
@@ -394,9 +394,9 @@ fn may_start(s: &mut AppState, id: u64, away: &Away) -> bool {
     false
 }
 
-/// The licence may have been replaced while its job was asked for.
-fn took_balance(s: &mut AppState, licence: &str, balance: i64) {
-    if licence::id(s) == Some(licence) {
+/// The license may have been replaced while its job was asked for.
+fn took_balance(s: &mut AppState, license: &str, balance: i64) {
+    if license::id(s) == Some(license) {
         super::took(s, balance);
     }
 }
@@ -412,7 +412,7 @@ fn take(s: &mut AppState, id: u64, away: &Away) {
     if is_first && away.checked && !s.queue.is_check_saved(&away.reference) {
         return;
     }
-    if is_first && !away.checked && !away.cancelling {
+    if is_first && !away.checked && !away.canceling {
         return desk::run(
             s,
             At::Step(id),
@@ -436,8 +436,8 @@ fn take(s: &mut AppState, id: u64, away: &Away) {
 
 fn ask_for_job(cloud: &dyn Cloud, folder: &FullPath, away: Away) -> Result<(String, Created), Untaken> {
     let pack = pack::agreed(folder).map_err(Untaken::NoFiles)?;
-    let licence = away.licence.unwrap_or_default();
-    let proof = desk::proof_of(cloud, &licence).map_err(Untaken::Unheard)?;
+    let license = away.license.unwrap_or_default();
+    let proof = desk::proof_of(cloud, &license).map_err(Untaken::Unheard)?;
     let files = pack.files.iter().map(|file| FileIn { name: file.name.clone(), bytes: file.bytes }).collect();
     let job = NewJob {
         proof,
@@ -451,7 +451,7 @@ fn ask_for_job(cloud: &dyn Cloud, folder: &FullPath, away: Away) -> Result<(Stri
         language: pack.draft.language,
         files,
     };
-    cloud.take(&job).map(|created| (licence, created)).map_err(|why| Untaken::Unheard(why.into()))
+    cloud.take(&job).map(|created| (license, created)).map_err(|why| Untaken::Unheard(why.into()))
 }
 
 /// `may_exist`: the server may have made the job before this answer.
@@ -463,8 +463,8 @@ fn took(s: &mut AppState, id: u64, taken: Result<(String, Created), Untaken>, ma
         _ => None,
     };
     let why = match taken {
-        Ok((licence, created)) => {
-            took_balance(s, &licence, created.balance);
+        Ok((license, created)) => {
+            took_balance(s, &license, created.balance);
             let is_new = away.job.as_ref() != Some(&created.job);
             // The server gives links only for a job that was never started.
             let unstarted = never.filter(|_| !created.uploads.is_empty());
@@ -486,7 +486,7 @@ fn took(s: &mut AppState, id: u64, taken: Result<(String, Created), Untaken>, ma
             }
             if let Some(why) = unstarted {
                 give_up(s, id, why);
-            } else if away.job.is_none() && !away.cancelling {
+            } else if away.job.is_none() && !away.canceling {
                 let said = if item.kind == Kind::Book { t("cloud.book_sent") } else { t("cloud.sent") };
                 let cost = super::credits(away.credits.into());
                 shell::toast(s, Tone::Success, format!("{said} {cost}"));
@@ -499,27 +499,27 @@ fn took(s: &mut AppState, id: u64, taken: Result<(String, Created), Untaken>, ma
             let why = no_files(s, id);
             return give_up(s, id, why);
         }
-        Err(Untaken::Unheard(Unheard::AnotherLicence)) if away.cancelling && !waits_for_licence(s, id) => {
+        Err(Untaken::Unheard(Unheard::AnotherLicense)) if away.canceling && !waits_for_license(s, id) => {
             return goes_on(s, id);
         }
-        Err(Untaken::Unheard(why @ Unheard::AnotherLicence)) => return hold(s, id, texts::unheard(&why)),
+        Err(Untaken::Unheard(why @ Unheard::AnotherLicense)) => return hold(s, id, texts::unheard(&why)),
         Err(Untaken::Unheard(Unheard::Refused(why))) => why,
     };
     eprintln!("mimvox: the cloud did not take a job: {why:?}");
     // The user is told at once that a row was not sent, and has it back.
     if away.was.is_some() && away.job.is_none() && !may_exist && wire::is_unsent(&why) {
         let why = if why == Refused::Busy { t("cloud.balance_busy") } else { t("cloud.balance_held") };
-        return ends(s, id, Over { failed: (!away.cancelling).then_some(why), ..Over::default() });
+        return ends(s, id, Over { failed: (!away.canceling).then_some(why), ..Over::default() });
     }
-    if let (Refused::NoCredits { balance }, Some(licence)) = (&why, &away.licence) {
-        took_balance(s, licence, *balance);
+    if let (Refused::NoCredits { balance }, Some(license)) = (&why, &away.license) {
+        took_balance(s, license, *balance);
     }
     let asks_again = match &why {
         why if wire::is_malformed(why) => return give_up(s, id, texts::refused(why)),
         Refused::Unreachable(_) | Refused::Busy => true,
-        Refused::Revoked if away.cancelling && away.job.is_none() => false,
-        // The licence comes first at the server: this says nothing about a job that is paid for. Each can be reversed.
-        Refused::NotActive | Refused::NotALicence | Refused::Revoked | Refused::Closed => may_exist,
+        Refused::Revoked if away.canceling && away.job.is_none() => false,
+        // The license comes first at the server: this says nothing about a job that is paid for. Each can be reversed.
+        Refused::NotActive | Refused::NotALicense | Refused::Revoked | Refused::Closed => may_exist,
         _ => false,
     };
     if asks_again {
@@ -532,7 +532,7 @@ fn took(s: &mut AppState, id: u64, taken: Result<(String, Created), Untaken>, ma
     if away.job.is_some() {
         return give_up(s, id, texts::refused(&why));
     }
-    let failed = (!away.cancelling).then(|| never.unwrap_or_else(|| texts::refused(&why)));
+    let failed = (!away.canceling).then(|| never.unwrap_or_else(|| texts::refused(&why)));
     ends(s, id, Over { failed, ..Over::default() });
 }
 
@@ -593,7 +593,7 @@ fn uploaded(s: &mut AppState, id: u64, sent: Sent) {
     }
 }
 
-/// Asks about a job in the name of the licence that pays for it.
+/// Asks about a job in the name of the license that pays for it.
 fn ask<T: Send + 'static>(
     s: &mut AppState,
     at: At,
@@ -601,8 +601,8 @@ fn ask<T: Send + 'static>(
     request: impl FnOnce(&dyn Cloud, &Proof) -> Result<T, Refused> + Send + 'static,
     then: impl FnOnce(&mut AppState, Result<T, Unheard>) + Send + 'static,
 ) {
-    let licence = s.queue.get(id).and_then(|item| item.away.as_ref()?.licence.clone()).unwrap_or_default();
-    desk::run(s, at, move |cloud, _| Ok(request(cloud, &desk::proof_of(cloud, &licence)?)?), then);
+    let license = s.queue.get(id).and_then(|item| item.away.as_ref()?.license.clone()).unwrap_or_default();
+    desk::run(s, at, move |cloud, _| Ok(request(cloud, &desk::proof_of(cloud, &license)?)?), then);
 }
 
 fn begin_job(s: &mut AppState, id: u64, job: String) {
@@ -613,7 +613,7 @@ fn begun(s: &mut AppState, id: u64, view: Result<View, Unheard>) {
     match view {
         Ok(view) => {
             let lacks_files = view.state == State::Uploading;
-            let is_started = !lacks_files && !matches!(view.state, State::Failed | State::Cancelled);
+            let is_started = !lacks_files && !matches!(view.state, State::Failed | State::Canceled);
             note(s, id, |away| {
                 away.phase = if is_started { Phase::Starting } else { away.phase };
                 (away.pct, away.held) = (0.0, None);
@@ -628,9 +628,9 @@ fn begun(s: &mut AppState, id: u64, view: Result<View, Unheard>) {
         Err(Unheard::Refused(why)) if wire::is_malformed(&why) => give_up(s, id, texts::refused(&why)),
         Err(Unheard::Refused(why @ (Refused::NoCredits { .. } | Refused::PriceChanged | Refused::TooMany))) => {
             eprintln!("mimvox: the cloud did not start a job: {why:?}");
-            let licence = s.queue.get(id).and_then(|item| item.away.as_ref()?.licence.clone());
-            if let (Refused::NoCredits { balance }, Some(licence)) = (&why, licence) {
-                took_balance(s, &licence, *balance);
+            let license = s.queue.get(id).and_then(|item| item.away.as_ref()?.license.clone());
+            if let (Refused::NoCredits { balance }, Some(license)) = (&why, license) {
+                took_balance(s, &license, *balance);
             }
             if why == Refused::PriceChanged {
                 super::ask_prices_again(s);
@@ -684,9 +684,9 @@ pub(super) fn cancel(s: &mut AppState, id: u64) {
     }
     let Some(item) = s.queue.get(id).cloned() else { return };
     s.cloud.desk.known(&item).step.stop();
-    note(s, id, |away| (away.cancelling, away.held) = (true, None));
-    // Until the licence is read, its link would drop the answer.
-    if !licence::reading(s) {
+    note(s, id, |away| (away.canceling, away.held) = (true, None));
+    // Until the license is read, its link would drop the answer.
+    if !license::reading(s) {
         step(s, id);
     }
 }
@@ -702,18 +702,18 @@ pub(super) fn discard(s: &mut AppState, id: u64) {
     }
 }
 
-/// The app cannot go on with the job: it is cancelled, so that its credits come back, and the item fails.
+/// The app cannot go on with the job: it is canceled, so that its credits come back, and the item fails.
 pub(super) fn give_up(s: &mut AppState, id: u64, why: String) {
     let Some(away) = s.queue.get(id).and_then(|item| item.away.as_ref()) else { return };
     if away.job.is_none() {
-        let failed = (!away.cancelling).then_some(why);
+        let failed = (!away.canceling).then_some(why);
         return ends(s, id, Over { failed, ..Over::default() });
     }
-    if away.cancelling {
+    if away.canceling {
         return;
     }
     note(s, id, |away| {
-        (away.cancelling, away.fault) = (true, Some(why));
+        (away.canceling, away.fault) = (true, Some(why));
     });
 }
 
@@ -737,7 +737,7 @@ fn call_off(s: &mut AppState, item: &Item, away: &Away) {
 fn called_off(s: &mut AppState, id: u64, view: Result<View, Unheard>) {
     let why = match view {
         Ok(view) => {
-            if !matches!(view.state, State::Done | State::Failed | State::Cancelled) {
+            if !matches!(view.state, State::Done | State::Failed | State::Canceled) {
                 wait_with_word(s, id, None);
             }
             return follow::apply(s, id, view);
@@ -745,22 +745,22 @@ fn called_off(s: &mut AppState, id: u64, view: Result<View, Unheard>) {
         Err(why) => why,
     };
     // The job was done before, as `wait` has said meanwhile: its result is fetched.
-    if s.queue.get(id).and_then(|item| item.away.as_ref()).is_none_or(|away| !away.cancelling) {
+    if s.queue.get(id).and_then(|item| item.away.as_ref()).is_none_or(|away| !away.canceling) {
         return;
     }
     match why {
-        Unheard::AnotherLicence if !waits_for_licence(s, id) => goes_on(s, id),
+        Unheard::AnotherLicense if !waits_for_license(s, id) => goes_on(s, id),
         Unheard::Refused(Refused::NotFound) if !is_book(s, id) && away::holds(s, id) => {
-            note(s, id, |away| away.cancelling = false);
+            note(s, id, |away| away.canceling = false);
             bring::gone(s, id, t("cloud.gone"));
         }
         Unheard::Refused(why @ (Refused::NotFound | Refused::Revoked)) => {
-            // Nobody says that a job of a revoked licence was not made.
+            // Nobody says that a job of a revoked license was not made.
             note(s, id, |away| away.was = away.was.take().filter(|_| away.starting || why == Refused::NotFound));
             ends(s, id, Over::default());
         }
         why => {
-            eprintln!("mimvox: a job was not cancelled in the cloud: {why:?}");
+            eprintln!("mimvox: a job was not canceled in the cloud: {why:?}");
             wait_with_word(s, id, Some(texts::unheard(&why)));
         }
     }
@@ -770,7 +770,7 @@ fn is_book(s: &AppState, id: u64) -> bool {
     s.queue.get(id).is_some_and(|item| item.kind == Kind::Book)
 }
 
-/// Ends the cancelled item here, which is all that can be done without the job's licence.
+/// Ends the canceled item here, which is all that can be done without the job's license.
 fn goes_on(s: &mut AppState, id: u64) {
     let note = s.queue.get(id).and_then(|item| item.away.as_ref()).and_then(|away| match away.job {
         Some(_) => Some(t("cloud.goes_on")),
@@ -924,7 +924,7 @@ fn report(s: &mut AppState, item: &Item, away: &Away) {
         clear(s, id, if is_placed { away::Why::Placed } else { away::Why::Unused });
         s.cloud.desk.known(item).is_cleared = true;
     }
-    if is_of_another_licence(s, away) {
+    if is_of_another_license(s, away) {
         return;
     }
     if !s.cloud.desk.known(item).word.is_free(now) {
@@ -934,7 +934,7 @@ fn report(s: &mut AppState, item: &Item, away: &Away) {
         let is_over = match &told {
             Ok(()) | Err(Unheard::Refused(Refused::NotFound | Refused::Revoked)) => true,
             Err(Unheard::Refused(why)) => wire::is_malformed(why),
-            Err(Unheard::AnotherLicence) => false,
+            Err(Unheard::AnotherLicense) => false,
         };
         if !is_over {
             wait_with_word(s, id, None);

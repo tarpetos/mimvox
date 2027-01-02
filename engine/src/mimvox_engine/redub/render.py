@@ -1,6 +1,6 @@
 """Redub rendering: ``convert`` (RVC over the original audio) and ``respeak`` (TTS per transcript segment).
 
-Runs on the engine loop with the numpy and ffmpeg work on the IO pool; cancel by cancelling the awaiting task."""
+Runs on the engine loop with the numpy and ffmpeg work on the IO pool; cancel by canceling the awaiting task."""
 
 from __future__ import annotations
 

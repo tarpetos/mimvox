@@ -51,8 +51,8 @@ talk it into sending texts and voices to a stranger's computer. They are refused
 - `timeout_s` counts the time in the queue too: a call never lasts longer than it says. A tool that waits past it
   answers with the job, which goes on: `state` `running`, or `waiting` with `ahead` (the jobs before it), `queue_paused`
   (the queue is held in the app) and a `message` with what to do next. With `reason` `licence` it waits for the commercial
-  licence, with `cloud` until the cloud has read that book for the app ([The queue](09-http-api.md#the-queue)).
-- Cancelling a tool call cancels its job (`tts.cancel`, `voices.design_cancel`, `voices.media_cancel`, `book.cast_cancel`,
+  license, with `cloud` until the cloud has read that book for the app ([The queue](09-http-api.md#the-queue)).
+- Canceling a tool call cancels its job (`tts.cancel`, `voices.design_cancel`, `voices.media_cancel`, `book.cast_cancel`,
   `redub.cancel` or `video.cancel`), or takes it out of the queue.
 - **`job_status`** without `job` is `GET /queue`; with it, `started` is what the job's method answered, for a job that
   waited known from its turn on. **`cancel_job`** is `DELETE /queue/{job}`, so it reaches only jobs sent with `queue`.
@@ -101,4 +101,4 @@ talk it into sending texts and voices to a stranger's computer. They are refused
 - Template `mimvox://file/{path}`: any file `GET /files` serves. `resources/read` returns it (base64 `blob`; text for
   `.txt`, `.srt`, `.vtt`, `.sbv`, `.json`) up to 32 MB; larger files are refused with a hint to use `download_file`.
 
-The consent and licence rules of the API apply unchanged.
+The consent and license rules of the API apply unchanged.

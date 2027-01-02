@@ -18,7 +18,7 @@ const PIPE: usize = 1 << 18;
 /// Another card of this computer: an engine that sees only that card, behind the same connection as another computer.
 pub struct Card {
     cfg: EngineConfig,
-    /// The licence that the engine of this link runs under.
+    /// The license that the engine of this link runs under.
     commercial: Option<u32>,
     engine: Option<(DropGuard, JoinHandle<()>)>,
 }

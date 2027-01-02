@@ -9,7 +9,7 @@ use super::components::{
     segmented_help, status_dot,
 };
 use super::lang;
-use super::licence::{self, Item};
+use super::license::{self, Item};
 use super::playbar;
 use super::queue::{self, QueueState, listen};
 use super::shell::{self, EngineStatus, VoiceInfo};
@@ -375,8 +375,8 @@ pub(crate) fn note_reference(s: &mut AppState, voice_id: &str, lang: &str, used:
     }
 }
 
-pub(crate) fn active_is_greyed(s: &AppState) -> bool {
-    shell::active_voice(s).is_some_and(|v| licence::personal_only(s, Item::Voice(v)).is_some())
+pub(crate) fn active_is_grayed(s: &AppState) -> bool {
+    shell::active_voice(s).is_some_and(|v| license::personal_only(s, Item::Voice(v)).is_some())
 }
 
 fn cannot_add(s: &AppState) -> Option<String> {
@@ -387,7 +387,7 @@ fn cannot_add(s: &AppState) -> Option<String> {
         let voices_unknown = matches!(s.shell.engine, EngineStatus::Idle | EngineStatus::Starting { .. });
         return Some(if voices_unknown { t("speak.wait_engine") } else { t("speak.add_voice_first") });
     }
-    active_is_greyed(s).then(|| t("licence.choose_voice"))
+    active_is_grayed(s).then(|| t("license.choose_voice"))
 }
 
 pub fn generate(s: &mut AppState) {
@@ -405,7 +405,7 @@ pub(super) fn go_on(s: &mut AppState, pressed: chooser::Pressed) {
         shell::toast(s, Tone::Warning, why);
         return;
     }
-    if licence::asks_origin_of_active(s) {
+    if license::asks_origin_of_active(s) {
         return;
     }
     if shell::active_voice(s).is_none() {
@@ -518,7 +518,7 @@ fn shows_places(s: &AppState) -> bool {
 fn request(s: &AppState, is_cloud: bool) -> Option<(queue::New, String)> {
     let text = s.speak.text.text.trim().to_owned();
     let voice = shell::active_voice(s)?.clone();
-    if text.is_empty() || cannot_add(s).is_some() || licence::origin_open(s, &voice.id) {
+    if text.is_empty() || cannot_add(s).is_some() || license::origin_open(s, &voice.id) {
         return None;
     }
     let lang = language(s);
@@ -611,7 +611,7 @@ fn load_voice(s: &mut AppState, item: &queue::Item) -> bool {
         shell::toast(s, Tone::Warning, tf("queue.speak_keeps_voice", &[("voice", &item.voice)]));
         return false;
     };
-    if let Some(why) = licence::personal_only(s, Item::Voice(voice)) {
+    if let Some(why) = license::personal_only(s, Item::Voice(voice)) {
         shell::toast(s, Tone::Warning, why);
         return false;
     }
@@ -805,7 +805,7 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                         (s.shell.now - a.started) as f32
                     }),
                     created: super::history::now_unix(),
-                    personal: licence::makes_personal(s),
+                    personal: license::makes_personal(s),
                 };
                 if let Some(e) = take.elapsed_s.filter(|_| done.duration_s >= SPEED_SAMPLE_S) {
                     super::book::note_speed(s, a.preset.clone(), e / done.duration_s);
@@ -1251,7 +1251,7 @@ pub(super) fn queue_time(s: &AppState) -> Option<String> {
         .queue
         .items
         .iter()
-        .filter(|i| i.away.is_none() && !queue::waits_for_licence(s, i))
+        .filter(|i| i.away.is_none() && !queue::waits_for_license(s, i))
         .filter_map(|i| {
             if i.book.is_some() {
                 let open = matches!(i.status, queue::Status::Waiting | queue::Status::Running);
@@ -1570,7 +1570,7 @@ pub(crate) fn style_language(s: &AppState) -> String {
 
 /// The saved choice, off where HolosTTS cannot be used.
 pub(crate) fn exact_stress(s: &AppState) -> bool {
-    s.speak.exact_stress && licence::personal_only(s, Item::Model("holos")).is_none()
+    s.speak.exact_stress && license::personal_only(s, Item::Model("holos")).is_none()
 }
 
 pub(crate) fn exact_ukrainian(s: &AppState) -> bool {
@@ -1703,7 +1703,7 @@ pub fn model(s: &AppState) -> String {
 }
 
 pub(super) fn usable(s: &AppState, id: &str) -> bool {
-    licence::personal_only(s, Item::Model(id)).is_none()
+    license::personal_only(s, Item::Model(id)).is_none()
 }
 
 /// The Model choice for text in `code`, of the place that reads it: Auto when the chosen model does not speak it, is
@@ -1926,11 +1926,11 @@ pub(super) fn cloud_row(s: &AppState, id: &str, code: &str, parts: Option<&[u64]
 pub(super) fn offered_models(s: &AppState, holos_offered: bool) -> Vec<String> {
     let holos = holos_offered.then(|| "holos".to_owned());
     let all = holos.into_iter().chain(["auto".to_owned()]).chain(s.shell.speech_models.iter().map(|m| m.id.clone()));
-    let (usable, greyed): (Vec<_>, Vec<_>) = all.partition(|id| usable(s, id));
+    let (usable, grayed): (Vec<_>, Vec<_>) = all.partition(|id| usable(s, id));
     let (sold, unsold): (Vec<_>, Vec<_>) =
         voicemodels::listed(s).partition(|m| m.fits && voicemodels::state(s, m).is_ok());
     let ids = |models: Vec<&protocol::MissingModel>| models.into_iter().map(|m| m.id.clone()).collect::<Vec<_>>();
-    [usable, ids(sold), greyed, ids(unsold)].concat()
+    [usable, ids(sold), grayed, ids(unsold)].concat()
 }
 
 pub fn model_overlay(s: &AppState, p: Palette) -> Option<El> {
@@ -1952,7 +1952,7 @@ pub fn model_overlay(s: &AppState, p: Palette) -> Option<El> {
             return model_item(s, p, key, &id, &code, on, list, deaf.map_or(Ok(pick), Err));
         }
         let missing = || voicemodels::missing(s, &id).and_then(|_| voicemodels::heavy(s, &id));
-        let pick = licence::personal_only(s, Item::Model(&id)).or_else(missing).map_or(Ok(pick), Err);
+        let pick = license::personal_only(s, Item::Model(&id)).or_else(missing).map_or(Ok(pick), Err);
         model_item(s, p, key, &id, &code, on, List::Here, pick)
     });
     Some(model_menu(
@@ -1995,7 +1995,7 @@ pub(super) fn model_menu(
         .shadow(18.0, 50.0, p.shadow)
         .backdrop_blur(28.0)
         .min_h(0.0)
-        // A press on a greyed model stays here: it would reach the scrim and close the menu.
+        // A press on a grayed model stays here: it would reach the scrim and close the menu.
         .on_press(|_: &mut AppState| {})
         .anchored_fit(anchor, side, Align::End, 8.0)
         .transition(rune::Transition::scale(0.98))
@@ -2103,7 +2103,7 @@ pub(super) fn model_item(
                     row()
                         .gap(6.0)
                         .center_y()
-                        .child(name.opacity(if why.is_some() { licence::GREYED } else { 1.0 }))
+                        .child(name.opacity(if why.is_some() { license::GRAYED } else { 1.0 }))
                         .children(clear)
                         .children(heavy)
                         .children(speed)
@@ -2153,7 +2153,7 @@ fn take_choices(s: &mut AppState, was: &Value) {
         return;
     }
     s.speak.in_cloud = false;
-    // A greyed choice reads as Auto already, and comes back in Personal mode.
+    // A grayed choice reads as Auto already, and comes back in Personal mode.
     if model != "auto" || usable(s, &s.speak.model) {
         (s.speak.model, s.speak.model_dirty) = (model, true);
     }
@@ -2560,7 +2560,7 @@ fn take_row(s: &AppState, p: Palette, take: &Take) -> El {
         duration_s: take.duration_s,
         ..Default::default()
     };
-    let why = licence::personal_only(s, Item::Result { personal: take.personal });
+    let why = license::personal_only(s, Item::Result { personal: take.personal });
     let export = super::formats::export_button(p, menu, true, why.clone());
     glass_card(p)
         .key(format!("take{id}"))
@@ -2578,7 +2578,7 @@ fn take_row(s: &AppState, p: Palette, take: &Take) -> El {
                             .key("take-name")
                             .font(ty::LABEL)
                             .color(p.text)
-                            .opacity(if why.is_some() { licence::GREYED } else { 1.0 })
+                            .opacity(if why.is_some() { license::GRAYED } else { 1.0 })
                             .truncate(),
                     )
                     .child(
@@ -2588,7 +2588,7 @@ fn take_row(s: &AppState, p: Palette, take: &Take) -> El {
                             .gap(8.0)
                             .center_y()
                             .child(text(meta).font(ty::CAPTION).color(p.text_faint))
-                            .children(why.map(|why| licence::personal_note(p, format!("take-personal{id}"), why))),
+                            .children(why.map(|why| license::personal_note(p, format!("take-personal{id}"), why))),
                     ),
             ),
         )
@@ -2834,7 +2834,7 @@ pub(super) fn scene_sent(s: &mut AppState, phase: queue::Phase) {
     scene_where_menu(s);
     s.speak.text = TextEdit::new(format!("{SAMPLE} ").repeat(2_000 / SAMPLE.len() + 1));
     cloud::demo(s);
-    cloud::demo_supply(s, Some(mimvox_licence::cloud::Supply { workers: 0, usual_s: None }));
+    cloud::demo_supply(s, Some(mimvox_license::cloud::Supply { workers: 0, usual_s: None }));
     pick_place(s, Where::Cloud { tier: 0 });
     s.speak.chooser.choosing = false;
     if let Ok((new, _)) = cloud_job(s) {
@@ -3571,11 +3571,11 @@ mod load_tests {
     #[test]
     fn a_voice_the_mode_does_not_allow_is_not_chosen_and_the_reason_is_said() {
         let (mut s, item) = item_of(|_| {});
-        licence::demo(&mut s, true, true);
+        license::demo(&mut s, true, true);
         s.shell.voices[0].not_commercial = true;
         load_item(&mut s, &item);
         assert_eq!(s.shell.active_voice.as_deref(), Some("pro"));
-        assert_eq!(s.shell.toasts.last().unwrap().text, t("licence.why_voice"));
+        assert_eq!(s.shell.toasts.last().unwrap().text, t("license.why_voice"));
     }
 
     fn window(s: AppState) -> rune::runtime::Runtime<AppState> {
@@ -3595,14 +3595,14 @@ mod load_tests {
                     set_language(s, lang);
                     s.speak.model = "chatterbox".into();
                 });
-                licence::demo(&mut s, true, true);
+                license::demo(&mut s, true, true);
                 s.shell.voices[0].origin_unknown = true;
                 s.speak.languages = [("pro", "uk"), ("me", "pl")].map(|(v, l)| (v.to_owned(), l.to_owned())).into();
                 s.speak.exact_stress = true;
                 load_item(&mut s, &item);
                 assert_eq!(s.shell.active_voice.as_deref(), Some("pro"), "nothing is chosen before the answer");
                 let mut rt = window(s);
-                rt.click(&format!("licence-{answer}"));
+                rt.click(&format!("license-{answer}"));
                 let mut s = rt.state;
                 let of = |s: &AppState, id: &str| s.speak.languages.get(id).cloned();
                 assert_eq!(
@@ -3636,7 +3636,7 @@ mod load_tests {
         let mut s = AppState::default();
         foreign(&mut s);
         assert!(s.speak.native_accent && accent_applies(&s, "en"));
-        licence::demo(&mut s, true, true);
+        license::demo(&mut s, true, true);
         s.shell.speech_models.clear();
         s.shell.voices[0].origin_unknown = true;
         s.shell.voices.push(VoiceInfo { id: "english".into(), references: vec!["en".into()], ..Default::default() });
@@ -3799,7 +3799,7 @@ mod load_tests {
                 (s.speak.exact_stress, s.speak.model) = (true, model.into());
             });
             assert_eq!(item.params["exact_stress"], true);
-            licence::demo(&mut s, true, true);
+            license::demo(&mut s, true, true);
             load_item(&mut s, &item);
             let params = again(&mut s);
             assert_eq!((&params["model"], &params["exact_stress"]), (&json!("auto"), &json!(false)), "{model}");
@@ -3821,7 +3821,7 @@ mod load_tests {
             model.languages.retain(|l| l != "de");
         };
         let forbidden: fn(&mut AppState) = |s| {
-            licence::demo(s, true, true);
+            license::demo(s, true, true);
             s.shell.blocked = vec!["voxcpm".into()];
         };
         for (n, change) in [gone, removed, silent, forbidden].into_iter().enumerate() {
@@ -3905,7 +3905,7 @@ mod queue_tests {
             (model, new.params["exact_stress"].clone())
         };
         assert_eq!(asked(&s), ("omnivoice".into(), json!(true)));
-        licence::demo(&mut s, true, true);
+        license::demo(&mut s, true, true);
         assert_eq!(asked(&s), ("zonos".into(), json!(false)));
     }
 
@@ -3916,7 +3916,7 @@ mod queue_tests {
         let no_engine: fn(&mut AppState) =
             |s| s.shell.set_engine(EngineStatus::Stopped { code: None, detail: Said::default() });
         let unknown_origin: fn(&mut AppState) = |s| {
-            licence::demo(s, true, true);
+            license::demo(s, true, true);
             s.shell.voices.iter_mut().for_each(|v| v.origin_unknown = true);
         };
         for (n, change) in [empty, no_voice, no_engine, unknown_origin].into_iter().enumerate() {
@@ -4119,7 +4119,7 @@ pub(super) mod away_tests {
     use super::*;
     use crate::i18n::{Lang, set_for_thread};
     use crate::ui::cloud::chooser::tests::{ORDER_CHANGED, asks_in_the_menu, says_why};
-    use mimvox_licence::cloud::Supply;
+    use mimvox_license::cloud::Supply;
     use rune::runtime::{Env, Runtime};
 
     pub const PRICE_CHANGED: &str = "The price changed. Choose again.";
@@ -4269,7 +4269,7 @@ pub(super) mod away_tests {
         };
         assert!(before.len() > 3);
         assert_eq!(bar(cloud::demo_closed), before);
-        assert_eq!(bar(licence::demo_none), before, "the cloud is open, and there is no licence");
+        assert_eq!(bar(license::demo_none), before, "the cloud is open, and there is no license");
     }
 
     #[test]
@@ -4371,7 +4371,7 @@ pub(super) mod away_tests {
     fn in_personal_mode_the_menu_has_no_credits_and_says_why() {
         let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
         let mut s = ready(&one_part(56_000));
-        licence::demo(&mut s, true, false);
+        license::demo(&mut s, true, false);
         let mut rt = window(s);
         assert_eq!(said(&rt, "where"), ["This computer"]);
         click(&mut rt, "where");
@@ -4666,7 +4666,7 @@ pub(super) mod away_tests {
     }
 
     #[test]
-    fn small_is_greyed_where_this_computer_cannot_run_it_and_very_heavy_where_it_can() {
+    fn small_is_grayed_where_this_computer_cannot_run_it_and_very_heavy_where_it_can() {
         let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
         const NEEDS: &str = "It needs Linux and an NVIDIA H100-class graphics card.";
         const UNFIT: &str = "Needs Linux and a very large graphics card.";
@@ -4945,12 +4945,12 @@ pub(super) mod away_tests {
     }
 
     #[test]
-    fn a_model_that_can_be_picked_stands_before_the_greyed_ones() {
+    fn a_model_that_can_be_picked_stands_before_the_grayed_ones() {
         let mut s = small("Hello.");
         assert_eq!(offered_models(&s, false).last().unwrap(), "zonos_small", "this computer cannot run it");
         s.shell.speech_models_missing[0].fits = true;
         assert_eq!(offered_models(&s, false).iter().rev().take(2).collect::<Vec<_>>(), ["omnivoice", "zonos_small"]);
-        licence::demo_none(&mut s);
+        license::demo_none(&mut s);
         assert_eq!(offered_models(&s, false).last().unwrap(), "zonos_small");
     }
 
@@ -5117,7 +5117,7 @@ pub(super) mod away_tests {
             generate(&mut s);
             assert!(s.queue.items.is_empty());
             let rt = window(s);
-            assert_eq!((has(&rt, "cloud-consent"), has(&rt, "licence-origin-yes")), (false, question));
+            assert_eq!((has(&rt, "cloud-consent"), has(&rt, "license-origin-yes")), (false, question));
         }
     }
 
@@ -5172,7 +5172,7 @@ pub(super) mod away_tests {
     fn a_yes_checks_everything_again() {
         let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
         for (change, toast) in [
-            ((|s| s.shell.voices[0].not_commercial = true) as fn(&mut AppState), t("licence.choose_voice")),
+            ((|s| s.shell.voices[0].not_commercial = true) as fn(&mut AppState), t("license.choose_voice")),
             (raise_the_price, PRICE_CHANGED.to_owned()),
             (|s| s.cloud.prices = None, PRICE_CHANGED.to_owned()),
         ] {
@@ -5244,7 +5244,7 @@ pub(super) mod away_tests {
     fn where_the_cloud_is_not_offered_nothing_is_asked() {
         let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
         for (change, has_place, items) in [
-            ((|s| licence::demo(s, true, false)) as fn(&mut AppState), true, vec!["here"]),
+            ((|s| license::demo(s, true, false)) as fn(&mut AppState), true, vec!["here"]),
             (cloud::demo_closed, false, vec!["here"]),
             (|s| s.speak.text = TextEdit::new(one_part(1_999)), true, vec![]),
         ] {
@@ -5658,7 +5658,7 @@ pub(super) mod away_tests {
     fn what_is_gone_at_the_click_sends_nothing() {
         type Change = fn(&mut AppState);
         let cases: [(Change, &str); 2] = [
-            (|s| licence::demo(s, true, false), "The cloud works in Commercial mode only."),
+            (|s| license::demo(s, true, false), "The cloud works in Commercial mode only."),
             (|s| s.cloud.prices.as_mut().unwrap().rows.clear(), &t("cloud.no_model")),
         ];
         for (change, why) in cases {
@@ -5914,8 +5914,8 @@ mod text_tests {
         assert!(!texts.contains(&line), "{texts:?}");
     }
 
-    /// Whether the stress button is greyed out with this selection of a Ukrainian text.
-    fn stress_greyed(text: &str, anchor: usize, focus: usize) -> bool {
+    /// Whether the stress button is grayed out with this selection of a Ukrainian text.
+    fn stress_grayed(text: &str, anchor: usize, focus: usize) -> bool {
         let mut s = AppState::default();
         scene_language_uk(&mut s);
         s.speak.text = TextEdit::new(text);
@@ -5935,17 +5935,17 @@ mod text_tests {
     }
 
     #[test]
-    fn the_stress_button_is_greyed_out_without_a_target_vowel() {
+    fn the_stress_button_is_grayed_out_without_a_target_vowel() {
         let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
         for (text, anchor, focus) in [("О", 0, 0), ("взгляд", 6, 6), ("мука", 0, 4)] {
-            assert!(stress_greyed(text, anchor, focus), "{text} {anchor}..{focus}");
+            assert!(stress_grayed(text, anchor, focus), "{text} {anchor}..{focus}");
         }
     }
 
     #[test]
-    fn the_stress_button_is_greyed_out_where_the_edit_would_read_wrong() {
+    fn the_stress_button_is_grayed_out_where_the_edit_would_read_wrong() {
         let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
-        assert!(stress_greyed("аˊ+о", 0, 0));
+        assert!(stress_grayed("аˊ+о", 0, 0));
     }
 
     #[test]
@@ -5953,7 +5953,7 @@ mod text_tests {
         let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
         // Before the `у` of `2угол`, then before its `о`.
         for caret in [1, 5] {
-            assert!(!stress_greyed("2угол", caret, caret), "caret at {caret}");
+            assert!(!stress_grayed("2угол", caret, caret), "caret at {caret}");
         }
     }
 
@@ -6277,7 +6277,7 @@ mod undo_tests {
         assert_eq!(t.text, "From a file.\n\nSecond paragraph.");
     }
 
-    /// `мука` with the `у` selected backwards, after the Stress action.
+    /// `мука` with the `у` selected backward, after the Stress action.
     fn stressed_muka() -> TextEdit {
         let mut t = TextEdit::new("мука");
         t.set_selection(4, 2);
@@ -6312,7 +6312,7 @@ mod undo_tests {
 
     #[test]
     fn a_moved_stress_keeps_the_selection_through_undo_and_redo() {
-        // The `а` of `з+амОк`, selected backwards, after a `+` that goes and before a capital that is lowercased.
+        // The `а` of `з+амОк`, selected backward, after a `+` that goes and before a capital that is lowercased.
         let mut t = TextEdit::new("з+амОк");
         t.set_selection(5, 3);
         stress_vowel(&mut t);
@@ -6342,7 +6342,7 @@ mod undo_tests {
 
     #[test]
     fn a_removed_stress_keeps_the_selection_through_undo_and_redo() {
-        // `+а́` selected backwards, before a capital that is lowercased with it.
+        // `+а́` selected backward, before a capital that is lowercased with it.
         let mut t = TextEdit::new("з+а\u{301}мОк");
         t.set_selection(7, 2);
         stress_vowel(&mut t);

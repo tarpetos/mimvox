@@ -1,7 +1,7 @@
 use crate::state::AppState;
 use rune::{Color, Cx, Spring, TextStyle};
 
-/// Also sets the default text colour on `cx`, so plain text is readable without an explicit colour.
+/// Also sets the default text color on `cx`, so plain text is readable without an explicit color.
 pub fn palette(_s: &AppState, cx: &mut Cx<AppState>) -> Palette {
     let p = Palette::new();
     cx.foreground(p.text);
@@ -28,7 +28,7 @@ pub struct Palette {
     pub text: Color,
     pub text_dim: Color,
     pub text_faint: Color,
-    /// Text drawn on an accent-coloured surface.
+    /// Text drawn on an accent-colored surface.
     pub on_accent: Color,
     pub accent: Color,
     pub accent_top: Color,
@@ -40,9 +40,9 @@ pub struct Palette {
     pub bad: Color,
     pub shadow: Color,
     pub shadow_soft: Color,
-    /// Inner specular highlight along a glass edge (inset shadow colour).
+    /// Inner specular highlight along a glass edge (inset shadow color).
     pub highlight: Color,
-    /// Base tint of accent-coloured glass (primary button, active tab lens).
+    /// Base tint of accent-colored glass (primary button, active tab lens).
     pub lens: Color,
     /// The other computers that help, beside the accent of this one.
     pub helpers: [Color; 6],

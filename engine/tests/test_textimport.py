@@ -227,7 +227,7 @@ def test_bad_requests(tmp_path, import_book):
 
 
 def long_book(n_words=9000):
-    words = ["river", "garden", "window", "morning", "letter", "harbour", "candle", "winter", "station", "orchard"]
+    words = ["river", "garden", "window", "morning", "letter", "harbor", "candle", "winter", "station", "orchard"]
     paras, total, i = [], 0, 0
     while total < n_words:
         s = " ".join(words[(i + k) % len(words)] for k in range(12))

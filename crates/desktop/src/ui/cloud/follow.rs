@@ -5,8 +5,8 @@ use super::{bring, run, texts, wire};
 use crate::i18n::t;
 use crate::state::AppState;
 use crate::ui::queue::{Away, Item, Kind, Phase};
-use crate::ui::{licence, shell};
-use mimvox_licence::cloud::{Fault, MAX_FILE, Seen, State, View};
+use crate::ui::{license, shell};
+use mimvox_license::cloud::{Fault, MAX_FILE, Seen, State, View};
 
 /// A smaller step of the bar is not worth saving the queue for.
 const STEP: f32 = 0.005;
@@ -21,7 +21,7 @@ const HELD: f64 = 1.0;
 /// Asks for the news of every job, unless that is being asked already.
 pub(super) fn wait(s: &mut AppState) {
     let now = shell::clock_now(s);
-    let Some(licence) = licence::id(s).map(str::to_owned) else { return };
+    let Some(license) = license::id(s).map(str::to_owned) else { return };
     if !s.cloud.desk.wait.is_free(now) {
         return;
     }
@@ -45,7 +45,7 @@ pub(super) fn wait(s: &mut AppState) {
     }
     if !seen.is_empty() {
         s.cloud.desk.wait_began = now;
-        let ask = move |cloud: &dyn Cloud| Ok(cloud.wait(&desk::proof_of(cloud, &licence)?, &seen)?);
+        let ask = move |cloud: &dyn Cloud| Ok(cloud.wait(&desk::proof_of(cloud, &license)?, &seen)?);
         desk::run(s, At::Wait, move |cloud, _| ask(cloud), heard);
     }
 }
@@ -62,7 +62,7 @@ fn followed(s: &mut AppState) -> Vec<(u64, Seen)> {
     let (mut followed, mut stuck) = (Vec::new(), Vec::new());
     for item in open {
         let Some(away) = &item.away else { continue };
-        let Some(job) = away.job.clone().filter(|_| !run::is_of_another_licence(s, away)) else { continue };
+        let Some(job) = away.job.clone().filter(|_| !run::is_of_another_license(s, away)) else { continue };
         let known = s.cloud.desk.known(&item);
         if is_followed(away, known) {
             let is_stuck = away.held.is_some() || known.step.is_late(now);
@@ -119,8 +119,8 @@ pub(super) fn heard(s: &mut AppState, views: Result<Vec<View>, Unheard>) {
 /// A server that stops can answer so too: only the second such answer in a row is believed.
 fn give_up_unknown(s: &mut AppState, views: &[View]) {
     for (id, asked) in followed(s) {
-        let is_cancelled = s.queue.get(id).and_then(|item| item.away.as_ref()).is_none_or(|away| away.cancelling);
-        let is_unknown = !is_cancelled && !views.iter().any(|view| view.job == asked.job);
+        let is_canceled = s.queue.get(id).and_then(|item| item.away.as_ref()).is_none_or(|away| away.canceling);
+        let is_unknown = !is_canceled && !views.iter().any(|view| view.job == asked.job);
         let was_asked = |known: &mut Known| known.state.is_none() && known.asked == Some((asked.seq, asked.after));
         if !is_unknown || !run::known(s, id).is_some_and(was_asked) {
             continue;
@@ -144,8 +144,8 @@ fn is_awaited(s: &mut AppState, id: u64) -> bool {
 pub(super) fn apply(s: &mut AppState, id: u64, view: View) {
     let Some(item) = s.queue.get(id).filter(|item| item.made_elsewhere()).cloned() else { return };
     let Some(away) = &item.away else { return };
-    let has_ended = matches!(view.state, State::Done | State::Failed | State::Cancelled);
-    if !run::is_of_another_licence(s, away) {
+    let has_ended = matches!(view.state, State::Done | State::Failed | State::Canceled);
+    if !run::is_of_another_license(s, away) {
         super::took(s, view.balance);
         if has_ended && view.seq != away.seq {
             super::ask_again(s);
@@ -190,11 +190,11 @@ pub(super) fn apply(s: &mut AppState, id: u64, view: View) {
         eprintln!("mimvox: the cloud charged {} credits for a job of {}", view.charged, away.credits);
     }
     let is_missing = known.missing().is_some();
-    let has_failed = matches!(view.state, State::Failed | State::Cancelled);
-    // A row whose job was not started, or was cancelled, and all its credits are back.
+    let has_failed = matches!(view.state, State::Failed | State::Canceled);
+    // A row whose job was not started, or was canceled, and all its credits are back.
     let was_not_started =
         view.error.as_ref().is_some_and(|fault| matches!(fault.code.as_str(), "not_started" | "no_card"));
-    let is_row = away.was.is_some() && (!away.starting || view.state == State::Cancelled || was_not_started);
+    let is_row = away.was.is_some() && (!away.starting || view.state == State::Canceled || was_not_started);
     let is_unmade = has_failed && is_row && known.listed.is_empty() && view.returned >= away.credits;
     if view.state == State::Uploading {
         (known.links, known.all_sent) = (None, false);
@@ -211,8 +211,8 @@ pub(super) fn apply(s: &mut AppState, id: u64, view: View) {
         State::Starting | State::Making | State::Unknown | State::Done => Phase::Fetching,
         _ if is_unmade => away.phase,
         // What was made of a book is paid for and still to be fetched.
-        State::Failed | State::Cancelled if is_book => Phase::Fetching,
-        State::Failed | State::Cancelled => away.phase,
+        State::Failed | State::Canceled if is_book => Phase::Fetching,
+        State::Failed | State::Canceled => away.phase,
     };
     known.has_ended |= is_book && has_ended && !is_unmade;
     let is_new_fetch = view.state == State::Done && away.phase != Phase::Fetching;
@@ -221,9 +221,9 @@ pub(super) fn apply(s: &mut AppState, id: u64, view: View) {
         away.sizes.extend(sizes);
         // It is paid for: no cancel gives the credits back now, so the result is fetched.
         if view.state == State::Done {
-            (away.cancelling, away.fault) = (false, None);
+            (away.canceling, away.fault) = (false, None);
         } else if is_book && has_ended {
-            away.cancelling = false;
+            away.canceling = false;
         }
         away.about_s = view.about_s.filter(|about_s| about_s.is_finite());
         if is_new_fetch {
@@ -251,8 +251,8 @@ pub(super) fn apply(s: &mut AppState, id: u64, view: View) {
             }
             run::ends(s, id, Over { failed, reports: true, ..Over::default() });
         }
-        State::Cancelled if is_book && !is_unmade => {}
-        State::Cancelled => run::ends(s, id, Over { reports: true, ..Over::default() }),
+        State::Canceled if is_book && !is_unmade => {}
+        State::Canceled => run::ends(s, id, Over { reports: true, ..Over::default() }),
         State::Done if !are_plain => run::fails(s, id, texts::failed("internal")),
         _ if !are_plain => run::give_up(s, id, texts::failed("internal")),
         _ => {}

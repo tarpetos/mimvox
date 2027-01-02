@@ -12,7 +12,7 @@ from typing import Any
 from . import components, gpu_fallback, modelfiles, omniasr, worker_kit
 from .i18n import t
 from .registry import EngineError
-from .workerproc import WorkerCancelled, WorkerClient, WorkerDied, WorkerError, child_env, isolated
+from .workerproc import WorkerCanceled, WorkerClient, WorkerDied, WorkerError, child_env, isolated
 
 log = logging.getLogger("mimvox.speech")
 
@@ -56,7 +56,7 @@ def denoiser_path(data_root: str | Path) -> Path | None:
     return path if path.is_file() else None
 
 
-class Cancelled(Exception):
+class Canceled(Exception):
     pass
 
 
@@ -118,7 +118,7 @@ class SpeechWorker:
         start: bool = True,
         gives_way: bool = False,
     ) -> dict[str, Any]:
-        """Cancel by cancelling the awaiting task. ``gives_way``: see ``workerproc.take_card``. An op the Intel
+        """Cancel by canceling the awaiting task. ``gives_way``: see ``workerproc.take_card``. An op the Intel
         GPU fails runs again on the processor, where speech stays for the session."""
         params = dict(params or {})
         params.setdefault("allow_cuda", self.allow_cuda)
@@ -142,8 +142,8 @@ class SpeechWorker:
                 return await self.client.call(
                     op, {**params, **_on_cpu(params)}, cb, timeout=timeout, start=start, gives_way=gives_way
                 )
-        except WorkerCancelled:
-            raise Cancelled from None
+        except WorkerCanceled:
+            raise Canceled from None
         except WorkerError as exc:
             if exc.code == "no_vram" and op != "denoise" and worker_kit.gpu_only():
                 raise SpeechError("not_ready", t("worker.gpu_unavailable"), worker_kit.NO_CARD) from None
@@ -221,7 +221,7 @@ class SpeechWorker:
         self.client.cancel_current("separate_vocals", lambda msg: msg.get("tag") in self.background_tags)
         try:
             await self.request("release_gpu", timeout=120.0, start=False)
-        except (SpeechError, Cancelled):
+        except (SpeechError, Canceled):
             log.exception("could not release the speech worker's GPU memory")
 
     async def status(self) -> dict[str, Any] | None:
@@ -229,7 +229,7 @@ class SpeechWorker:
             return None
         try:
             return await self.request("status", timeout=30.0, start=False)
-        except (SpeechError, Cancelled):
+        except (SpeechError, Canceled):
             return None
 
     async def stop(self) -> None:

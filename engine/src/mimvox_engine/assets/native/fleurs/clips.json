@@ -1,5 +1,5 @@
 {
- "corpus": "FLEURS (https://huggingface.co/datasets/google/fleurs), Conneau et al. 2022, CC BY 4.0; modified: levelled to -23 LUFS and encoded as Opus",
+ "corpus": "FLEURS (https://huggingface.co/datasets/google/fleurs), Conneau et al. 2022, CC BY 4.0; modified: leveled to -23 LUFS and encoded as Opus",
  "clips": {
   "ar": [
    {

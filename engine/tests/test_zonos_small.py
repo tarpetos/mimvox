@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from mimvox_engine import backends, licence, server, tts, workerproc
+from mimvox_engine import backends, licensing, server, tts, workerproc
 from mimvox_engine.backends import SynthParams, clone, needs
 from mimvox_engine.dataset import media_ref, reference
 from mimvox_engine.redub import handlers
@@ -334,7 +334,7 @@ def test_a_refused_block_leaves_the_others_alone(model):
 
 
 @posix
-def test_a_cancelled_block_ends_at_once_and_the_others_go_on(model):
+def test_a_canceled_block_ends_at_once_and_the_others_go_on(model):
     async def body(client):
         await client.call("load")
         long = asyncio.ensure_future(client.call("synth", model.block("long")))
@@ -641,5 +641,5 @@ def test_hello_lists_the_models_that_are_not_installed(tmp_path, computer):
     assert [m["id"] for m in server._missing_models([]) if not m["fits"]] == ["zonos_small"]
 
 
-def test_its_licence_allows_commercial_use():
-    assert "zonos_small" not in licence.BLOCKED
+def test_its_license_allows_commercial_use():
+    assert "zonos_small" not in licensing.BLOCKED

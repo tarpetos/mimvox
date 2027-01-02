@@ -337,7 +337,7 @@ fn a_model_that_is_here_lands_although_the_server_has_forgotten_the_job() {
 fn a_cancel_after_a_crash_keeps_a_model_that_is_here() {
     let (gone, revoked) = (Some(Refused::NotFound), Some(Refused::Revoked));
     for (answer, was_saved) in [(gone.clone(), true), (None, true), (gone, false), (revoked, false), (None, false)] {
-        let has_another_licence = answer.is_none();
+        let has_another_license = answer.is_none();
         let (mut t, id) = Stage::training("train-cancel-crash");
         t.hears(Ok(vec![trained()]));
         t.run(At::Step(id));
@@ -346,11 +346,11 @@ fn a_cancel_after_a_crash_keeps_a_model_that_is_here() {
             t.saved[0]["away"]["have"] = json!([]);
         }
         let mut t = t.crashed();
-        if has_another_licence {
-            another_licence(&mut t);
+        if has_another_license {
+            another_license(&mut t);
         }
         cancel(&mut t.s, id);
-        if has_another_licence {
+        if has_another_license {
             t.settle();
         } else {
             t.fake.views.borrow_mut().extend(answer.clone().map(Err));
@@ -358,7 +358,7 @@ fn a_cancel_after_a_crash_keeps_a_model_that_is_here() {
         }
         t.steps();
         assert_eq!((t.error(id), t.item(id).holds_a_voice()), ((Status::Done, None), true), "{answer:?} {was_saved}");
-        assert!(t.model(id).is_file() && !t.away(id).cancelling);
+        assert!(t.model(id).is_file() && !t.away(id).canceling);
     }
 }
 
@@ -455,7 +455,7 @@ fn a_recording_replaced_by_one_as_long_is_not_what_was_paid_for() {
     t.fake.takes.borrow_mut().push_back(Ok(taken));
     let part = t.recording("part1.wav");
     t.fake.meanwhile = RefCell::new(Some(("data-01.wav", Box::new(move || part.write(wav(60.5)).unwrap()))));
-    t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Cancelled, 2) }));
+    t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Canceled, 2) }));
     t.steps();
     t.run(At::Word(id));
     assert_eq!((t.count("start"), t.error(id)), (0, (Status::Failed, Some(CHANGED))));
@@ -472,8 +472,8 @@ fn recordings_that_changed_while_they_were_sent_bring_the_credits_back() {
     t.run(At::Step(id));
     t.recording("part1.wav").write(wav(10.0)).unwrap();
     t.run(At::Step(id));
-    assert_eq!((t.away(id).cancelling, t.count("put")), (true, 0));
-    t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Cancelled, 2) }));
+    assert_eq!((t.away(id).canceling, t.count("put")), (true, 0));
+    t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Canceled, 2) }));
     t.run(At::Word(id));
     assert_eq!((t.error(id), t.away(id).returned), ((Status::Failed, Some(CHANGED)), 10));
 }
@@ -489,7 +489,7 @@ fn a_recording_added_while_the_paid_ones_are_sent_changes_nothing() {
     t.run(At::Step(id));
     t.recording("part3.wav").write(wav(5.0)).unwrap();
     t.run(At::Step(id));
-    assert_eq!((t.away(id).cancelling, t.count("put")), (false, FILES.len()));
+    assert_eq!((t.away(id).canceling, t.count("put")), (false, FILES.len()));
 }
 
 #[test]
@@ -514,7 +514,7 @@ fn a_recording_added_after_the_payment_does_not_cancel_when_new_links_are_needed
         t.fake.views.borrow_mut().push_back(Ok(view(State::Starting, 1)));
         t.steps();
         let away = t.away(id);
-        assert_eq!((away.cancelling, &away.fault, away.phase), (false, &None, Phase::Starting), "{is_restart}");
+        assert_eq!((away.canceling, &away.fault, away.phase), (false, &None, Phase::Starting), "{is_restart}");
         let job = t.fake.jobs.borrow().last().unwrap().clone();
         assert_eq!(job.files.len(), FILES.len(), "the files that were paid for");
     }
@@ -522,7 +522,7 @@ fn a_recording_added_after_the_payment_does_not_cancel_when_new_links_are_needed
 
 #[test]
 fn a_recording_added_after_a_lost_answer_does_not_hide_a_job_that_may_be_paid() {
-    for (is_restart, is_cancelled) in [(false, false), (true, false), (false, true), (true, true)] {
+    for (is_restart, is_canceled) in [(false, false), (true, false), (false, true), (true, true)] {
         let mut t = Stage::new("train-lost");
         let id = t.add_training();
         t.pack(id);
@@ -536,8 +536,8 @@ fn a_recording_added_after_a_lost_answer_does_not_hide_a_job_that_may_be_paid() 
         }
         let taken = t.taken();
         t.fake.takes.borrow_mut().push_back(Ok(taken));
-        if is_cancelled {
-            t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Cancelled, 2) }));
+        if is_canceled {
+            t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Canceled, 2) }));
             cancel(&mut t.s, id);
             t.later();
             t.steps();
@@ -568,7 +568,7 @@ fn a_recording_changed_after_a_lost_answer_brings_the_credits_of_a_paid_job_back
         change(&t);
         let taken = t.taken();
         t.fake.takes.borrow_mut().push_back(Ok(taken));
-        t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Cancelled, 2) }));
+        t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Canceled, 2) }));
         t.later();
         t.steps();
         assert_eq!((t.count("take"), t.count("put")), (2, 0));
@@ -580,7 +580,7 @@ fn a_recording_changed_after_a_lost_answer_brings_the_credits_of_a_paid_job_back
 
 #[test]
 fn the_server_is_asked_for_a_training_only_once_the_queues_file_says_that_it_may_have_it() {
-    for is_cancelled in [false, true] {
+    for is_canceled in [false, true] {
         let mut t = Stage::new("train-check-unsaved");
         let id = t.add_training();
         t.pack(id);
@@ -588,7 +588,7 @@ fn the_server_is_asked_for_a_training_only_once_the_queues_file_says_that_it_may
         t.run(At::Step(id));
         t.later();
         assert_eq!((t.away(id).checked, t.due()), (true, vec![]));
-        if is_cancelled {
+        if is_canceled {
             cancel(&mut t.s, id);
             t.settle();
             assert_eq!((t.error(id), t.due()), ((Status::Stopped, None), vec![]), "the server knows nothing of it");
@@ -602,7 +602,7 @@ fn the_server_is_asked_for_a_training_only_once_the_queues_file_says_that_it_may
 
 #[test]
 fn a_voice_deleted_after_a_lost_answer_brings_the_credits_of_a_paid_job_back() {
-    for (is_restart, is_cancelled) in [(false, false), (true, false), (false, true), (true, true)] {
+    for (is_restart, is_canceled) in [(false, false), (true, false), (false, true), (true, true)] {
         let mut t = Stage::new("train-lost-voice");
         let id = t.add_training();
         t.pack(id);
@@ -617,12 +617,12 @@ fn a_voice_deleted_after_a_lost_answer_brings_the_credits_of_a_paid_job_back() {
             t.s.cloud.desk.due = Some(Vec::new());
         }
         t.s.shell.voices = vec![VoiceInfo { id: "ben".into(), ..Default::default() }];
-        if is_cancelled {
+        if is_canceled {
             cancel(&mut t.s, id);
         }
         let taken = t.taken();
         t.fake.takes.borrow_mut().push_back(Ok(taken));
-        t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Cancelled, 2) }));
+        t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Canceled, 2) }));
         t.later();
         t.steps();
         assert_eq!(t.count("put"), 0);
@@ -630,7 +630,7 @@ fn a_voice_deleted_after_a_lost_answer_brings_the_credits_of_a_paid_job_back() {
         assert_eq!((again.r#ref, again.files), (first.r#ref, first.files));
         t.run(At::Word(id));
         let why = crate::i18n::t("speak.voice_not_found");
-        let end = if is_cancelled { (Status::Stopped, None) } else { (Status::Failed, Some(why.as_str())) };
+        let end = if is_canceled { (Status::Stopped, None) } else { (Status::Failed, Some(why.as_str())) };
         assert_eq!((t.error(id), t.away(id).returned, t.count("cancel")), (end, 10, 1), "{is_restart}");
     }
 }

@@ -17,7 +17,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
-from . import config, licence, media, pathcheck, paths
+from . import config, licensing, media, pathcheck, paths
 from .i18n import t
 from .registry import EngineError, method
 
@@ -53,7 +53,9 @@ def record(saved: dict[str, Any], fields: dict[str, Any]) -> None:
     out: dict[str, Any] = {
         "version": 1,
         "created": round(time.time(), 3),
-        "licence": licence.label(licence.number()) if fields.get("ai_generated") and licence.commercial() else None,
+        "licence": licensing.label(licensing.number())
+        if fields.get("ai_generated") and licensing.commercial()
+        else None,
         **fields,
         "format": saved.get("format") or path.suffix.lstrip(".").lower(),
         "path": path,
@@ -86,9 +88,9 @@ def ai_generated(result_path: str | Path) -> bool:
 
 
 def made_under(result_path: str | Path) -> tuple[int, ...]:
-    """Blocking. The licences its sidecar names: none for Personal, also for a sidecar without the field."""
+    """Blocking. The licenses its sidecar names: none for Personal, also for a sidecar without the field."""
     side = sidecar_path(result_path)
-    return licence.numbers((_read_sidecar(side) or {}).get("licence")) if side.is_file() else ()
+    return licensing.numbers((_read_sidecar(side) or {}).get("licence")) if side.is_file() else ()
 
 
 def _ai_generated(sidecar: dict[str, Any]) -> bool:
@@ -98,7 +100,7 @@ def _ai_generated(sidecar: dict[str, Any]) -> bool:
 
 def book_in(folder: Path) -> tuple[set[str], bool] | None:
     """Blocking, reads every book. The names of the files Mimvox made for the book in ``folder``, and whether it was
-    started under a licence."""
+    started under a license."""
     from . import book
 
     if folder.parent.name != "books" or folder.parent.parent.name != "outputs":
@@ -109,7 +111,7 @@ def book_in(folder: Path) -> tuple[set[str], bool] | None:
         if pathcheck.same(str(book._found(data, made.get("folder"), d.name)), folder):
             names = {str(c.get("file")) for c in made.get("chapters") or []}
             names.add(book.safe_name(str(made.get("title") or "")) or "Book")
-            return names, bool(licence.numbers(made.get("licence")))
+            return names, bool(licensing.numbers(made.get("licence")))
     return None
 
 
@@ -117,7 +119,7 @@ BookIn = Callable[[Path], tuple[set[str], bool] | None]
 
 
 def made_personal(result_path: str | Path, book_in: BookIn = book_in) -> bool | None:
-    """Blocking. Its sidecar says Mimvox made its speech without a licence, or it is a result from before there were
+    """Blocking. Its sidecar says Mimvox made its speech without a license, or it is a result from before there were
     tags and sidecars. None for a sidecar that cannot be read."""
     side = sidecar_path(result_path)
     if not side.is_file():
@@ -127,7 +129,7 @@ def made_personal(result_path: str | Path, book_in: BookIn = book_in) -> bool | 
         return None
     if not _ai_generated(found):
         return False
-    return not licence.numbers(found.get("licence"))
+    return not licensing.numbers(found.get("licence"))
 
 
 def before_sidecars(path: str | Path, book_in: BookIn = book_in) -> bool:
@@ -226,7 +228,7 @@ def _entry(stem: str, g: _Group) -> dict[str, Any] | None:
             "duration_s": _num(side.get("duration_s")),
             "elapsed_s": _num(side.get("elapsed_s")),
             "format": side.get("format") or main[0].suffix.lstrip(".").lower(),
-            "licence": licence.read_label(side.get("licence")),
+            "licence": licensing.read_label(side.get("licence")),
             "ai_generated": _ai_generated(side),
             "_stat": main[1],
         }

@@ -90,9 +90,9 @@ jobs:
         if: inputs.rust && matrix.os
         run: cargo clippy --workspace --all-targets -- -D warnings
 
-      - name: cargo clippy with the development licence key
+      - name: cargo clippy with the development license key
         if: inputs.rust && matrix.os && runner.os == 'Linux'
-        run: cargo clippy -p mimvox -p mimvox-licence -p mimvox-server --all-targets --features mimvox/licence-dev,mimvox-licence/sign,mimvox-server/licence-dev -- -D warnings
+        run: cargo clippy -p mimvox -p mimvox-license -p mimvox-server --all-targets --features mimvox/license-dev,mimvox-license/sign,mimvox-server/license-dev -- -D warnings
 
       - name: cargo clippy of the App Store build
         if: inputs.rust && matrix.os && runner.os == 'macOS'

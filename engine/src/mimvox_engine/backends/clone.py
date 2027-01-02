@@ -14,7 +14,7 @@ from .. import audio_util as au
 from ..i18n import t
 from ..registry import EngineError
 from ..timing import TIMING
-from ..workerproc import WorkerCancelled, WorkerClient, WorkerDied, WorkerError, child_env, isolated, stop_idle
+from ..workerproc import WorkerCanceled, WorkerClient, WorkerDied, WorkerError, child_env, isolated, stop_idle
 from . import SynthParams, TtsBackend, may_lack_words, native
 from . import needs as hardware
 from .card import CardBackend, works
@@ -82,8 +82,8 @@ class WorkerBackend(CardBackend):
         weights."""
         return config.runtime_path(runtime, "paths", f"{self.name}_code")
 
-    def installed(self, runtime: dict[str, Any], honour_off: bool = True) -> bool:
-        if honour_off and components.off(self.name):
+    def installed(self, runtime: dict[str, Any], honor_off: bool = True) -> bool:
+        if honor_off and components.off(self.name):
             return False
         py, model, code = self.python(runtime), self.model_dir(runtime), self.code_dir(runtime)
         return bool(
@@ -192,8 +192,8 @@ class WorkerBackend(CardBackend):
                 elif exc.code != "no_vram" or device not in worker_kit.GPUS:
                     raise
                 return await self._on_cpu(client, op, params)
-        except WorkerCancelled as exc:
-            raise EngineError("cancelled", t("tts.cancelled")) from exc
+        except WorkerCanceled as exc:
+            raise EngineError("cancelled", t("tts.canceled")) from exc
         except WorkerError as exc:
             self.ran_short = exc.code in ("no_memory", "no_vram")
             raise exc.engine_error(t("backends.could_not_speak", model=self.label)) from exc

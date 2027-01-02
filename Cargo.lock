@@ -2924,7 +2924,7 @@ dependencies = [
  "libc",
  "mimvox-api",
  "mimvox-engine-client",
- "mimvox-licence",
+ "mimvox-license",
  "mimvox-receivers",
  "mimvox-storekit",
  "objc2 0.6.5",
@@ -2987,14 +2987,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "mimvox-licence"
+name = "mimvox-license"
 version = "0.15.0"
 dependencies = [
  "axum",
  "base64 0.23.1",
  "ed25519-dalek",
  "getrandom 0.4.3",
- "mimvox-licence",
+ "mimvox-license",
  "reqwest 0.12.28",
  "serde",
  "serde_json",
@@ -3080,7 +3080,7 @@ dependencies = [
  "futures-util",
  "mimvox-api",
  "mimvox-engine-client",
- "mimvox-licence",
+ "mimvox-license",
  "mimvox-receivers",
  "reqwest 0.13.5",
  "serde_json",

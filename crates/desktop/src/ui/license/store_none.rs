@@ -1,4 +1,4 @@
-//! Only the App Store build sells the licence inside the app.
+//! Only the App Store build sells the license inside the app.
 
 use super::{AppState, El, Link, Palette, State};
 

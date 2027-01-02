@@ -516,7 +516,7 @@ fn a_failed_join_keeps_the_parts_and_is_not_reported() {
 }
 
 #[test]
-fn a_sound_without_a_licence_is_never_joined() {
+fn a_sound_without_a_license_is_never_joined() {
     for tag in [None, Some("AI-generated with Mimvox"), Some("A comment")] {
         let (mut t, id) = split("join-unmarked", "wav");
         let mut made = all_made(&t, 2);
@@ -537,7 +537,7 @@ fn cancel_does_nothing_while_the_parts_are_joined() {
     for _ in 0..2 {
         assert!(!cancellable(&t.s, id));
         cancel(&mut t.s, id);
-        assert!(!t.away(id).cancelling);
+        assert!(!t.away(id).canceling);
         t.steps();
     }
     let request = exports(&t)[0].0;
@@ -614,11 +614,11 @@ fn joining_keeps_the_computer_awake() {
 }
 
 #[test]
-fn the_join_needs_no_licence_and_received_waits_for_its_own() {
+fn the_join_needs_no_license_and_received_waits_for_its_own() {
     let (t, id) = joining("join-personal", "mp3");
     let mut t = t.crashed();
-    t.s.queue.away_mut(id, |away| away.licence = Some("before".into()));
-    licence::demo(&mut t.s, true, false);
+    t.s.queue.away_mut(id, |away| away.license = Some("before".into()));
+    license::demo(&mut t.s, true, false);
     t.settle();
     assert!(!cancellable(&t.s, id));
     cancel(&mut t.s, id);
@@ -628,22 +628,22 @@ fn the_join_needs_no_licence_and_received_waits_for_its_own() {
     t.steps();
     assert_eq!((t.error(id), t.outputs().len()), ((Status::Done, None), 2));
     assert_eq!((t.log(), t.due(), t.away_folder(id).exists()), (vec![], vec![], false));
-    licence::demo(&mut t.s, true, true);
-    t.s.queue.away_mut(id, |away| away.licence = Some("demo".into()));
+    license::demo(&mut t.s, true, true);
+    t.s.queue.away_mut(id, |away| away.license = Some("demo".into()));
     t.settle();
     assert_eq!(t.due(), [At::Word(id)]);
 }
 
 #[test]
-fn a_sound_of_another_licence_than_its_sidecar_is_never_joined() {
-    for licence in [json!("MVX-0000007"), json!(null), json!("MVX-0427193, MVX-0000007")] {
+fn a_sound_of_another_license_than_its_sidecar_is_never_joined() {
+    for license in [json!("MVX-0000007"), json!(null), json!("MVX-0427193, MVX-0000007")] {
         let (mut t, id) = split("join-mixed", "wav");
         let mut made = all_made(&t, 2);
-        let about = json!({ "kind": "speak", "licence": licence, "ai_generated": true, "duration_s": 1 });
+        let about = json!({ "kind": "speak", "licence": license, "ai_generated": true, "duration_s": 1 });
         made.results[1] = result(&t, "out-0000.result.json".into(), about.to_string().into());
         t.hears(Ok(vec![made]));
         t.steps();
-        assert_eq!((t.error(id), t.outputs().len()), ((Status::Failed, Some(FAILED)), 0), "{licence}");
+        assert_eq!((t.error(id), t.outputs().len()), ((Status::Failed, Some(FAILED)), 0), "{license}");
         assert!(has_parts(&t, id));
     }
 }

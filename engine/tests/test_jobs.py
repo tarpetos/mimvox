@@ -21,7 +21,7 @@ from mimvox_engine import (
     config,
     design,
     i18n,
-    licence,
+    licensing,
     media,
     reflang,
     results,
@@ -219,7 +219,7 @@ def test_every_kind_of_job_is_tested_here():
 
 @pytest.mark.parametrize("cancels", ["at once", "at work", "twice"])
 @pytest.mark.parametrize("method", JOBS)
-def test_a_cancelled_job_says_so_once(root, monkeypatch, method, cancels):
+def test_a_canceled_job_says_so_once(root, monkeypatch, method, cancels):
     start, event = JOBS[method]
     monkeypatch.setattr(speech, "yield_gpu", nothing)
 
@@ -277,7 +277,7 @@ def test_a_stopped_book_can_be_continued(root, monkeypatch, at_work, ask, event,
     assert [e for e, _ in asyncio.run(go_on(bid))] == ["book.done"]
 
 
-def test_a_book_cancelled_while_it_pauses_is_cancelled(root, monkeypatch):
+def test_a_book_canceled_while_it_pauses_is_canceled(root, monkeypatch):
     data = config.DataDir(root)
     saving, go = threading.Event(), threading.Event()
     real = book._save_state
@@ -514,7 +514,7 @@ async def cancel_job(srv, job):
         (book_with_characters, cancel_book, "book.error"),
         (characters_alone, cancel_job, "book.cast_error"),
     ],
-    ids=["book paused", "book cancelled", "search cancelled"],
+    ids=["book paused", "book canceled", "search canceled"],
 )
 def test_a_search_stopped_while_the_models_are_freed_loads_them_again(root, models, start, stop, event):
     async def run():
@@ -1086,7 +1086,7 @@ class Clone(Second, clone.WorkerBackend):
         clone.WorkerBackend.__init__(self, "zonos", "ZONOS3-Mini", frozenset({"en"}), (), False)
         self._status, self.loads = "idle", 0
 
-    def installed(self, runtime, honour_off=True):
+    def installed(self, runtime, honor_off=True):
         return True
 
 
@@ -1716,7 +1716,7 @@ def test_an_edit_without_omnivoice_is_told_what_has_the_card(
         srv, omni, _clone = beside()
         srv.left.set()
         if mode == "commercial":
-            licence.load(427193)
+            licensing.load(427193)
         else:
             omni._absent, omni._status = True, "missing"
             omni.load = omni.release = nothing
@@ -1758,7 +1758,7 @@ def test_an_edit_without_omnivoice_is_told_of_a_training_that_starts_while_it_is
         srv, omni, _clone = beside()
         srv.left.set()
         if mode == "commercial":
-            licence.load(427193)
+            licensing.load(427193)
         else:
             omni._absent, omni._status = True, "missing"
             omni.load = omni.release = nothing
@@ -1798,7 +1798,7 @@ def test_commercial_mode_refuses_an_edit_in_its_own_words_with_the_card_free(bes
         second._status = "missing"
         monkeypatch.setattr(second, "installed", lambda *_args: False)
         monkeypatch.setattr(voices, "check_commercial", nothing)
-        licence.load(427193)
+        licensing.load(427193)
         with pytest.raises(EngineError) as refused:
             await edits(srv, method, more, False)
         return refused.value, backends.advice("en")
@@ -1811,7 +1811,7 @@ def test_commercial_mode_refuses_an_edit_in_its_own_words_with_the_card_free(bes
     assert (refused.code, refused.reason, refused.message) == (code, None, advice)
 
 
-def test_the_separation_of_a_cancelled_edit_does_not_run_beside_a_training(
+def test_the_separation_of_a_canceled_edit_does_not_run_beside_a_training(
     root, reloading, hanging, trainable, monkeypatch
 ):
     make_client, starts = hanging
@@ -1970,7 +1970,7 @@ def test_the_models_are_away_during_the_work_and_loaded_after(root, models, monk
     assert during == "paused" and model.loads == 1 and events == ["paused", "loading", "ready"]
 
 
-def test_media_cancelled_while_the_voice_warms_is_done(root, monkeypatch):
+def test_media_canceled_while_the_voice_warms_is_done(root, monkeypatch):
     """The reference is in place by then."""
     monkeypatch.setattr(media_ref, "_install", lambda *_args: {"start_s": 0.0})
     monkeypatch.setattr(media_ref, "_write_pool", lambda *_args: None)
@@ -1993,7 +1993,7 @@ def test_media_cancelled_while_the_voice_warms_is_done(root, monkeypatch):
 
 
 def told(root, body, cancel_after=None, closing=False):
-    """The end events of one job, cancelled after so many turns of the loop."""
+    """The end events of one job, canceled after so many turns of the loop."""
 
     async def run():
         srv = Engine(root)
@@ -2026,7 +2026,7 @@ def test_the_engine_speaks_for_a_job_that_says_nothing(root):
     assert told(root, fails) == [("job.error", "internal")]
 
 
-def test_a_cancelled_job_of_any_kind_is_told_in_neutral_words(root):
+def test_a_canceled_job_of_any_kind_is_told_in_neutral_words(root):
     async def run():
         srv = Engine(root)
         job = srv.start_job(_async(lambda _job: asyncio.Event().wait()))
@@ -2034,10 +2034,10 @@ def test_a_cancelled_job_of_any_kind_is_told_in_neutral_words(root):
         srv.cancel(job)
         return await srv.end()
 
-    assert asyncio.run(run()) == [("job.error", {"code": "cancelled", "message": i18n.t("errors.task_cancelled")})]
+    assert asyncio.run(run()) == [("job.error", {"code": "cancelled", "message": i18n.t("errors.task_canceled")})]
     for code in i18n.LANGUAGES:
         said = i18n._table(code)
-        assert said["errors.task_cancelled"] not in ("", said["tts.cancelled"]), code
+        assert said["errors.task_canceled"] not in ("", said["tts.canceled"]), code
 
 
 STARTS = """

@@ -403,7 +403,7 @@ pub fn spec() -> Value {
                     "state": { "type": "string", "enum": ["waiting", "running"] },
                     "title": { "type": "string", "description": "The start of the text, or the file's name" },
                     "was": { "type": "string", "description": "The engine's id the job had until its engine ended, for one that had not waited" },
-                    "reason": { "enum": ["licence", "cloud"], "description": "Why it waits although others go on. licence: it was sent in Commercial mode, and the licence is not active now. cloud: the cloud reads that book for the app" },
+                    "reason": { "enum": ["licence", "cloud"], "description": "Why it waits although others go on. licence: it was sent in Commercial mode, and the license is not active now. cloud: the cloud reads that book for the app" },
                     "message": { "type": "string", "description": "The reason as a sentence" },
                 } } },
             },
@@ -575,7 +575,7 @@ pub fn spec() -> Value {
             } },
             "/queue/{job}": { "delete": {
                 "tags": ["Engine"], "operationId": "leave_queue", "summary": "Take a job out of the queue",
-                "description": "A waiting job ends with queue.error (cancelled); one that runs is cancelled as by its method's *.cancel and ends with its own event.",
+                "description": "A waiting job ends with queue.error (cancelled); one that runs is canceled as by its method's *.cancel and ends with its own event.",
                 "parameters": [{ "name": "job", "in": "path", "required": true, "schema": { "type": "string" } }],
                 "responses": leave_responses,
             } },
@@ -744,7 +744,7 @@ mod tests {
         let device = &hello["device"]["properties"];
         let optional = engine_tuple("components.py", "OPTIONAL");
         assert_eq!(hello["components_off"]["items"]["enum"], json!(optional));
-        assert_eq!(hello["components_blocked"]["items"]["enum"], json!(engine_tuple("licence.py", "BLOCKED")));
+        assert_eq!(hello["components_blocked"]["items"]["enum"], json!(engine_tuple("licensing.py", "BLOCKED")));
         assert_eq!(method("components.set")["params"]["properties"]["id"]["enum"], json!(optional));
         let installed: Vec<String> = std::iter::once("speech".to_string()).chain(optional).collect();
         assert_eq!(hello["components"]["items"]["enum"], json!(installed));
@@ -755,7 +755,7 @@ mod tests {
 
     #[test]
     fn the_voice_models_for_commercial_mode_are_the_engines() {
-        let blocked = engine_tuple("licence.py", "BLOCKED");
+        let blocked = engine_tuple("licensing.py", "BLOCKED");
         let mut models = engine_tuple("components.py", "SPEECH_MODELS");
         models.retain(|m| !blocked.contains(m));
         assert!(!models.is_empty());

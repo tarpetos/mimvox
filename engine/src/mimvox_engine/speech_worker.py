@@ -84,7 +84,7 @@ DENOISE_PATH = kit.find_file(args.models_root, Path("voice-isolator") / "denoise
 DENOISE_CHUNK_S = 2.0
 LANG_TOP = 5
 
-Cancelled = kit.Cancelled
+Canceled = kit.Canceled
 OpError = kit.OpError
 WORKER = None
 
@@ -241,7 +241,7 @@ def place(load, allow_cuda, *others, cpu=True):
 
 
 class Bar:
-    """Stands in for tqdm inside whisper: reports progress and honours cancel."""
+    """Stands in for tqdm inside whisper: reports progress and honors cancel."""
 
     stage = "load_model"
 
@@ -347,7 +347,7 @@ def _transcribe_omniasr(audio, language, allow):
         try:
             segs = slot.obj.transcribe(audio, language, check_cancel)
             break
-        except Cancelled:
+        except Canceled:
             raise
         except Exception as exc:
             if slot.device not in kit.GPUS or not kit.is_vram_error(exc) or kit.gpu_only():
@@ -388,7 +388,7 @@ def op_transcribe(req):
                 word_timestamps=True,
             )
             break
-        except Cancelled:
+        except Canceled:
             raise
         except Exception as exc:
             if slot.device in kit.GPUS and kit.is_vram_error(exc):
@@ -462,7 +462,7 @@ def op_detect_language(req):
         try:
             windows = _window_languages(slot, audio, spans)
             break
-        except Cancelled:
+        except Canceled:
             raise
         except Exception as exc:
             if attempt == 1 and slot.half:
@@ -589,7 +589,7 @@ def op_separate_vocals(req):
                 with contextlib.suppress(OSError):
                     Path(name).unlink()
             retry = isinstance(exc, torch.OutOfMemoryError) if slot.device in kit.GPUS else slot.device == "mps"
-            if attempt == 2 or not retry or not isinstance(exc, Exception) or isinstance(exc, Cancelled):
+            if attempt == 2 or not retry or not isinstance(exc, Exception) or isinstance(exc, Canceled):
                 raise
             if kit.gpu_only():
                 raise
@@ -704,7 +704,7 @@ def op_separate_tracks(req):
                 with contextlib.suppress(OSError):
                     Path(name).unlink()
             retry = isinstance(exc, torch.OutOfMemoryError) if slot.device in kit.GPUS else slot.device == "mps"
-            if attempt == 2 or not retry or not isinstance(exc, Exception) or isinstance(exc, Cancelled):
+            if attempt == 2 or not retry or not isinstance(exc, Exception) or isinstance(exc, Canceled):
                 raise
             if kit.gpu_only():
                 raise
@@ -811,7 +811,7 @@ def op_separate_speakers(req):
                 with contextlib.suppress(OSError):
                     Path(name).unlink()
             retry = isinstance(exc, torch.OutOfMemoryError) if slot.device in kit.GPUS else slot.device == "mps"
-            if attempt == 2 or not retry or not isinstance(exc, Exception) or isinstance(exc, Cancelled):
+            if attempt == 2 or not retry or not isinstance(exc, Exception) or isinstance(exc, Canceled):
                 raise
             if kit.gpu_only():
                 raise

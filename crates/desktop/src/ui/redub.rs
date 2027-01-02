@@ -12,7 +12,7 @@ use super::components::{
 use super::editor::{self, Editor};
 use super::formats;
 use super::lang;
-use super::licence::{self, Item};
+use super::license::{self, Item};
 use super::photos::{self, Photos};
 use super::playbar;
 use super::queue;
@@ -29,7 +29,7 @@ use crate::engine::protocol::{
 };
 use crate::i18n::{Said, t, tf, tn};
 use crate::state::{AppState, Screen};
-use mimvox_licence::cloud::{MAX_FILE, wav_ms};
+use mimvox_license::cloud::{MAX_FILE, wav_ms};
 use rune::{Cx, El, ScrollSpec, TextEdit, col, edit_access, el, row, text, text_input};
 use serde_json::json;
 use std::path::{Path, PathBuf};
@@ -1216,7 +1216,7 @@ fn engine_blocker(s: &AppState) -> Option<String> {
     None
 }
 
-/// The bool: whether it deserves the warning colour.
+/// The bool: whether it deserves the warning color.
 fn transcribe_blocker(s: &AppState) -> Option<(String, bool)> {
     engine_blocker(s).map(|why| (why, true)).or_else(|| source_blocker(s))
 }
@@ -1262,13 +1262,13 @@ pub(super) fn splitting(s: &AppState) -> bool {
     s.redub.mode == RedubMode::Tracks
 }
 
-/// The bool: whether it deserves the warning colour.
+/// The bool: whether it deserves the warning color.
 pub(super) fn render_blocker(s: &AppState) -> Option<(String, bool)> {
     transcribe_blocker(s).or_else(|| job_blocker(s))
 }
 
 fn job_blocker(s: &AppState) -> Option<(String, bool)> {
-    if let Some(why) = licence::personal_only(s, Item::Result { personal: source_is_personal(s) }) {
+    if let Some(why) = license::personal_only(s, Item::Result { personal: source_is_personal(s) }) {
         return Some((why, true));
     }
     if s.redub.mode == RedubMode::Subtitles {
@@ -1280,8 +1280,8 @@ fn job_blocker(s: &AppState) -> Option<(String, bool)> {
     if shell::active_voice(s).is_none() {
         return Some((t("redub.add_voice_first"), true));
     }
-    if speak::active_is_greyed(s) {
-        return Some((t("licence.choose_voice"), true));
+    if speak::active_is_grayed(s) {
+        return Some((t("license.choose_voice"), true));
     }
     let here = speech_language(s).filter(|lang| voicemodels::in_cloud(s, lang).is_none());
     let model = here.map(|lang| speak::reads(s, &lang));
@@ -1667,7 +1667,7 @@ fn start_dub(s: &mut AppState) {
         shell::toast(s, Tone::Warning, why);
         return;
     }
-    if licence::asks_origin_of_active(s) {
+    if license::asks_origin_of_active(s) {
         return;
     }
     let order = order(s);
@@ -1695,7 +1695,7 @@ fn start_render(s: &mut AppState) {
         shell::toast(s, Tone::Warning, why);
         return;
     }
-    if licence::asks_origin_of_active(s) {
+    if license::asks_origin_of_active(s) {
         return;
     }
     let (Some(src), Some(voice)) = (s.redub.file.clone(), shell::active_voice(s).cloned()) else { return };
@@ -3007,7 +3007,7 @@ fn mode_past_first(mode: Option<RedubMode>, to: Option<&str>) -> String {
 }
 
 fn result_card(s: &AppState, p: Palette, r: &Redub) -> El {
-    let why = licence::personal_only(s, Item::Result { personal: r.personal });
+    let why = license::personal_only(s, Item::Result { personal: r.personal });
     let (reveal, open) = open_reveal(p, r.id, "main", r);
     let mut meta = vec![fmt_time(r.duration_s)];
     meta.extend(r.elapsed_s.map(|e| tf("redub.made_in", &[("secs", &format!("{e:.1}"))])));
@@ -3024,7 +3024,7 @@ fn result_card(s: &AppState, p: Palette, r: &Redub) -> El {
             .child(text(meta).font(ty::CAPTION).color(p.text_faint).wrap())
             .children(
                 why.clone()
-                    .map(|why| row().pt(3.0).child(licence::personal_note(p, format!("result-personal{}", r.id), why))),
+                    .map(|why| row().pt(3.0).child(license::personal_note(p, format!("result-personal{}", r.id), why))),
             ),
     );
     let close = icon_button(p, "result-close", &icons::CLOSE, &t("redub.close_result"), |s| {
@@ -3320,7 +3320,7 @@ fn results_panel(s: &AppState, p: Palette, own_scroll: bool) -> El {
 }
 
 fn history_row(s: &AppState, p: Palette, r: &Redub) -> El {
-    let why = licence::personal_only(s, Item::Result { personal: r.personal });
+    let why = license::personal_only(s, Item::Result { personal: r.personal });
     let (reveal, open) = open_reveal(p, r.id, "h", r);
     let title = r
         .video
@@ -3355,7 +3355,7 @@ fn history_row(s: &AppState, p: Palette, r: &Redub) -> El {
                                 .key("redub-name")
                                 .font(ty::LABEL)
                                 .color(p.text)
-                                .opacity(if why.is_some() { licence::GREYED } else { 1.0 })
+                                .opacity(if why.is_some() { license::GRAYED } else { 1.0 })
                                 .truncate()
                                 .grow(1.0)
                                 .min_w(0.0),
@@ -3365,7 +3365,7 @@ fn history_row(s: &AppState, p: Palette, r: &Redub) -> El {
                 .child(text(meta).font(ty::CAPTION).color(p.text_faint).wrap())
                 .children(
                     why.clone().map(|why| {
-                        row().pt(3.0).child(licence::personal_note(p, format!("redub-personal{}", r.id), why))
+                        row().pt(3.0).child(license::personal_note(p, format!("redub-personal{}", r.id), why))
                     }),
                 ),
         )
@@ -4204,7 +4204,7 @@ pub(super) fn scene_to_cloud(s: &mut AppState) {
 /// The dub was sent to the cloud while it had no free graphics card.
 pub(super) fn scene_sent(s: &mut AppState, phase: queue::Phase) {
     scene_to_cloud(s);
-    cloud::demo_supply(s, Some(mimvox_licence::cloud::Supply { workers: 0, usual_s: None }));
+    cloud::demo_supply(s, Some(mimvox_license::cloud::Supply { workers: 0, usual_s: None }));
     if let Some((new, _)) = cloud_job(s) {
         let id =
             queue::view::demo_in_cloud(s, new, phase, |away| (away.credits, away.about_s) = (1_176, Some(1_500.0)));
@@ -4947,7 +4947,7 @@ mod away_tests {
     fn a_dub_that_the_cloud_does_not_make_needs_translation_here() {
         type Change = fn(&mut AppState);
         let changes: [Change; 3] =
-            [|s| s.redub.review_first = true, |s| cloud::demo_closed(s), licence::demo_lost_here];
+            [|s| s.redub.review_first = true, |s| cloud::demo_closed(s), license::demo_lost_here];
         for (n, change) in changes.into_iter().enumerate() {
             for mut s in [without_translation(chosen()), with_nothing_here()] {
                 assert_eq!(render_blocker(&s), None, "{n}");
@@ -5175,15 +5175,15 @@ mod away_tests {
             cloud::demo_closed(s);
         }
         for mode in
-            [(|_| ()) as fn(&mut AppState), |s| licence::demo(s, false, false), |s| licence::demo(s, true, false)]
+            [(|_| ()) as fn(&mut AppState), |s| license::demo(s, false, false), |s| license::demo(s, true, false)]
         {
             let shown = all(mode, plain);
             assert!(shown.iter().any(|(path, ..)| path.contains("/bar-idle")));
             assert!(shown.iter().any(|(_, text, _)| text.as_deref() == Some("Translate & dub")));
         }
         assert_eq!(all(before, demo_cloud_dub), all(|_| (), plain));
-        let none: fn(&mut AppState) = licence::demo_none;
-        assert_eq!(all(none, demo_cloud_dub), all(none, plain), "the cloud is open, and there is no licence");
+        let none: fn(&mut AppState) = license::demo_none;
+        assert_eq!(all(none, demo_cloud_dub), all(none, plain), "the cloud is open, and there is no license");
     }
 
     #[test]
@@ -5203,9 +5203,9 @@ mod away_tests {
         type Change = fn(&mut AppState);
         let cases: [(Change, &str, Change); 16] = [
             (
-                |s| licence::demo(s, true, false),
+                |s| license::demo(s, true, false),
                 "The cloud works in Commercial mode only.",
-                |s| licence::demo(s, true, true),
+                |s| license::demo(s, true, true),
             ),
             (
                 |s| s.redub.mode = RedubMode::Convert,
@@ -5243,7 +5243,7 @@ mod away_tests {
                 "This file is too short for the cloud. It takes a minute or more.",
                 |s| lasts(s, 60.0),
             ),
-            (|s| personal(s, true), "Made in Personal mode, so the licence does not cover it.", |s| personal(s, false)),
+            (|s| personal(s, true), "Made in Personal mode, so the license does not cover it.", |s| personal(s, false)),
             (
                 |s| s.shell.active_voice = None,
                 "Add a voice first (from files or by reading aloud), or pick one at the top right.",

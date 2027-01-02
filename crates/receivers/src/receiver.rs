@@ -706,7 +706,7 @@ impl Session {
                     }
                     return;
                 }
-                // The block may have been cancelled meanwhile.
+                // The block may have been canceled meanwhile.
                 if !self.waiting.iter().any(|w| w.missing.contains(&file.sha256)) {
                     return;
                 }
@@ -771,7 +771,7 @@ impl Session {
         let _ = self.tx.send(&Message::Done { id, result: Value::Null, files: Vec::new() }).await;
     }
 
-    /// The host sends no file for a block it has cancelled, and others may wait for the same one.
+    /// The host sends no file for a block it has canceled, and others may wait for the same one.
     async fn ask_again(&self, missing: HashSet<String>) {
         for sha256 in missing {
             if let Some(other) = self.waiting.iter().find(|w| w.missing.contains(&sha256)) {

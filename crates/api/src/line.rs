@@ -50,8 +50,8 @@ pub struct LineItem {
     pub state: LineState,
     /// The engine's id it had until its engine ended, for a job that did not have to wait.
     pub was: Option<String>,
-    /// It was sent in Commercial mode and is not made without the licence.
-    pub waits_for_licence: bool,
+    /// It was sent in Commercial mode and is not made without the license.
+    pub waits_for_license: bool,
     /// It reads a book whose chapters are made elsewhere now ([`Hub::set_away_books`]).
     pub waits_for_cloud: bool,
 }
@@ -59,7 +59,7 @@ pub struct LineItem {
 impl LineItem {
     /// It is not made at its turn, and holds nothing up.
     pub fn is_held(&self) -> bool {
-        self.waits_for_licence || self.waits_for_cloud
+        self.waits_for_license || self.waits_for_cloud
     }
 }
 
@@ -69,13 +69,13 @@ pub enum LineMode {
     #[default]
     Personal,
     Commercial,
-    /// Personal because the licence is lost or not confirmed, not because the user chose it.
+    /// Personal because the license is lost or not confirmed, not because the user chose it.
     Lost,
 }
 
-/// The `reason` of a job that waits for the licence, and what it says.
-pub const LICENCE: &str = "licence";
-pub(crate) const LICENCE_SAID: &str = "The job was sent in Commercial mode, and the commercial licence is not active on this \
+/// The `reason` of a job that waits for the license, and what it says.
+pub const LICENSE: &str = "licence";
+pub(crate) const LICENSE_SAID: &str = "The job was sent in Commercial mode, and the commercial license is not active on this \
                             computer now. It is made once Commercial mode is on again. Cancel it if you do not need it.";
 
 #[derive(Debug)]
@@ -123,7 +123,7 @@ struct Item {
     caller: Option<Caller>,
     /// Its caller waits for the end of the job: it is neither saved nor started again.
     followed: bool,
-    cancelled: bool,
+    canceled: bool,
     /// The engine was told to cancel it.
     stopping: bool,
     /// Starts that broke off: the engine or the program crashed.
@@ -249,7 +249,7 @@ pub(crate) fn queues(method: &str) -> bool {
 
 /// Whether what a job of `method` makes may be used commercially only when it is made in Commercial mode. The others
 /// make no speech, or keep the mark of their source.
-pub fn needs_licence(method: &str, params: &Value) -> bool {
+pub fn needs_license(method: &str, params: &Value) -> bool {
     match method {
         "tts.generate" | "voices.make_reference" | DESIGN | "redub.tracks_voice" => true,
         "book.start" | "book.resume" | "book.add" | "book.reread" => true,
@@ -299,7 +299,7 @@ impl Item {
             state: State::Waiting,
             followed: matches!(caller, Some(Caller::Turn(_))),
             caller,
-            cancelled: false,
+            canceled: false,
             stopping: false,
             starts: 0,
             let_go: false,
@@ -317,7 +317,7 @@ impl Item {
     }
 
     fn is_saved(&self) -> bool {
-        self.id.is_some() && !(self.followed || self.cancelled || self.stopping)
+        self.id.is_some() && !(self.followed || self.canceled || self.stopping)
     }
 
     /// A start is in the file while it runs: nothing is written when the program is killed.
@@ -437,12 +437,12 @@ impl Line {
         !self.held && self.other_since.is_none_or(|since| added <= since)
     }
 
-    /// What was sent in Commercial mode is not made as personal because the licence is gone.
-    fn waits_for_licence(&self, item: &Item) -> bool {
+    /// What was sent in Commercial mode is not made as personal because the license is gone.
+    fn waits_for_license(&self, item: &Item) -> bool {
         self.mode == LineMode::Lost
             && item.commercial
             && item.state == State::Waiting
-            && needs_licence(&item.method, &item.params)
+            && needs_license(&item.method, &item.params)
     }
 
     pub(crate) fn is_away(&self, reads: &Reads) -> bool {
@@ -455,8 +455,8 @@ impl Line {
 
     /// Why the item is not made at its turn: the `reason` and what it says. It holds nothing up.
     fn waits_for(&self, item: &Item) -> Option<(&'static str, &'static str)> {
-        let licence = self.waits_for_licence(item).then_some((LICENCE, LICENCE_SAID));
-        licence.or_else(|| self.waits_for_cloud(item).then_some((CLOUD, CLOUD_SAID)))
+        let license = self.waits_for_license(item).then_some((LICENSE, LICENSE_SAID));
+        license.or_else(|| self.waits_for_cloud(item).then_some((CLOUD, CLOUD_SAID)))
     }
 
     /// The jobs before the one at `at` that hold it up.
@@ -624,7 +624,7 @@ impl Hub {
                 added: i.added,
                 state: if i.runs() || i.designs() { LineState::Running } else { LineState::Waiting },
                 was: i.was.clone(),
-                waits_for_licence: line.waits_for_licence(i),
+                waits_for_license: line.waits_for_license(i),
                 waits_for_cloud: line.waits_for_cloud(i),
             })
         };
@@ -670,7 +670,7 @@ impl Hub {
                 }
                 State::Starting(client) => {
                     let request = item.designs().then(|| (*client, item.cancel_request("")));
-                    item.cancelled = true;
+                    item.canceled = true;
                     after.changed = request.is_some();
                     request
                 }
@@ -705,7 +705,7 @@ impl Hub {
         self.may_be_free();
     }
 
-    /// The mode that jobs are sent and made in from now on. Without the licence those of Commercial mode wait.
+    /// The mode that jobs are sent and made in from now on. Without the license those of Commercial mode wait.
     pub fn set_line_mode(&self, mode: LineMode) {
         self.change_rules(|p| p.line.mode = mode);
     }
@@ -1094,7 +1094,7 @@ impl Hub {
                 after.changed = true;
                 self.taken(p, at, client, answer, known, after);
             }
-            Err(_) if item.cancelled => {
+            Err(_) if item.canceled => {
                 after.changed |= listed;
                 self.end_item(p, at, taken_out());
             }
@@ -1312,7 +1312,7 @@ impl Hub {
             for item in &mut p.line.items {
                 if let State::Running(runs_on, job) = &item.state
                     && *runs_on == client
-                    && std::mem::take(&mut item.cancelled)
+                    && std::mem::take(&mut item.canceled)
                 {
                     let (method, params) = item.cancel_request(job);
                     requests.push((None, (method, Arc::new(params))));
@@ -1345,8 +1345,8 @@ impl Hub {
 
     /// A cancel that came while the design was sent may have reached the engine before it.
     fn cancel_design(&self, engine: &EngineClient, n: u64) {
-        let cancelled = |i: &&Item| i.n == n && i.designs() && i.cancelled;
-        let cancel = lock(&self.0.pending).line.items.iter().find(cancelled).map(|i| i.cancel_request(""));
+        let canceled = |i: &&Item| i.n == n && i.designs() && i.canceled;
+        let cancel = lock(&self.0.pending).line.items.iter().find(canceled).map(|i| i.cancel_request(""));
         if let Some((method, params)) = cancel {
             engine.request_as(engine.reserve_id(), Some(API_CLIENT), &method, params);
         }
@@ -1389,7 +1389,7 @@ mod tests {
     }
 
     #[test]
-    fn every_method_that_starts_a_job_can_wait_and_be_cancelled() {
+    fn every_method_that_starts_a_job_can_wait_and_be_canceled() {
         let table: Value = serde_json::from_str(crate::docs::TABLE).unwrap();
         let methods = table["methods"].as_array().unwrap();
         for method in methods {

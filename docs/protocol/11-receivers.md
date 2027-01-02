@@ -53,7 +53,7 @@ through there is no connection.
   built; the same variable at the start names another one, or none when it is empty. Without one nothing below runs.
 - A receiver is there while it listens. The link tries the port and this way at once, the port 0.5 s ahead, and keeps the
   one that connects first. With the code alone there is only this way.
-- The host asks the meeting point only with the licence, as the engine starts no link to another computer without it. A
+- The host asks the meeting point only with the license, as the engine starts no link to another computer without it. A
   second graphics card never asks it.
 - Four keys come from the code as the key of Noise does, with the labels `mimvox receiver room 1` (its first 16 bytes are
   the **room**), `... seal 1`, `... punch 1` and `... quic 1`. The meeting point learns the room only, and cannot find the
@@ -170,7 +170,7 @@ message is at most 1 MiB; more ends the connection.
 - **Ahead.** A receiver whose `hello` has `ahead` takes that many `run` more while it works, and makes them one after
   another in the order they came. A host that sends a `session` is given each result as soon as it is made, and a `cancel`
   of a block that has not begun is answered at once. Without either of the two, as with an earlier Mimvox on one side,
-  there is one block at a time and a second `run` gets `busy`. When the block a file was asked for with is cancelled,
+  there is one block at a time and a second `run` gets `busy`. When the block a file was asked for with is canceled,
   `need` asks for it again with another one.
 - **A break.** What a host with a `session` has left at a receiver, blocks, clips and trained voices, waits for it for
   2 minutes: the receiver goes on with the blocks, and the host sends the same `run` again and gets only what it lacks,
@@ -222,7 +222,7 @@ message is at most 1 MiB; more ends the connection.
   valid for the clip's new time.
 - Sound longer than 10 minutes, or 5 in 48 kHz stereo, is not read: as a clip it is a `bad_request`, as a finished block the
   host makes that block itself.
-- `block.cancel`: `{"id"}` of the request. The cancelled `block.synth` answers `cancelled` once the slot is free. The
+- `block.cancel`: `{"id"}` of the request. The canceled `block.synth` answers `cancelled` once the slot is free. The
   `block.*` requests are begun in the order they come in.
 - `block.state`: `{"device","models":[{"id","status"}],"busy","converts","accents"}`, and from then on the event `block.state` with the same data
   when it changes. `device` is the card's name, or `cpu`; `status` is `ready`, `idle`, `loading` or `paused`; `busy` means the
@@ -286,7 +286,7 @@ block is on disk. `Lanes.width(backend, lang)` says how many blocks to ask for a
   `3 * width` are asked for and not used yet, so a slow first block neither stops the other lanes nor fills the disk.
 - **Never slower.** Each lane's speed is measured on its own blocks (seconds of work for a character of text). A block
   goes to a lane only when it should be done there sooner than by waiting for a faster lane. A block still running on a
-  slow lane when a faster one is free is started there too; the first to finish is used, the other cancelled. A lane not
+  slow lane when a faster one is free is started there too; the first to finish is used, the other canceled. A lane not
   measured yet gets a block when it is free, but nobody waits for it: a lane that has made another block meanwhile makes
   the earliest one of the text too. The unmeasured lane finishes its block all the same while the work goes on, so its
   speed is known after it, and so does one that is loading the model. The speed is the middle one of the last three blocks,
@@ -363,21 +363,21 @@ an engine of its own that sees only card `n` (`CUDA_VISIBLE_DEVICES`, `HIP_VISIB
 
 ## Commercial mode
 
-Another computer helps only while the host's engine runs in Commercial mode. A second card of the host needs no licence
+Another computer helps only while the host's engine runs in Commercial mode. A second card of the host needs no license
 and works in both modes. `receivers.allowed` decides it for every client of the engine.
 
 - In Personal mode `receivers.add` of another computer, and `receivers.set` with `on: true` for one, are `bad_request` with
   `reason: "needs_licence"`. The others stay in the list and can be named, turned off and removed. One that is turned on
   has `reason: "needs_licence"` and is not connected. It works again once the engine runs in Commercial mode.
-- The mode lasts as long as the engine's process, so a licence that ends stops no running work.
-- A receiver may be in either mode and asks for no licence. `commercial` of `block.synth`, which every host sends,
-  says what holds for the block: the receiver refuses a model of `licence.BLOCKED` with `reason: "commercial"`, and
+- The mode lasts as long as the engine's process, so a license that ends stops no running work.
+- A receiver may be in either mode and asks for no license. `commercial` of `block.synth`, which every host sends,
+  says what holds for the block: the receiver refuses a model of `licensing.BLOCKED` with `reason: "commercial"`, and
   its worker leaves out the stress dictionary of HolosTTS, also when `MIMVOX_STRESS_AUTO` is set there. The number of the
-  licence is never sent.
-- The engine of a second card runs under the host's licence number, `commercial` in the first line to the link. An engine
+  license is never sent.
+- The engine of a second card runs under the host's license number, `commercial` in the first line to the link. An engine
   that then says another mode is not used.
 - Voices, clips, results, the mark and its number are checked and made on the host, as without receivers.
 - The app offers a receiver only the voice models that Commercial mode may use.
 
 The Mac App Store build has no receivers, on neither side: its encryption statement to Apple covers HTTPS and the
-licence's signature only, so `crates/receivers` is not compiled into it.
+license's signature only, so `crates/receivers` is not compiled into it.

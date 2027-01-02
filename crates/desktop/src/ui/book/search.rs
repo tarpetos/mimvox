@@ -31,7 +31,7 @@ pub(super) struct Run {
     job: Option<String>,
     pct: f32,
     started: f64,
-    cancelling: bool,
+    canceling: bool,
 }
 
 impl Run {
@@ -140,8 +140,8 @@ fn begin(s: &mut AppState, item: &queue::Item) -> bool {
 }
 
 fn cancel(s: &mut AppState) {
-    if s.book.search.on() && !s.book.search.cancelling {
-        s.book.search.cancelling = true;
+    if s.book.search.on() && !s.book.search.canceling {
+        s.book.search.canceling = true;
         if s.book.search.key.is_some() {
             shell::request(s, "book.cast_cancel", json!({}));
         }
@@ -181,9 +181,9 @@ fn found(s: &mut AppState, found: BookCast) {
 }
 
 fn failed(s: &mut AppState, e: &protocol::EngineError, why: String) {
-    let cancelling = std::mem::take(&mut s.book.search).cancelling;
+    let canceling = std::mem::take(&mut s.book.search).canceling;
     let Some(item) = running(s) else { return };
-    if cancelling {
+    if canceling {
         s.queue.stopped(item.id);
     } else if jobs::not_made(s, item.id, e, why.clone()) {
         say_error(s, &item, &why);
@@ -195,7 +195,7 @@ pub(super) fn answered(s: &mut AppState, result: &Result<Value, protocol::Engine
     match result.clone().and_then(protocol::parse_result::<BookCast>) {
         Ok(c) if c.job.is_some() => {
             (s.book.search.key, s.book.search.job) = (Some(c.key), c.job);
-            if s.book.search.cancelling {
+            if s.book.search.canceling {
                 shell::request(s, "book.cast_cancel", json!({}));
             }
         }
@@ -277,7 +277,7 @@ pub(super) fn on_job_error(s: &mut AppState, ev: &protocol::Event) -> bool {
 pub(super) fn engine_gone(s: &mut AppState) {
     let run = std::mem::take(&mut s.book.search);
     if let Some(item) = running(s) {
-        if run.cancelling || notes(&item).theirs {
+        if run.canceling || notes(&item).theirs {
             s.queue.stopped(item.id);
         } else {
             s.queue.interrupted(item.id, t("queue.engine_stopped"));
@@ -291,8 +291,8 @@ fn left(s: &AppState, item: &queue::Item) -> (Option<Rate>, f32) {
 }
 
 fn status(s: &AppState) -> String {
-    if s.book.search.cancelling {
-        t("book.find_cancelling")
+    if s.book.search.canceling {
+        t("book.find_canceling")
     } else {
         tf("book.finding_pct", &[("pct", &format!("{:.0}", s.book.search.pct))])
     }
@@ -322,10 +322,10 @@ pub(super) fn action(s: &AppState, p: Palette) -> Option<El> {
     if let Some(item) = of_draft(s) {
         let id = item.id;
         let button = if item.status == Status::Running {
-            let cancelling = s.book.search.cancelling;
-            Button::new(if cancelling { t("book.find_cancelling") } else { t("book.cancel") })
+            let canceling = s.book.search.canceling;
+            Button::new(if canceling { t("book.find_canceling") } else { t("book.cancel") })
                 .key("book-find-cancel")
-                .disabled(cancelling)
+                .disabled(canceling)
                 .on_press(cancel)
         } else {
             let remove = move |s: &mut AppState| s.queue.remove(id);

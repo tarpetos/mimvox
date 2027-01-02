@@ -10,17 +10,17 @@ checks every take and tells you what to fix, but it is easier to get it right th
 | **Microphone** | Use one microphone for the whole session and for every later session: a headset or a desk/USB condenser microphone. Do not switch between a laptop microphone and a headset between parts. Turn off noise suppression, "voice enhancement", automatic gain control and echo cancellation in your system and in the microphone's software if you can. |
 | **Room** | A quiet, small, soft room: a bedroom with a bed and curtains beats a bathroom or an empty office. Close the window, switch off fans, air conditioning, fridges and notifications. Avoid hard echo (bare walls, glass). Do not record next to a computer fan or with music playing. |
 | **Distance** | 15-20 cm (a hand's width and a half) from the microphone, slightly off-axis (microphone a little to the side of your mouth) to avoid popping on "p" and "b". Keep the same distance all the time. |
-| **Posture** | Sit comfortably, sip water first, do not lean towards and away from the microphone. |
+| **Posture** | Sit comfortably, sip water first, do not lean toward and away from the microphone. |
 | **Voice** | Speak the way you want your clone to speak. If you read in a flat monotone, the clone will be flat. Use your natural accent and a natural pace, with the ups and downs of real speech. Small mistakes are fine: keep talking, do not restart. |
 
 ## Levels
 
-You do not need to measure anything, the quality check does it for you. These are the targets it works towards:
+You do not need to measure anything, the quality check does it for you. These are the targets it works toward:
 
 - **Peak** below about -1 dBFS (no clipping). If the check reports clipping, move back or lower the input gain and
   re-record that part: clipped audio cannot be repaired.
 - **Average loudness** around -26 to -18 dBFS. If the app says "Too quiet", move closer or raise the input gain. A quiet
-  take is not a disaster (it is normalised), but the quieter the take, the more of the noise you also amplify.
+  take is not a disaster (it is normalized), but the quieter the take, the more of the noise you also amplify.
 - **Noise floor** as low as you can get it, and the signal-to-noise ratio as high as you can get it (30 dB or better is
   good). If the check complains, find the noise: a fan, a buzzing charger, a street.
 - **Silence** only the natural pauses between sentences. Do not leave long gaps at the start or the end.

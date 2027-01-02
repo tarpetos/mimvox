@@ -9,8 +9,8 @@ type Loss = fn(&mut AppState);
 /// What the item may no longer be made with, and what its row says then.
 const LOSSES: [(Loss, &str); 3] = [
     (|s| s.shell.voices[0].id = "ben".into(), "speak.voice_not_found"),
-    (|s| s.shell.voices[0].not_commercial = true, "licence.choose_voice"),
-    (|s| licence::demo(s, true, false), "cloud.commercial_only"),
+    (|s| s.shell.voices[0].not_commercial = true, "license.choose_voice"),
+    (|s| license::demo(s, true, false), "cloud.commercial_only"),
 ];
 
 fn packed_of(kind: Kind) -> (Stage, u64) {
@@ -90,8 +90,8 @@ fn is_followed(t: &mut Stage, id: u64, kind: Kind) {
     assert!(jobs.iter().all(|job| job.r#ref == jobs[0].r#ref), "one job, paid once");
 }
 
-/// All of them can end: the cloud opens, the licence comes back to this computer or is given back.
-const REVERSIBLE: [Refused; 4] = [Refused::Closed, Refused::NotActive, Refused::NotALicence, Refused::Revoked];
+/// All of them can end: the cloud opens, the license comes back to this computer or is given back.
+const REVERSIBLE: [Refused; 4] = [Refused::Closed, Refused::NotActive, Refused::NotALicense, Refused::Revoked];
 
 #[test]
 fn a_job_that_may_exist_is_waited_for_while_the_server_does_not_say() {
@@ -132,7 +132,7 @@ fn a_first_take_that_is_refused_made_no_job() {
 }
 
 #[test]
-fn a_cancel_waits_for_the_job_unless_the_licence_is_revoked() {
+fn a_cancel_waits_for_the_job_unless_the_license_is_revoked() {
     for refused in REVERSIBLE {
         let (mut t, id) = restarted_without_its_job(Kind::Speak);
         cancel(&mut t.s, id);
@@ -146,7 +146,7 @@ fn a_cancel_waits_for_the_job_unless_the_licence_is_revoked() {
         t.fake.takes.borrow_mut().push_back(Ok(created()));
         t.later();
         t.steps();
-        t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Cancelled, 2) }));
+        t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Canceled, 2) }));
         t.run(At::Word(id));
         assert_eq!((t.error(id), t.away(id).returned), ((Status::Stopped, None), 10));
     }
@@ -185,11 +185,11 @@ type Change = fn(&mut Stage);
 /// Whatever else the row has to say while the disk is full, it says that one thing, and one round of saving is enough.
 #[test]
 fn a_full_disk_asks_for_no_frame_after_the_row_has_said_why_it_waits() {
-    let no_licence = "This computer does not hold the licence now.";
+    let no_license = "This computer does not hold the license now.";
     let changes: [(Change, String); 5] = [
-        (|t| licence::demo_replaced(&mut t.s, "new"), no_licence.into()),
-        (|t| licence::without_licence(&mut t.s), no_licence.into()),
-        (|t| licence::demo_wished(&mut t.s, true), crate::i18n::t("licence.unconfirmed")),
+        (|t| license::demo_replaced(&mut t.s, "new"), no_license.into()),
+        (|t| license::without_license(&mut t.s), no_license.into()),
+        (|t| license::demo_wished(&mut t.s, true), crate::i18n::t("license.unconfirmed")),
         (
             |t| {
                 t.s.shell.voices.clear();
@@ -268,7 +268,7 @@ fn without_a_job_the_item_fails_after_one_request() {
 }
 
 #[test]
-fn a_job_that_was_never_started_is_cancelled_and_its_credits_come_back() {
+fn a_job_that_was_never_started_is_canceled_and_its_credits_come_back() {
     each(|kind, mut t, id, why| {
         t.fake.takes.borrow_mut().extend([Err(offline()), Ok(created())]);
         t.settle();
@@ -276,7 +276,7 @@ fn a_job_that_was_never_started_is_cancelled_and_its_credits_come_back() {
         assert_eq!((t.item(id).status, t.away(id).held.is_some()), (Status::Running, true), "asked again later");
         t.later();
         t.steps();
-        t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, balance: 100, ..view(State::Cancelled, 2) }));
+        t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, balance: 100, ..view(State::Canceled, 2) }));
         t.run(At::Word(id));
         t.steps();
         assert_eq!((t.error(id), t.away(id).returned), ((Status::Failed, Some(why)), 10), "{kind:?}");
@@ -293,7 +293,7 @@ fn a_cancel_finds_the_job_too() {
         cancel(&mut t.s, id);
         t.fake.takes.borrow_mut().push_back(Ok(created()));
         t.steps();
-        t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Cancelled, 2) }));
+        t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Canceled, 2) }));
         t.run(At::Word(id));
         t.steps();
         assert_eq!((t.error(id), t.away(id).returned), ((Status::Stopped, None), 10), "{kind:?}");
@@ -302,11 +302,11 @@ fn a_cancel_finds_the_job_too() {
 }
 
 #[test]
-fn a_training_that_was_never_started_is_cancelled_as_before() {
+fn a_training_that_was_never_started_is_canceled_as_before() {
     for (loses, why) in LOSSES {
         let (mut t, id) = forgotten(Kind::Train, loses);
         t.fake.takes.borrow_mut().push_back(Ok(created()));
-        t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Cancelled, 2) }));
+        t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Canceled, 2) }));
         t.settle();
         t.steps();
         t.run(At::Word(id));

@@ -7,44 +7,44 @@ use anyhow::{Context, anyhow, bail};
 use clap::{Subcommand, ValueEnum};
 use mimvox_api::LineMode;
 use mimvox_engine_client::path::FullPath;
-use mimvox_licence::{Licence, Mode, Outcome, Refused, State, Store, VerifyingKey, label, open};
+use mimvox_license::{License, Mode, Outcome, Refused, State, Store, VerifyingKey, label, open};
 
 use crate::voices;
 
 const MAX_FILE: u64 = 64 * 1024;
-/// Longer than an exchange with the licence server, which another program may have just begun.
+/// Longer than an exchange with the license server, which another program may have just begun.
 const LOCK_WAIT: Duration = Duration::from_secs(12);
 const NO_COMMERCIAL: &str = "This build of mimvox-server has no commercial mode.";
-const NO_LICENCE: &str = "There is no licence on this computer.";
-const BAD_FILE: &str = "This is not a Mimvox licence file, or it was changed.";
-const TOO_NEW: &str = "This licence file needs a newer version of Mimvox.";
+const NO_LICENSE: &str = "There is no license on this computer.";
+const BAD_FILE: &str = "This is not a Mimvox license file, or it was changed.";
+const TOO_NEW: &str = "This license file needs a newer version of Mimvox.";
 const ONE_COMPUTER: &str = concat!(
-    "A licence works on one computer at a time. ",
+    "A license works on one computer at a time. ",
     "If another computer uses it now, that one goes back to Personal mode when it next asks the server.",
 );
-const BUSY: &str = "Another Mimvox program is asking the licence server. Run the command again.";
-const IN_IMAGE: &str = "/tmp/licence.json";
+const BUSY: &str = "Another Mimvox program is asking the license server. Run the command again.";
+const IN_IMAGE: &str = "/tmp/license.json";
 const NEXT_START: &str = "A mimvox-server or Mimvox app that is running now applies this at its next start.";
 
 #[derive(Subcommand)]
 pub enum Action {
-    /// Take a licence file and use its licence on this computer.
+    /// Take a license file and use its license on this computer.
     Load {
         file: PathBuf,
-        /// Agree that another computer which uses the licence goes back to Personal mode.
+        /// Agree that another computer which uses the license goes back to Personal mode.
         #[arg(long = "move")]
         move_here: bool,
     },
-    /// Print the chosen mode, personal or commercial, then the state of the licence.
+    /// Print the chosen mode, personal or commercial, then the state of the license.
     Status,
     /// Choose the mode the server starts in.
     Use {
         mode: Choice,
-        /// Agree that another computer which uses the licence goes back to Personal mode.
+        /// Agree that another computer which uses the license goes back to Personal mode.
         #[arg(long = "move")]
         move_here: bool,
     },
-    /// Remove the licence from this computer.
+    /// Remove the license from this computer.
     Remove,
 }
 
@@ -56,7 +56,7 @@ pub enum Choice {
 
 /// `named`: the folder came from --data-dir or MIMVOX_DATA, so the commands to print have to name it.
 pub fn run(action: &Action, data_dir: &FullPath, named: bool) -> anyhow::Result<()> {
-    if !mimvox_licence::available() {
+    if !mimvox_license::available() {
         if !matches!(action, Action::Status) {
             bail!(NO_COMMERCIAL);
         }
@@ -88,11 +88,11 @@ fn consent(move_here: bool) -> anyhow::Result<()> {
     if !io::stdin().is_terminal() {
         bail!("{ONE_COMPUTER} To use it on this computer, run the command again with --move.");
     }
-    eprint!("{ONE_COMPUTER}\nUse the licence on this computer? [y/N] ");
+    eprint!("{ONE_COMPUTER}\nUse the license on this computer? [y/N] ");
     let mut answer = String::new();
     io::stdin().read_line(&mut answer)?;
     if !["y", "yes"].contains(&answer.trim().to_lowercase().as_str()) {
-        bail!("The licence was not taken for this computer.");
+        bail!("The license was not taken for this computer.");
     }
     Ok(())
 }
@@ -104,22 +104,22 @@ pub struct Start {
     ask: Option<Licensing>,
 }
 
-/// Blocking. The mode of the whole run: an answer of the licence server, or a command, counts from the next start.
+/// Blocking. The mode of the whole run: an answer of the license server, or a command, counts from the next start.
 pub fn at_start(data_dir: &FullPath, named: bool) -> anyhow::Result<Start> {
-    if !mimvox_licence::available() {
+    if !mimvox_license::available() {
         return Ok(Start { mode: Mode::Personal, line: LineMode::Personal, ask: None });
     }
     let Some(licensing) = Licensing::of(data_dir, named) else {
         // The choice needs no settings folder.
         if Store::new(data_dir, data_dir).choice().context("The chosen mode cannot be read")? {
-            bail!("Commercial mode is chosen, but the settings folder, which the licence needs, cannot be determined");
+            bail!("Commercial mode is chosen, but the settings folder, which the license needs, cannot be determined");
         }
         let line = if Store::new(data_dir, data_dir).fell_back() { LineMode::Lost } else { LineMode::Personal };
         return Ok(Start { mode: Mode::Personal, line, ask: None });
     };
     let (mode, ask) = licensing.begin()?;
     match mode {
-        Mode::Commercial { number } => eprintln!("mimvox-server: Commercial mode, licence {}", label(number)),
+        Mode::Commercial { number } => eprintln!("mimvox-server: Commercial mode, license {}", label(number)),
         Mode::Personal => eprintln!("mimvox-server: Personal mode"),
     }
     let line = licensing.line(mode);
@@ -151,7 +151,7 @@ struct Advice {
 
 impl Advice {
     fn server(command: String) -> Self {
-        Advice { load: format!("{command} licence load FILE"), command }
+        Advice { load: format!("{command} license load FILE"), command }
     }
 
     /// The container is not running after a refusal, so `docker exec` would not do.
@@ -163,7 +163,7 @@ impl Advice {
         };
         let run = |mount: &str| format!("docker compose run --rm {mount}mimvox {program}");
         let mount = format!("-v \"<full path of the file>:{IN_IMAGE}:ro\" ");
-        Advice { command: run(""), load: format!("{} licence load {IN_IMAGE}", run(&mount)) }
+        Advice { command: run(""), load: format!("{} license load {IN_IMAGE}", run(&mount)) }
     }
 }
 
@@ -195,11 +195,11 @@ fn read(file: &Path) -> anyhow::Result<String> {
 fn not_confirmed(outcome: Outcome) -> anyhow::Error {
     let internet = if outcome.offline() { " The first time on a computer needs the internet." } else { "" };
     match outcome {
-        Outcome::Active => anyhow!("The licence on this computer changed meanwhile. Run the command again."),
-        Outcome::Moved => anyhow!("This licence is used on another computer."),
-        Outcome::Revoked => anyhow!("This licence is no longer valid."),
-        Outcome::Unreachable(why) => anyhow!("The licence server did not confirm the licence ({why}).{internet}"),
-        Outcome::NotAccepted => anyhow!("The licence server did not accept this licence."),
+        Outcome::Active => anyhow!("The license on this computer changed meanwhile. Run the command again."),
+        Outcome::Moved => anyhow!("This license is used on another computer."),
+        Outcome::Revoked => anyhow!("This license is no longer valid."),
+        Outcome::Unreachable(why) => anyhow!("The license server did not confirm the license ({why}).{internet}"),
+        Outcome::NotAccepted => anyhow!("The license server did not accept this license."),
     }
 }
 
@@ -208,8 +208,8 @@ impl Licensing {
         let config = mimvox_engine_client::config_dir()?;
         Some(Licensing {
             store: Store::new(data_dir, &config),
-            keys: mimvox_licence::keys(),
-            server: mimvox_licence::server(),
+            keys: mimvox_license::keys(),
+            server: mimvox_license::server(),
             advice: if voices::image_parts().is_some() {
                 Advice::image(data_dir)
             } else if named {
@@ -221,8 +221,8 @@ impl Licensing {
         })
     }
 
-    fn licence(&self) -> Option<Licence> {
-        self.store.licence(&self.keys)
+    fn license(&self) -> Option<License> {
+        self.store.license(&self.keys)
     }
 
     fn state(&self) -> Option<State> {
@@ -230,17 +230,17 @@ impl Licensing {
     }
 
     fn check(&self, take: bool) -> Outcome {
-        mimvox_licence::check(&self.store, &self.keys, &self.server, take)
+        mimvox_license::check(&self.store, &self.keys, &self.server, take)
     }
 
     fn move_or_personal(&self) -> String {
         let c = &self.advice.command;
-        format!("To use it here: {c} licence use commercial --move. To go on without it: {c} licence use personal")
+        format!("To use it here: {c} license use commercial --move. To go on without it: {c} license use personal")
     }
 
     fn load_or_personal(&self) -> String {
         let Advice { command: c, load } = &self.advice;
-        format!("To load a licence: {load}. To go on without one: {c} licence use personal")
+        format!("To load a license: {load}. To go on without one: {c} license use personal")
     }
 
     fn line(&self, mode: Mode) -> LineMode {
@@ -256,7 +256,7 @@ impl Licensing {
         self.store.choice().map_err(|e| {
             anyhow!(
                 "The chosen mode cannot be read ({e}). Run the commands as the user the server runs as. To choose \
-                 Commercial mode again: {c} licence use commercial. To go on without it: {c} licence use personal"
+                 Commercial mode again: {c} license use commercial. To go on without it: {c} license use personal"
             )
         })
     }
@@ -278,46 +278,46 @@ impl Licensing {
 
     fn load(&self, file: &Path, consent: impl FnOnce() -> anyhow::Result<()>) -> anyhow::Result<String> {
         let text = read(file)?;
-        let licence = open::<Licence>(&text, &self.keys)
+        let license = open::<License>(&text, &self.keys)
             .map_err(|why| anyhow!(if why == Refused::TooNew { TOO_NEW } else { BAD_FILE }))?;
         consent()?;
-        match mimvox_licence::take(&self.store, &self.keys, &self.server, &text) {
+        match mimvox_license::take(&self.store, &self.keys, &self.server, &text) {
             Outcome::Active => {}
             outcome => return Err(not_confirmed(outcome)),
         }
         let mode = match self.chosen() {
             Ok(true) => "Commercial mode is on.".to_owned(),
-            Ok(false) => format!("Personal mode is on. To switch: {} licence use commercial", self.advice.command),
+            Ok(false) => format!("Personal mode is on. To switch: {} license use commercial", self.advice.command),
             Err(why) => why.to_string(),
         };
-        let number = label(licence.number);
-        Ok(format!("Licence {number} is active on this computer. {ONE_COMPUTER}\n{mode}\n{NEXT_START}"))
+        let number = label(license.number);
+        Ok(format!("License {number} is active on this computer. {ONE_COMPUTER}\n{mode}\n{NEXT_START}"))
     }
 
     fn status(&self) -> anyhow::Result<String> {
         let wanted = self.chosen()?;
         if wanted && self.store.mode(&self.keys) == Mode::Personal {
-            let start = if self.licence().is_some() {
-                "The server asks the licence server first and starts only when it confirms the licence"
+            let start = if self.license().is_some() {
+                "The server asks the license server first and starts only when it confirms the license"
             } else {
                 "The server does not start"
             };
             return Ok(format!("commercial\n{start}: {}", self.missing(None)));
         }
         let mode = if wanted { "commercial" } else { "personal" };
-        let Some(licence) = self.licence() else { return Ok(mode.to_owned()) };
+        let Some(license) = self.license() else { return Ok(mode.to_owned()) };
         let state = match self.state() {
             Some(State::Active) => "is active on this computer",
             Some(State::Moved) => "is used on another computer",
             Some(State::Revoked) => "is no longer valid",
             None => "is not confirmed for this computer",
         };
-        Ok(format!("{mode}\nLicence {} {state}.", label(licence.number)))
+        Ok(format!("{mode}\nLicense {} {state}.", label(license.number)))
     }
 
     fn use_commercial(&self, consent: impl FnOnce() -> anyhow::Result<()>) -> anyhow::Result<String> {
-        if self.licence().is_none() {
-            bail!("{NO_LICENCE} Load one first: {}", self.advice.load);
+        if self.license().is_none() {
+            bail!("{NO_LICENSE} Load one first: {}", self.advice.load);
         }
         let mut outcome = self.check(false);
         if outcome == Outcome::Moved {
@@ -325,14 +325,14 @@ impl Licensing {
             outcome = self.check(true);
         }
         let _lock = self.locked()?;
-        let Some(licence) = self.licence().filter(|_| self.state() == Some(State::Active)) else {
+        let Some(license) = self.license().filter(|_| self.state() == Some(State::Active)) else {
             return Err(not_confirmed(outcome));
         };
         self.store.set_commercial(true).context("The mode could not be saved")?;
         Ok(format!(
-            "Commercial mode is on, under licence {}. It leaves out the OmniVoice voice model and exact Ukrainian word \
+            "Commercial mode is on, under license {}. It leaves out the OmniVoice voice model and exact Ukrainian word \
              stress. What you made in Personal mode stays non-commercial.\n{NEXT_START}",
-            label(licence.number)
+            label(license.number)
         ))
     }
 
@@ -344,35 +344,35 @@ impl Licensing {
 
     fn remove(&self) -> anyhow::Result<String> {
         let _lock = self.locked_if_possible()?;
-        let licence = self.licence();
-        self.store.forget().context("The licence could not be removed")?;
-        Ok(match licence {
+        let license = self.license();
+        self.store.forget().context("The license could not be removed")?;
+        Ok(match license {
             Some(l) => format!(
-                "Licence {} was removed from this computer. You need its file to load it again.\n\
+                "License {} was removed from this computer. You need its file to load it again.\n\
                  Personal mode is on.\n{NEXT_START}",
                 label(l.number)
             ),
-            None => format!("{NO_LICENCE} Personal mode is on."),
+            None => format!("{NO_LICENSE} Personal mode is on."),
         })
     }
 
     /// Why Commercial mode, which was chosen, cannot start, and what can be done.
     fn missing(&self, outcome: Option<Outcome>) -> String {
         let (take, load) = (self.move_or_personal(), self.load_or_personal());
-        let Some(licence) = self.licence() else {
-            return format!("the licence file on this computer is missing, damaged or cannot be read. {load}");
+        let Some(license) = self.license() else {
+            return format!("the license file on this computer is missing, damaged or cannot be read. {load}");
         };
-        let number = label(licence.number);
+        let number = label(license.number);
         match (self.state(), outcome) {
-            (Some(State::Moved), _) => format!("licence {number} is used on another computer. {take}"),
-            (Some(State::Revoked), _) => format!("licence {number} is no longer valid. {load}"),
+            (Some(State::Moved), _) => format!("license {number} is used on another computer. {take}"),
+            (Some(State::Revoked), _) => format!("license {number} is no longer valid. {load}"),
             (_, Some(Outcome::Unreachable(why))) => {
-                format!("licence {number} is not confirmed for this computer ({why}). {take}")
+                format!("license {number} is not confirmed for this computer ({why}). {take}")
             }
             (_, Some(Outcome::NotAccepted)) => {
-                format!("the licence server did not accept licence {number}. {load}")
+                format!("the license server did not accept license {number}. {load}")
             }
-            _ => format!("licence {number} is not confirmed for this computer. {take}"),
+            _ => format!("license {number} is not confirmed for this computer. {take}"),
         }
     }
 
@@ -385,7 +385,7 @@ impl Licensing {
         if mode != Mode::Personal {
             return Ok((mode, true));
         }
-        let outcome = self.licence().map(|_| self.check(false));
+        let outcome = self.license().map(|_| self.check(false));
         match self.store.mode(&self.keys) {
             Mode::Personal => bail!("Commercial mode is chosen, but {}", self.missing(outcome)),
             mode => Ok((mode, false)),
@@ -393,18 +393,18 @@ impl Licensing {
     }
 
     fn ask(&self) -> String {
-        let number = self.licence().map(|l| label(l.number)).unwrap_or_default();
+        let number = self.license().map(|l| label(l.number)).unwrap_or_default();
         match self.check(false) {
-            Outcome::Active => format!("licence {number} is confirmed for this computer"),
+            Outcome::Active => format!("license {number} is confirmed for this computer"),
             Outcome::Moved | Outcome::Revoked => {
                 format!(
-                    "this run stays in Commercial mode, the next start is refused unless the licence is confirmed \
+                    "this run stays in Commercial mode, the next start is refused unless the license is confirmed \
                      again: {}",
                     self.missing(None)
                 )
             }
-            Outcome::NotAccepted => format!("the licence server did not accept licence {number}; the mode stays"),
-            Outcome::Unreachable(why) => format!("licence {number} was not checked ({why}); the mode stays"),
+            Outcome::NotAccepted => format!("the license server did not accept license {number}; the mode stays"),
+            Outcome::Unreachable(why) => format!("license {number} was not checked ({why}); the mode stays"),
         }
     }
 }
@@ -416,7 +416,7 @@ mod tests {
     use axum::extract::State as Shared;
     use axum::http::StatusCode;
     use axum::routing::post;
-    use mimvox_licence::{Receipt, SigningKey, seal};
+    use mimvox_license::{Receipt, SigningKey, seal};
     use serde_json::Value;
     use std::sync::{Arc, Mutex};
 
@@ -435,15 +435,15 @@ mod tests {
         SigningKey::from_bytes(&[7; 32])
     }
 
-    fn licence(number: u32) -> Licence {
-        Licence { v: 1, id: format!("id-{number}"), number, name: BUYER.into(), issued: "2026-12-16".into() }
+    fn license(number: u32) -> License {
+        License { v: 1, id: format!("id-{number}"), number, name: BUYER.into(), issued: "2026-12-16".into() }
     }
 
     async fn check(Shared(registry): Shared<Arc<Mutex<Registry>>>, Json(asked): Json<Value>) -> (StatusCode, String) {
         let mut r = registry.lock().unwrap();
         let take = asked["take"].as_bool().unwrap();
         r.asked.push(take);
-        let licence = open::<Licence>(asked["licence"].as_str().unwrap(), &[key().verifying_key()]).unwrap();
+        let license = open::<License>(asked["licence"].as_str().unwrap(), &[key().verifying_key()]).unwrap();
         let device = asked["device"].as_str().unwrap().to_owned();
         if take || r.active.is_none() {
             r.active = Some(device.clone());
@@ -453,7 +453,7 @@ mod tests {
             () if r.active.as_ref() == Some(&device) => State::Active,
             () => State::Moved,
         };
-        (StatusCode::OK, seal(&Receipt { v: 1, licence: licence.id, device, state, at: "now".into() }, &key()))
+        (StatusCode::OK, seal(&Receipt { v: 1, license: license.id, device, state, at: "now".into() }, &key()))
     }
 
     fn serve(registry: Arc<Mutex<Registry>>) -> String {
@@ -500,7 +500,7 @@ mod tests {
         }
 
         fn file(&self, number: u32) -> PathBuf {
-            self.write(&seal(&licence(number), &key()))
+            self.write(&seal(&license(number), &key()))
         }
 
         fn write(&self, text: &str) -> PathBuf {
@@ -514,7 +514,7 @@ mod tests {
         }
 
         fn number(&self) -> Option<u32> {
-            self.l.store.licence(&self.l.keys).map(|l| l.number)
+            self.l.store.license(&self.l.keys).map(|l| l.number)
         }
 
         fn moved_away(&self) {
@@ -545,7 +545,7 @@ mod tests {
     }
 
     #[test]
-    fn without_a_licence_the_status_is_personal() {
+    fn without_a_license_the_status_is_personal() {
         let f = Fixture::new();
         assert_eq!(f.l.status().unwrap(), "personal");
         assert_eq!(f.l.begin().unwrap(), (Mode::Personal, false));
@@ -556,8 +556,8 @@ mod tests {
     fn a_bad_file_is_refused_before_anything_is_asked() {
         let f = Fixture::commercial();
         let asked = f.registry.lock().unwrap().asked.len();
-        let file = seal(&licence(5), &key()).replace("\"mimvox_licence\": 1", "\"mimvox_licence\": 2");
-        let changed = seal(&licence(5), &SigningKey::from_bytes(&[8; 32]));
+        let file = seal(&license(5), &key()).replace("\"mimvox_licence\": 1", "\"mimvox_licence\": 2");
+        let changed = seal(&license(5), &SigningKey::from_bytes(&[8; 32]));
         let long = "x".repeat(100_000);
         for (text, says) in
             [("<html>", BAD_FILE), ("", BAD_FILE), (&*changed, BAD_FILE), (&*long, BAD_FILE), (&*file, TOO_NEW)]
@@ -596,7 +596,7 @@ mod tests {
     }
 
     #[test]
-    fn offline_the_old_licence_stays() {
+    fn offline_the_old_license_stays() {
         let f = Fixture::commercial().offline();
         let said = why(f.l.load(&f.file(5), agreed));
         assert!(said.contains("needs the internet"), "{said}");
@@ -604,7 +604,7 @@ mod tests {
     }
 
     #[test]
-    fn a_confirmed_licence_switches_without_the_internet() {
+    fn a_confirmed_license_switches_without_the_internet() {
         let f = Fixture::commercial().offline();
         f.l.use_personal().unwrap();
         assert_eq!(f.mode(), Mode::Personal);
@@ -629,9 +629,9 @@ mod tests {
     }
 
     #[test]
-    fn commercial_needs_a_licence_that_is_valid() {
+    fn commercial_needs_a_license_that_is_valid() {
         let f = Fixture::new();
-        assert!(why(f.l.use_commercial(agreed)).contains("no licence on this computer"));
+        assert!(why(f.l.use_commercial(agreed)).contains("no license on this computer"));
         let f = Fixture::commercial();
         f.l.use_personal().unwrap();
         f.registry.lock().unwrap().revoked = true;
@@ -641,7 +641,7 @@ mod tests {
     }
 
     #[test]
-    fn another_licence_keeps_the_mode() {
+    fn another_license_keeps_the_mode() {
         let f = Fixture::commercial();
         let said = f.l.load(&f.file(5), agreed).unwrap();
         assert_eq!(f.mode(), Mode::Commercial { number: 5 });
@@ -649,15 +649,15 @@ mod tests {
     }
 
     #[test]
-    fn remove_forgets_the_licence() {
+    fn remove_forgets_the_license() {
         let f = Fixture::commercial();
         assert!(f.l.remove().unwrap().contains("MVX-0427193"));
         assert_eq!((f.number(), f.l.status().unwrap().as_str()), (None, "personal"));
-        assert!(f.l.remove().unwrap().contains("no licence"));
+        assert!(f.l.remove().unwrap().contains("no license"));
     }
 
     #[test]
-    fn the_queue_waits_after_the_licence_is_removed_until_personal_is_chosen() {
+    fn the_queue_waits_after_the_license_is_removed_until_personal_is_chosen() {
         let f = Fixture::commercial();
         assert_eq!(f.l.line(f.mode()), LineMode::Commercial);
         f.l.remove().unwrap();
@@ -689,7 +689,7 @@ mod tests {
     fn refuses(f: &Fixture, why: &str, way: &str) {
         for _ in 0..2 {
             let said = f.l.begin().unwrap_err().to_string();
-            for part in [why, way, &format!("{COMMAND} licence use personal")] {
+            for part in [why, way, &format!("{COMMAND} license use personal")] {
                 assert!(said.contains(part), "no {part:?} in {said}");
             }
             assert!(f.l.store.wants_commercial(), "only the user changes the choice");
@@ -704,10 +704,10 @@ mod tests {
     }
 
     #[test]
-    fn after_a_licence_left_the_next_start_is_refused() {
+    fn after_a_license_left_the_next_start_is_refused() {
         for (revoked, why, way) in [
             (false, "is used on another computer", "use commercial --move"),
-            (true, "is no longer valid", "licence load FILE"),
+            (true, "is no longer valid", "license load FILE"),
         ] {
             let f = Fixture::commercial();
             f.moved_away();
@@ -715,7 +715,7 @@ mod tests {
             let said = f.l.ask();
             assert!(said.contains(why) && said.contains("next start"), "{said}");
             refuses(&f, why, way);
-            assert!(!f.registry.lock().unwrap().asked.split_off(1).contains(&true), "a start takes no licence");
+            assert!(!f.registry.lock().unwrap().asked.split_off(1).contains(&true), "a start takes no license");
         }
     }
 
@@ -734,7 +734,7 @@ mod tests {
     }
 
     #[test]
-    fn a_licence_that_left_is_refused_offline_too() {
+    fn a_license_that_left_is_refused_offline_too() {
         let f = Fixture::commercial();
         f.moved_away();
         f.l.ask();
@@ -742,7 +742,7 @@ mod tests {
     }
 
     #[test]
-    fn a_licence_that_came_back_starts_again() {
+    fn a_license_that_came_back_starts_again() {
         let f = Fixture::commercial();
         f.moved_away();
         f.l.ask();
@@ -772,7 +772,7 @@ mod tests {
         std::fs::write(&path, "commer").unwrap();
         let refusals = [f.l.begin().unwrap_err().to_string(), f.l.status().unwrap_err().to_string()];
         for said in refusals {
-            for part in ["cannot be read", &format!("{COMMAND} licence use commercial"), "licence use personal"] {
+            for part in ["cannot be read", &format!("{COMMAND} license use commercial"), "license use personal"] {
                 assert!(said.contains(part), "no {part:?} in {said}");
             }
         }
@@ -789,7 +789,7 @@ mod tests {
     #[test]
     fn the_status_says_that_the_server_asks_first() {
         let f = Fixture::commercial().without_receipt();
-        assert!(f.l.status().unwrap().contains("asks the licence server first"), "{}", f.l.status().unwrap());
+        assert!(f.l.status().unwrap().contains("asks the license server first"), "{}", f.l.status().unwrap());
         f.l.begin().unwrap();
         std::fs::remove_file(f.dir.path().join("data/licence/licence")).unwrap();
         assert!(f.l.status().unwrap().contains("does not start:"));
@@ -813,10 +813,10 @@ mod tests {
     #[test]
     fn every_advice_names_the_folder() {
         let f = Fixture::new();
-        let load = format!("{COMMAND} licence load FILE");
+        let load = format!("{COMMAND} license load FILE");
         assert!(why(f.l.use_commercial(agreed)).contains(&load));
         let said = f.l.load(&f.file(427193), agreed).unwrap();
-        assert!(said.contains(&format!("{COMMAND} licence use commercial")), "{said}");
+        assert!(said.contains(&format!("{COMMAND} license use commercial")), "{said}");
     }
 
     #[test]
@@ -893,7 +893,7 @@ mod tests {
             } else {
                 std::fs::remove_file(path).unwrap()
             }
-            refuses(&f, "missing, damaged or cannot be read", "licence load FILE");
+            refuses(&f, "missing, damaged or cannot be read", "license load FILE");
         }
     }
 

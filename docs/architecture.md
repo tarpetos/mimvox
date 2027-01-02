@@ -151,7 +151,7 @@ sleep loop in which `book.cancel` and `book.delete` wait for a chapter that is b
 | Workers | `workerproc.WorkerClient`: one owner task per worker consumes a request queue, starts the process when needed (asyncio subprocess streams), writes one request `{"id","op",...}` and awaits its reply. A reader task resolves replies by `id` and turns `progress` lines into callbacks; at EOF it awaits the exit and fails every pending future, and the next request restarts the process. Timeouts are timers on the awaited reply. Worker side (`worker_kit.py`): stdin reader thread -> loop -> one op thread; idle unload / exit are `call_later` timers. |
 | Training | Applio steps are asyncio subprocesses; progress events come from their output lines; cancel = task cancellation + process-tree kill (`taskkill /T` on Windows, the process group elsewhere), awaited; pause = the line watcher stops the tree right after a checkpoint is on disk (or when a `call_later` patience timer fires). |
 | Paths | `pathcheck.py` asks the system about each path a request, a setting or the command line gives, before it is used. Setup loads the same file. |
-| Shutdown | `shutdown` / stdin EOF: requests in flight answer, Applio's tree is stopped (the run stays resumable), jobs are cancelled, workers get `quit` and their exits are awaited. |
+| Shutdown | `shutdown` / stdin EOF: requests in flight answer, Applio's tree is stopped (the run stays resumable), jobs are canceled, workers get `quit` and their exits are awaited. |
 
 **Why stdin is detached.** On Windows every anonymous pipe is a synchronous file object, and Windows serializes all I/O
 on such an object: while one thread waits in `ReadFile` on the pipe, any other request on that object waits until the
@@ -216,7 +216,7 @@ flowchart LR
   (`workerproc.WorkerClient`); the network is Rust's.
 - **Access.** The receiver's address carries a random code that is the key of the connection (Noise, `NNpsk0`): without
   it the port gives no answer. A receiver works for one host at a time.
-- **Licence.** Other computers help only in Commercial mode; a second graphics card needs no licence. The host's engine
+- **License.** Other computers help only in Commercial mode; a second graphics card needs no license. The host's engine
   decides (`receivers.allowed`), and the receiver obeys what the host says of each block.
 - **Two networks.** Where the port is not reachable, a small server, the meeting point, tells both sides the other's
   outside address, and they connect directly through their routers. It gets no text, clip or speech, and nothing goes
@@ -243,7 +243,7 @@ SynthParams(out_path, temperature=0.8, quality="best", duration_factor=1.0, firs
 ```
 
 - `reference` is the voice's `reference.wav`; the WAV may have any sample rate. RVC, 44.1 kHz resampling, pauses and
-  Redub slot fitting happen afterwards, the same for every backend.
+  Redub slot fitting happen afterward, the same for every backend.
 - Redub slot fitting (`redub/render.py`, `timing: "keep"`): `segment_factor` picks `duration_factor` before synthesis
   from the user's pace (`1 / speed`): a clip first uses the silence after its slot, then the factor goes down to
   `FIT_FLOOR` (0.85; never below the user's own pace either); `timing: "natural"` uses the user's pace alone
@@ -284,7 +284,7 @@ SynthParams(out_path, temperature=0.8, quality="best", duration_factor=1.0, firs
 1. The app sends `tts.generate` with the voice, the text, its language and the sliders.
 2. The engine splits the text into segments (the first sentence alone, then growing groups of sentences) and sends each
    to the OmniVoice worker, which spells out numbers and abbreviations for the language, clones the voice from its
-   reference clip and synthesises (32 steps; 16 for the first segment and for *fast*; *Expressiveness* sets the sampling
+   reference clip and synthesizes (32 steps; 16 for the first segment and for *fast*; *Expressiveness* sets the sampling
    temperatures, *Speed* OmniVoice's speed).
 3. If the voice has a trained RVC model, the engine sends each segment to the RVC worker, which converts it (rmvpe,
    index rate from *Voice match*, capped at 0.3 for a language the voice was not recorded in, protect 0.33, pitch 0).
@@ -304,7 +304,7 @@ loading or paused, puts the item back to waiting; one that still loads after hal
 not fit in memory (`no_memory`), the item fails and the next one starts. When other items wait and all of them need the
 same model, the item goes back too and the queue pauses with the reason; the pause ends on Resume, or when that item is
 removed or gets another model. An item notes whether it was added in Commercial mode. When that mode is lost, not
-switched off (`licence::is_lost`, kept as the file `lost` in `<data>/licence`), `queue::waits_for_licence` is true for
+switched off (`license::is_lost`, kept as the file `lost` in `<data>/licence`), `queue::waits_for_license` is true for
 such an item and the queue goes past it to the next one; the API's queue does the same for its jobs (`LineMode::Lost`).
 **Open in Speak** (`speak::load_item`) puts an item's text and settings back into Speak. What depends on the voice (the
 voice, its language, the accent and exact stress) waits there until the engine has listed the voices. The player follows
@@ -383,7 +383,7 @@ the speaker, about four times faster and needs less than half the memory
 
 `voices.reference_from_media` (a job) and `media.combine` (Record's multi-file import, a request) share one per-file
 pipeline in `dataset/media_ref.py`: decode to mono 44.1 kHz on the IO pool, optionally keep only the **vocals**, then
-trim, shorten pauses and normalise on the IO pool. The vocals come from the speech worker's `separate_vocals` op:
+trim, shorten pauses and normalize on the IO pool. The vocals come from the speech worker's `separate_vocals` op:
 Mel-Band RoFormer (`mel_roformer.py`, with Kimberley Jensen's weights that setup puts in
 `runtime/models/mel-band-roformer`; the engine never downloads them). The decoded file goes to the worker as an `.npy` under
 `<data>/tmp`, the worker runs the model over 8 s segments that overlap by 1 s and are cross-faded (memory does not
@@ -411,7 +411,7 @@ grow with the length; cancel is checked per segment; progress per segment), and 
 ## Training path
 
 1. `train.start` picks the voice's dataset (`dataset/part<N>.wav`).
-2. The training driver runs the Applio steps in the Applio environment: **preprocess** (slice and normalise at 40 kHz),
+2. The training driver runs the Applio steps in the Applio environment: **preprocess** (slice and normalize at 40 kHz),
    **extract** (rmvpe pitch and ContentVec features), **train** (HiFi-GAN vocoder, pretrained start, batch 8 or
    16 on an Intel GPU, epochs chosen from the dataset length) and **index** (faiss retrieval index).
 3. Progress is reported with `train.progress` events (stage, epoch, percent, estimated time); `train.done` carries the
@@ -428,7 +428,7 @@ grow with the length; cancel is checked per segment; progress per segment), and 
    of all speech (`backends/even.py`), trimmed, faded and checked against the running pitch / pace (an outlier is made
    again once).
 3. Every segment is appended to the chapter's PCM file and recorded in `state.json`, so pause, cancel, an app that
-   closes or an engine that stops lose at most the segment being made. A finished chapter is levelled to -18 LUFS and
+   closes or an engine that stops lose at most the segment being made. A finished chapter is leveled to -18 LUFS and
    written as `<data>/outputs/books/<book>/<NN> - <title>.<ext>`; an M4B with chapter marks can follow.
 
 ## Data layout

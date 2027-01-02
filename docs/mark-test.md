@@ -1,6 +1,6 @@
-# Test of the licence mark
+# Test of the license mark
 
-Can the licence number still be read from the sound after somebody copies, converts or uploads it? Tested on
+Can the license number still be read from the sound after somebody copies, converts or uploads it? Tested on
 16 December 2026 with recordings of 40 readers.
 
 In short:
@@ -8,24 +8,24 @@ In short:
 - From one minute of speech the number was read in all 40 clips from YouTube, in 39 or 40 of 40 after MP3, AAC, Opus at
   64 kbit/s and quiet music, and in 36 of 40 after Opus at 48 kbit/s. With 20 seconds from YouTube it was read in 26 of
   40, and with 10 seconds in 11.
-- In speech that Mimvox made under a licence number, the number was named for all 15 voices after MP3, AAC and Opus, and
+- In speech that Mimvox made under a license number, the number was named for all 15 voices after MP3, AAC and Opus, and
   for 10 of 15 when cut to 10 seconds. That is a small sample with one voice model.
 - Speech without a mark gave no number. No wrong number came from ordinary copies and cuts. Wrong numbers did come from
-  files made on purpose: three or more marks laid over each other, or licences cut together exactly in step with the
+  files made on purpose: three or more marks laid over each other, or licenses cut together exactly in step with the
   mark.
 - The mark is evidence. It is not a lock and not proof of copyright, and somebody with the skill can remove it.
 
 ## What the mark is
 
-Speech made with Mimvox carries a number twice: in the file's tag and in the sound. Under a commercial licence it is
-the licence number, otherwise 0, "Mimvox, no licence". Anybody can read, change or remove a tag. The mark in the
+Speech made with Mimvox carries a number twice: in the file's tag and in the sound. Under a commercial license it is
+the license number, otherwise 0, "Mimvox, no license". Anybody can read, change or remove a tag. The mark in the
 sound is harder to lose by accident, and this page is about that one.
 
 The mark makes 70 narrow bands of the sound (300 Hz to about 7 kHz) up to 0.5 dB louder or quieter, in a pattern that
 repeats every 1.92 seconds. It only scales what is there, so pauses stay silent. The change is on average 28 dB below
 the speech (26.6 to 31.2 dB over the 40 readers).
 
-It is for one case: somebody uses your recording as theirs, and you want to show that it was made under your licence.
+It is for one case: somebody uses your recording as theirs, and you want to show that it was made under your license.
 It does not stop the copying, and it does not find copies for you. You need a copy of the sound to check.
 
 ## When a number counts as read
@@ -36,11 +36,11 @@ limits:
 | Limit | What it asks | At least | Highest without a mark | Highest of a wrong number |
 | --- | --- | ---: | ---: | --- |
 | Height | Is there a mark? How far the number is above the average number | 6.0 | 4.88 | Over the limit |
-| Lead | Is it this number? How far it is above the next number | 1.8 | 1.13 | 1.22 with one licence in the sound, 10.97 with several |
+| Lead | Is it this number? How far it is above the next number | 1.8 | 1.13 | 1.22 with one license in the sound, 10.97 with several |
 | Unity | Do all parts of the sound say the same number? | 3.0 | - | 1.92 with ordinary cuts, 4.09 in files made to deceive it |
 
 All three are in standard deviations of chance. Height and lead keep out sound without a mark. Unity is for sound with
-several licences: a number that is near all of them can win there, although nobody used it.
+several licenses: a number that is near all of them can win there, although nobody used it.
 
 **Named** in the tables means the right number, over all three limits. **Likeliest** means that the right number came
 first, whether or not it was over the limits. The app does not show a number that is only the likeliest, so **Named** is
@@ -131,7 +131,7 @@ downloads, YouTube's Opus sound, and a video that was downloaded and uploaded ag
 
 One marked part inside 10 minutes of other speech, 60 files for each cell, without a conversion. Rule: whole reader.
 
-| Length of the marked part | Named, the rest has no mark | Named, the rest has another licence |
+| Length of the marked part | Named, the rest has no mark | Named, the rest has another license |
 | ---: | ---: | ---: |
 | 15 s | 36 of 60 | 37 of 60 |
 | 20 s | 42 of 60 | 43 of 60 |
@@ -141,38 +141,38 @@ One marked part inside 10 minutes of other speech, 60 files for each cell, witho
 
 No wrong number was named in these 600 files.
 
-## Several licences in one file
+## Several licenses in one file
 
-Files of two minutes in which the licence changes after every 1 to 3 sentences, and files with one mark that is weaker
+Files of two minutes in which the license changes after every 1 to 3 sentences, and files with one mark that is weaker
 than the app makes it. Rule: whole reader.
 
-| File | Files | Files with at least one right number | Licences found | Wrong numbers |
+| File | Files | Files with at least one right number | Licenses found | Wrong numbers |
 | --- | ---: | ---: | ---: | ---: |
-| Two licences in turn | 400 | 385 | 654 of 800 | 0 |
-| Three licences in turn | 400 | 338 | 623 of 1,200 | 0 |
-| One licence at 20 to 60 % of the app's strength | 400 | 71 | 71 of 400 | 0 |
+| Two licenses in turn | 400 | 385 | 654 of 800 | 0 |
+| Three licenses in turn | 400 | 338 | 623 of 1,200 | 0 |
+| One license at 20 to 60 % of the app's strength | 400 | 71 | 71 of 400 | 0 |
 
-So a file can contain speech of a licence that was not heard. In 116 of the 400 files with two licences only one of them
+So a file can contain speech of a license that was not heard. In 116 of the 400 files with two licenses only one of them
 was named.
 
 ### Files made to give a wrong number
 
-A wrong number is worse than a missed one, so this was tested apart. A **bad set** is a set of licences whose numbers
-all lie close to one other number that nobody used. Licence numbers are given out at random, and by our count only
+A wrong number is worse than a missed one, so this was tested apart. A **bad set** is a set of licenses whose numbers
+all lie close to one other number that nobody used. License numbers are given out at random, and by our count only
 about 3 or 4 of a million sets of three are that bad. Rule: whole reader.
 
 | File | Files | Files with a wrong number |
 | --- | ---: | ---: |
-| 2 to 6 licences, 10 and 20 minutes, most of them bad sets, plain or after AAC or Opus | 720 | 0 |
-| Other bad sets of 3 to 6 licences, 10 minutes, changing every 1 to 8 seconds, with conversions and speed changes | 336 | 0 |
+| 2 to 6 licenses, 10 and 20 minutes, most of them bad sets, plain or after AAC or Opus | 720 | 0 |
+| Other bad sets of 3 to 6 licenses, 10 minutes, changing every 1 to 8 seconds, with conversions and speed changes | 336 | 0 |
 | The same, but every cut lies exactly on a multiple of the mark's 1.92 seconds | 112 | 8 |
-| Random licences, every cut on a multiple of 1.92 seconds, 2 minutes | 240 | 0 |
-| 2 random licences laid over the same 60 seconds | 50 | 0 |
-| 3 to 5 random licences laid over the same 60 seconds | 150 | 14 |
-| A bad set of 3 licences laid over the same 60 seconds | 10 | 10 |
+| Random licenses, every cut on a multiple of 1.92 seconds, 2 minutes | 240 | 0 |
+| 2 random licenses laid over the same 60 seconds | 50 | 0 |
+| 3 to 5 random licenses laid over the same 60 seconds | 150 | 14 |
+| A bad set of 3 licenses laid over the same 60 seconds | 10 | 10 |
 
 Ordinary cutting did not give a wrong number. Somebody who marks the same sound several times can get one, and the app
-then names a licence that has nothing to do with the file. Mimvox itself marks every piece of speech once. With a second
+then names a license that has nothing to do with the file. Mimvox itself marks every piece of speech once. With a second
 mark laid over the first, 47 of 50 files gave no number at all.
 
 These files use the speech of the same 40 readers again and again, so they are not that many independent cases.
@@ -182,7 +182,7 @@ These files use the speech of the same 40 readers again and again, so they are n
 Mimvox's engine made this speech and put the mark in itself, as in normal use. The voices were cloned from readers of
 LibriSpeech and read texts from public domain books. Rule: whole reader, through the app's own file check.
 
-### Under a licence
+### Under a license
 
 The engine ran in Commercial mode with a test number. ZONOS3-Mini spoke with 15 voices, 8 women and 7 men: 12 in
 English and 3 in Ukrainian, 93 to 162 seconds each. Voices, texts and changes were fixed before the test, and all 15
@@ -201,22 +201,22 @@ voices are counted.
 | First 20 seconds | 15 | 0 | 0 |
 | Cut to 10 seconds | 10 | 5 | 0 |
 
-The tag of all 15 saved files named the licence too.
+The tag of all 15 saved files named the license too.
 
 - **15 voices are a small sample.** With 15 of 15, a miss in up to about 18 of 100 cases could stay unseen. The table
   does not show that generated speech is easier to read than the recordings above.
-- **Not all of the speech was good.** A speech recogniser found stretches of invented words in 6 of the 15 files: 4 of
+- **Not all of the speech was good.** A speech recognizer found stretches of invented words in 6 of the 15 files: 4 of
   the 12 in English and 2 of the 3 in Ukrainian. The mark was read in these files too.
 - **It was made on the processor.** A first run on the graphics chip of the same Mac gave mostly nonsense, from a
   fault that has been fixed since, and was stopped at the second voice. It is not counted.
-- **The other voice models were not tested** under a licence: dots.tts, VoxCPM2 and Chatterbox.
+- **The other voice models were not tested** under a license: dots.tts, VoxCPM2 and Chatterbox.
 
-### Without a licence
+### Without a license
 
 OmniVoice spoke with four voices in Personal mode, three in English and one in Ukrainian, 62 to 87 seconds each. There
-the mark says "Mimvox, no licence" instead of a number.
+the mark says "Mimvox, no license" instead of a number.
 
-| File | Mark read | A licence number named |
+| File | Mark read | A license number named |
 | --- | ---: | ---: |
 | WAV as the app saved it | 4 of 4 | 0 |
 | AAC, 128 kbit/s | 4 of 4 | 0 |
@@ -299,18 +299,18 @@ uv run tools/mark/bench.py listen WORK
 
 The clips and numbers are the same in every run. The other results come from short scripts around the same code
 ([`loudmark.py`](../engine/src/mimvox_engine/loudmark.py)) that are not in the repository: everything by the whole
-reader, the lengths, the other parts from YouTube, parts of a long file, several licences, weak marks, the 10 other
+reader, the lengths, the other parts from YouTube, parts of a long file, several licenses, weak marks, the 10 other
 speeds, the music loops and the speech made by Mimvox.
 
 ## What the numbers do not say
 
 - **"No mark found" does not mean that Mimvox was not used.** The piece can be too short, or the mark damaged or
   removed.
-- **A number is evidence, not proof.** It says that the sound carries this licence number. It does not say who owns the
+- **A number is evidence, not proof.** It says that the sound carries this license number. It does not say who owns the
   rights to the text, the voice or the recording. Somebody else can have added it, and it can also come from several
   marks laid over each other. Keep your project files and the dates of your originals too.
-- **One number does not cover the whole file.** Other parts can be from another licence, or not from Mimvox.
-- **Mostly English, read aloud by people.** Generated speech was measured with 19 voices: 15 under a licence with one
+- **One number does not cover the whole file.** Other parts can be from another license, or not from Mimvox.
+- **Mostly English, read aloud by people.** Generated speech was measured with 19 voices: 15 under a license with one
   voice model, and 4 without. Other languages, apart from 4 of these voices in Ukrainian, lively or shouted speech and
   singing were not measured.
 - **The limits were chosen with the same set of recordings** that the tables use. Other speech can behave differently.

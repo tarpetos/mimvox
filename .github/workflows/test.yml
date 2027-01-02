@@ -73,9 +73,9 @@ jobs:
         if: inputs.rust && matrix.os
         run: cargo test --workspace ${{ inputs.build_only && '--no-run' || '' }}
 
-      - name: cargo test with the development licence key
+      - name: cargo test with the development license key
         if: inputs.rust && matrix.os
-        run: cargo test -p mimvox-server --features licence-dev --bin mimvox-server --test licence ${{ inputs.build_only && '--no-run' || '' }}
+        run: cargo test -p mimvox-server --features license-dev --bin mimvox-server --test license ${{ inputs.build_only && '--no-run' || '' }}
 
       - name: cargo test of the App Store build
         if: inputs.rust && matrix.os && runner.os == 'macOS'

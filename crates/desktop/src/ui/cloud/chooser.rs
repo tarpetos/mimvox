@@ -1,15 +1,15 @@
 use super::super::components::{Button, Tone, icons};
 use super::super::theme::{Palette, ty};
-use super::super::{away, licence, queue, shell, voicemodels::NotHere};
+use super::super::{away, license, queue, shell, voicemodels::NotHere};
 use super::{
-    Kind, Lack, Pricing, add, add_rest, add_row, agreed, balance_line, best_offer, cannot_pay, credits, greyed_rows,
+    Kind, Lack, Pricing, add, add_rest, add_row, agreed, balance_line, best_offer, cannot_pay, credits, grayed_rows,
     has_no_card, here_row, is_asking, is_shown, is_too_long, longer_is_cheaper, may_make, note, offer_rows, offers,
     row_of, run, shortage, shown_offers, too_short, usable,
 };
 use crate::i18n::{t, tf};
 use crate::state::AppState;
 use away::{Where, choose, pack};
-use mimvox_licence::cloud::{Offer, media_units, text_units, train_units};
+use mimvox_license::cloud::{Offer, media_units, text_units, train_units};
 use rune::{El, Side, col, text};
 use std::cell::{Cell, RefCell};
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -385,7 +385,7 @@ impl Chooser {
     /// The open menu, at the chip; `here` is the time this computer takes.
     pub fn menu(&self, s: &AppState, p: Palette, order: Option<&Order>, here: Option<String>) -> Option<El> {
         let order = allowed(s, order);
-        if !self.choosing || !has_place(s, self.rules, order) || licence::is_asking_origin(s) {
+        if !self.choosing || !has_place(s, self.rules, order) || license::is_asking_origin(s) {
             return None;
         }
         let refused = refusal(s, self.rules, order);
@@ -395,7 +395,7 @@ impl Chooser {
         let rows: Vec<_> = if self.is_elsewhere {
             offers
         } else {
-            let there = if has_offers { offers } else { greyed_rows(s) };
+            let there = if has_offers { offers } else { grayed_rows(s) };
             std::iter::once(here_row(here, self.lacks_here(s).map(|lack| lack.why))).chain(there).collect()
         };
         let line = |said: String, key: &str| {
@@ -406,7 +406,7 @@ impl Chooser {
         let (refused, unknown) = refused.map_or((None, None), |lack| (Some(lack.said), lack.unknown));
         let answer = unknown.map(|voice| {
             let ask = move |s: &mut AppState| {
-                licence::asks_origin(s, &voice, licence::Pick::Nothing);
+                license::asks_origin(s, &voice, license::Pick::Nothing);
             };
             Button::new(t("cloud.answer_origin")).small().key(format!("{}-origin", self.key)).on_press(ask).build(p)
         });

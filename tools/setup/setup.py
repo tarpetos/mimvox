@@ -410,7 +410,7 @@ CLONE_MODELS = {
         "label": "ZONOS3-Small",
         "python": "3.12",
         "torch": ("torch==2.11.0",),
-        # Zyphra's engine (Apache-2.0) at one commit; it asks for NVIDIA's CuTe, whose licence its users accept.
+        # Zyphra's engine (Apache-2.0) at one commit; it asks for NVIDIA's CuTe, whose license its users accept.
         "packages": (
             "zonos3[server] @ https://github.com/Zyphra/ZONOS3-Small/archive/afdf4d000d1423b11fca777fa0a9ed2958ef740c.zip",
             "numpy==2.5.5",
@@ -2259,7 +2259,7 @@ class Setup:
                 try:
                     answer = input("[setup] Continue? [Y/n, or type another folder] ")
                 except EOFError:
-                    raise SystemExit("[setup] Cancelled.") from None
+                    raise SystemExit("[setup] Canceled.") from None
                 if answer.strip().lower() in ("", "y", "yes"):
                     return
             if answer.strip().lower() in ("n", "no"):
@@ -2268,7 +2268,7 @@ class Setup:
                 except EOFError:
                     answer = ""
                 if not answer.strip():
-                    raise SystemExit("[setup] Cancelled.")
+                    raise SystemExit("[setup] Canceled.")
             try:
                 self.data_dir = usable_data_dir(real(typed_folder(answer)))
             except SetupError as error:
@@ -4001,7 +4001,7 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
         "--no-voice-model",
         action="store_true",
         help="let --components and --remove leave no voice-cloning model: this computer then makes no speech until "
-        "--add installs one; only the Mimvox cloud does, which needs a commercial licence",
+        "--add installs one; only the Mimvox cloud does, which needs a commercial license",
     )
     parser.add_argument(
         "--repair",

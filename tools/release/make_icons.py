@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Generate the app icon set, its labelled variants for mimvox-server, mimvox-mcp and the API docs, and the icon of
-licence files into tools/release/icons/ (committed):
+"""Generate the app icon set, its labeled variants for mimvox-server, mimvox-mcp and the API docs, and the icon of
+license files into tools/release/icons/ (committed):
 ``uv run --with pillow python tools/release/make_icons.py``."""
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ SEAL_DARK = (217, 150, 46)
 SEAL_EDGE = (92, 58, 0)
 PAGE = (0.13, 0.04, 0.87, 0.96)
 FOLD_SIDE = 0.2
-LICENCE_SIZES = (16, 24, 32, 48, 64, 128, 256)
+LICENSE_SIZES = (16, 24, 32, 48, 64, 128, 256)
 
 
 def lerp(a: tuple[int, ...], b: tuple[int, ...], t: float) -> tuple[int, ...]:
@@ -124,7 +124,7 @@ def render(size: int, bars: int, outline: Callable[[int, int], Image.Image] = ti
     heights = []
     for i in range(bars):
         t = (i / (bars - 1)) * 2 - 1
-        env = math.cos(t * math.pi / 2) ** 1.2  # 0 at the edges, 1 at the centre
+        env = math.cos(t * math.pi / 2) ** 1.2  # 0 at the edges, 1 at the center
         ripple = 0.82 + 0.18 * math.cos(i * 2.1)
         heights.append(max(0.16, env * ripple) * width * 0.52)
 
@@ -156,7 +156,7 @@ def render(size: int, bars: int, outline: Callable[[int, int], Image.Image] = ti
     return img.resize((size, size), Image.LANCZOS)
 
 
-def labelled(icon: Image.Image, label: str, font_size: float) -> Image.Image:
+def labeled(icon: Image.Image, label: str, font_size: float) -> Image.Image:
     s = icon.width
     font = ImageFont.truetype(str(FONT), int(s * font_size))
     text = Image.new("RGBA", icon.size, (0, 0, 0, 0))
@@ -172,7 +172,7 @@ def labelled(icon: Image.Image, label: str, font_size: float) -> Image.Image:
     return out
 
 
-def licence(size: int) -> Image.Image:
+def license_icon(size: int) -> Image.Image:
     """The app icon as a page with a seal: the icon of a .mvxlic file."""
     small = size <= 32
     img = render(size * 4, 7 if size > 48 else 5 if size > 24 else 3, page)
@@ -210,7 +210,7 @@ def main() -> None:
     images[1024].save(OUT / "icon.icns", sizes=[(n, n) for n in (16, 32, 64, 128, 256, 512, 1024)])
 
     for name, (label, font_size, ico) in LABELS.items():
-        big = labelled(images[1024], label, font_size)
+        big = labeled(images[1024], label, font_size)
         sized = {
             n: big.resize((n, n), Image.LANCZOS) if n >= LABEL_MIN else images.get(n) or render(n, bars=5)
             for n in LABEL_SIZES
@@ -224,14 +224,14 @@ def main() -> None:
                 append_images=[sized[n] for n in LABEL_SIZES if n != 256],
             )
 
-    files = {n: licence(n) for n in (*LICENCE_SIZES, 512, 1024)}
-    files[256].save(OUT / "licence_256x256.png")
+    files = {n: license_icon(n) for n in (*LICENSE_SIZES, 512, 1024)}
+    files[256].save(OUT / "license_256x256.png")
     files[256].save(
-        OUT / "licence.ico",
-        sizes=[(n, n) for n in LICENCE_SIZES],
-        append_images=[files[n] for n in LICENCE_SIZES if n != 256],
+        OUT / "license.ico",
+        sizes=[(n, n) for n in LICENSE_SIZES],
+        append_images=[files[n] for n in LICENSE_SIZES if n != 256],
     )
-    files[1024].save(OUT / "licence.icns", append_images=[files[n] for n in (32, 64, 128, 256, 512)])
+    files[1024].save(OUT / "license.icns", append_images=[files[n] for n in (32, 64, 128, 256, 512)])
     print(f"wrote {len(list(OUT.iterdir()))} files to {OUT}")
 
 

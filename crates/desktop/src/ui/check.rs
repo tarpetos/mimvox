@@ -2,7 +2,7 @@ use super::components::{Button, Tone, icon_el, icons, progress_bar};
 use super::settings::Section;
 use super::theme::{Palette, radius, ty};
 use super::voices::kit;
-use super::{errors, events, formats, licence, redub, shell};
+use super::{errors, events, formats, license, redub, shell};
 use crate::engine::EngineMsg;
 use crate::engine::path::FullPath;
 use crate::engine::protocol::{self, EngineEvent, JobStarted, WatermarkDone};
@@ -13,7 +13,7 @@ use std::path::PathBuf;
 
 #[cfg(not(feature = "appstore"))]
 const PAGE: &str = "https://hevlich.com/mimvox/licence/";
-/// The newest release whose speech has no mark that names a licence.
+/// The newest release whose speech has no mark that names a license.
 const LAST_UNMARKED: &str = "0.12.3";
 /// Below this the mark often cannot be read, see docs/mark-test.md.
 const SHORT_S: f32 = 60.0;
@@ -33,7 +33,7 @@ struct Run {
     job: Option<String>,
     searching: bool,
     pct: f32,
-    cancelled: bool,
+    canceled: bool,
 }
 
 enum Outcome {
@@ -64,7 +64,7 @@ struct Group {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Who {
-    Licence(u32),
+    License(u32),
     Personal,
     Unread,
 }
@@ -79,7 +79,7 @@ struct GroupWords {
     name: Option<String>,
     parts: Option<String>,
     on_screen: Vec<String>,
-    licence: Option<u32>,
+    license: Option<u32>,
 }
 
 pub fn busy(s: &AppState) -> bool {
@@ -88,15 +88,15 @@ pub fn busy(s: &AppState) -> bool {
 
 fn number(label: &str) -> Option<u32> {
     let digits = label.strip_prefix("MVX-").filter(|d| d.len() == 7 && d.bytes().all(|b| b.is_ascii_digit()))?;
-    digits.parse().ok().filter(|n| (1..=mimvox_licence::MAX_NUMBER).contains(n))
+    digits.parse().ok().filter(|n| (1..=mimvox_license::MAX_NUMBER).contains(n))
 }
 
 fn finding(done: &WatermarkDone) -> Finding {
     let mut groups: Vec<Group> = Vec::new();
     for mark in &done.marks {
-        let who = match &mark.licence {
+        let who = match &mark.license {
             None => Who::Personal,
-            Some(label) => number(label).map_or(Who::Unread, Who::Licence),
+            Some(label) => number(label).map_or(Who::Unread, Who::License),
         };
         let part = (mark.start, mark.end);
         match groups.iter_mut().find(|g| g.who == who) {
@@ -131,17 +131,17 @@ fn words(a: &Answer, own: Option<u32>) -> Words {
         Finding::Marked(groups) => {
             let alone = groups.len() == 1;
             for group in groups {
-                let (title, name, licence) = match group.who {
-                    Who::Licence(n) => {
-                        let label = mimvox_licence::label(n);
+                let (title, name, license) = match group.who {
+                    Who::License(n) => {
+                        let label = mimvox_license::label(n);
                         let args: [(&str, &dyn std::fmt::Display); 1] = [("number", &label)];
                         if own == Some(n) {
-                            (tf("check.licence_own", &args), tf("check.row_own", &args), Some(n))
+                            (tf("check.license_own", &args), tf("check.row_own", &args), Some(n))
                         } else {
-                            (tf("check.licence", &args), tf("check.row", &args), Some(n))
+                            (tf("check.license", &args), tf("check.row", &args), Some(n))
                         }
                     }
-                    Who::Personal => (t("check.no_licence"), t("check.row_none"), None),
+                    Who::Personal => (t("check.no_license"), t("check.row_none"), None),
                     Who::Unread => (t("check.unreadable"), t("check.unreadable"), None),
                 };
                 let name = if alone { title } else { name };
@@ -152,13 +152,13 @@ fn words(a: &Answer, own: Option<u32>) -> Words {
                 } else {
                     all.iter().cloned().collect()
                 };
-                shown.push(GroupWords { name: Some(name), parts: all, on_screen, licence });
+                shown.push(GroupWords { name: Some(name), parts: all, on_screen, license });
             }
-            if shown.iter().any(|g| g.licence == Some(mimvox_licence::APP_STORE_NUMBER)) {
-                let label = mimvox_licence::label(mimvox_licence::APP_STORE_NUMBER);
+            if shown.iter().any(|g| g.license == Some(mimvox_license::APP_STORE_NUMBER)) {
+                let label = mimvox_license::label(mimvox_license::APP_STORE_NUMBER);
                 notes.push(tf("check.app_store", &[("number", &label)]));
             }
-            if shown.iter().any(|g| g.licence.is_some()) {
+            if shown.iter().any(|g| g.license.is_some()) {
                 notes.push(t("check.evidence"));
             }
             if shown.iter().any(|g| g.parts.is_some()) {
@@ -187,10 +187,10 @@ fn words(a: &Answer, own: Option<u32>) -> Words {
     Words { title, groups: shown, notes }
 }
 
-/// The App Store build links to no page of ours: the website also sells the licence.
+/// The App Store build links to no page of ours: the website also sells the license.
 #[cfg(not(feature = "appstore"))]
 fn page(number: u32) -> Option<String> {
-    Some(format!("{PAGE}{}", mimvox_licence::label(number)))
+    Some(format!("{PAGE}{}", mimvox_license::label(number)))
 }
 
 #[cfg(feature = "appstore")]
@@ -198,14 +198,14 @@ fn page(_: u32) -> Option<String> {
     None
 }
 
-/// For somebody else's eyes, so no licence is "yours" in it.
+/// For somebody else's eyes, so no license is "yours" in it.
 fn copied(a: &Answer) -> String {
     let words = words(a, None);
     let checked = tf("check.copy_date", &[("date", &a.date), ("version", &env!("CARGO_PKG_VERSION"))]);
     let mut lines = vec![tf("check.copy_file", &[("name", &a.name)]), checked, String::new(), words.title];
     lines.extend(words.notes);
     for group in words.groups {
-        let page = group.licence.and_then(page).map(|url| format!("{} {}", t("check.valid"), url));
+        let page = group.license.and_then(page).map(|url| format!("{} {}", t("check.valid"), url));
         lines.extend(group.name.into_iter().chain(group.parts).chain(page));
     }
     lines.join("\n")
@@ -268,7 +268,7 @@ fn given(s: &mut AppState, file: PathBuf) {
 /// The App Store build reads a copy in its own folder; the name shown stays the picked file's.
 fn take(s: &mut AppState, Opened { name, file }: Opened) {
     match file {
-        Ok(file) if crate::flavour::APP_STORE => super::handoff::bring_in(s, vec![file.to_path_buf()], |s, files| {
+        Ok(file) if crate::flavor::APP_STORE => super::handoff::bring_in(s, vec![file.to_path_buf()], |s, files| {
             if let Some(file) = files.into_iter().next() {
                 start(s, Opened { name, file: Ok(file) });
             }
@@ -290,15 +290,15 @@ fn start(s: &mut AppState, Opened { name, file }: Opened) {
     s.check.outcome = None;
     match asked {
         Ok(req) => {
-            s.check.run = Some(Run { name, req, job: None, searching: false, pct: 0.0, cancelled: false });
+            s.check.run = Some(Run { name, req, job: None, searching: false, pct: 0.0, canceled: false });
         }
         Err(why) => s.check.outcome = Some(Outcome::Failed { name, why }),
     }
 }
 
 fn cancel(s: &mut AppState) {
-    let Some(run) = s.check.run.as_mut().filter(|run| !run.cancelled) else { return };
-    run.cancelled = true;
+    let Some(run) = s.check.run.as_mut().filter(|run| !run.canceled) else { return };
+    run.canceled = true;
     if let Some(job) = run.job.clone() {
         stop(s, &job);
     }
@@ -325,7 +325,7 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
             match result.clone().and_then(protocol::parse_result::<JobStarted>) {
                 Ok(started) => {
                     run.job = Some(started.job.clone());
-                    if run.cancelled {
+                    if run.canceled {
                         stop(s, &started.job);
                     }
                 }
@@ -358,7 +358,7 @@ fn on_event(s: &mut AppState, ev: &protocol::Event) {
             (s.check.run, s.check.outcome) = (None, Some(Outcome::Answer(answer)));
         }
         EngineEvent::WatermarkError { error, .. } | EngineEvent::JobError { error, .. } => {
-            if run.cancelled && error.code == "cancelled" {
+            if run.canceled && error.code == "cancelled" {
                 s.check.run = None;
                 return;
             }
@@ -374,7 +374,7 @@ fn on_event(s: &mut AppState, ev: &protocol::Event) {
 
 /// Nobody has to look for the end of a check in closed Settings.
 fn tell(s: &mut AppState) {
-    if !(s.settings.open && s.settings.fold == Some(Section::Licence)) {
+    if !(s.settings.open && s.settings.fold == Some(Section::License)) {
         shell::toast(s, Tone::Neutral, t("check.ended"));
     }
 }
@@ -405,7 +405,7 @@ pub fn drops(s: &AppState, p: Palette, card: El) -> El {
     let card = if s.check.over { card.border(1.0, p.accent) } else { card };
     card.on_drop_hover(|s: &mut AppState, over, _| s.check.over = over).on_drop_files(|s: &mut AppState, files, tx| {
         s.check.over = false;
-        if licence::open_files(s, files) {
+        if license::open_files(s, files) {
             return;
         }
         super::settings::unfold_check(s, tx);
@@ -422,7 +422,7 @@ pub fn section(s: &AppState, p: Palette) -> El {
     let body = col().key("check-section").w_full().gap(12.0).px(6.0).pb(6.0);
     match (&s.check.run, &s.check.outcome) {
         (Some(run), _) => body.child(reading(p, run)),
-        (None, Some(Outcome::Answer(a))) => body.child(answer(p, a, licence::number(s))).child(picker(s, p)),
+        (None, Some(Outcome::Answer(a))) => body.child(answer(p, a, license::number(s))).child(picker(s, p)),
         (None, Some(Outcome::Failed { name, why })) => body
             .child(file_name(p, name))
             .child(kit::notice(&p, Tone::Warning, &why.get()).key("check-failed").role("status"))
@@ -463,7 +463,7 @@ fn picker(s: &AppState, p: Palette) -> El {
 
 fn reading(p: Palette, run: &Run) -> El {
     let now = if run.searching { t("check.searching") } else { t("check.listening") };
-    let label = if run.cancelled { t("formats.cancelling") } else { t("formats.cancel") };
+    let label = if run.canceled { t("formats.canceling") } else { t("formats.cancel") };
     col()
         .key("check-reading")
         .w_full()
@@ -478,9 +478,12 @@ fn reading(p: Palette, run: &Run) -> El {
         )
         .child(text(now).key("check-now").role("status").font(ty::LABEL).color(p.text).wrap())
         .child(
-            row().w_full().gap(12.0).center_y().child(caption(p, t("check.long")).grow(1.0).min_w(0.0)).child(
-                Button::new(label).small().key("check-cancel").disabled(run.cancelled).on_press(cancel).build(p),
-            ),
+            row()
+                .w_full()
+                .gap(12.0)
+                .center_y()
+                .child(caption(p, t("check.long")).grow(1.0).min_w(0.0))
+                .child(Button::new(label).small().key("check-cancel").disabled(run.canceled).on_press(cancel).build(p)),
         )
 }
 
@@ -513,7 +516,7 @@ fn answer(p: Palette, a: &Answer, own: Option<u32>) -> El {
             .children(group.name.map(|name| text(name).font(ty::LABEL).color(p.text).wrap()))
             .children(group.on_screen.into_iter().map(|line| text(line).font(ty::BODY).color(p.text_dim).wrap()));
         let line = row().key(format!("check-group-{i}")).w_full().gap(12.0).items_start();
-        body = body.child(line.child(said).children(group.licence.and_then(valid)));
+        body = body.child(line.child(said).children(group.license.and_then(valid)));
     }
     body.child(
         row().child(
@@ -532,19 +535,13 @@ fn answer(p: Palette, a: &Answer, own: Option<u32>) -> El {
 }
 
 fn demo(s: &mut AppState) {
-    super::settings::scene_licence(s);
+    super::settings::scene_license(s);
     s.check = CheckState::default();
 }
 
 fn demo_run(s: &mut AppState, name: &str) {
-    s.check.run = Some(Run {
-        name: name.into(),
-        req: 7,
-        job: Some("job-7".into()),
-        searching: false,
-        pct: 0.0,
-        cancelled: false,
-    });
+    s.check.run =
+        Some(Run { name: name.into(), req: 7, job: Some("job-7".into()), searching: false, pct: 0.0, canceled: false });
 }
 
 fn demo_answer(s: &mut AppState, name: &str, finding: Finding, short: bool) {
@@ -567,19 +564,19 @@ fn scene_reading(s: &mut AppState) {
 
 fn scene_one(s: &mut AppState) {
     let parts = vec![(0.0, 754.0), (1010.0, 2475.0)];
-    let group = Group { who: Who::Licence(427193), parts };
+    let group = Group { who: Who::License(427193), parts };
     demo_answer(s, "The Lighthouse, chapter 3.mp3", Finding::Marked(vec![group]), false);
 }
 
 fn scene_own(s: &mut AppState) {
     scene_one(s);
-    licence::demo(s, true, true);
+    license::demo(s, true, true);
 }
 
 fn scene_several(s: &mut AppState) {
     let groups = vec![
-        Group { who: Who::Licence(427193), parts: vec![(0.0, 754.0), (2110.0, 4210.0)] },
-        Group { who: Who::Licence(531206), parts: vec![(760.0, 1395.0)] },
+        Group { who: Who::License(427193), parts: vec![(0.0, 754.0), (2110.0, 4210.0)] },
+        Group { who: Who::License(531206), parts: vec![(760.0, 1395.0)] },
         Group { who: Who::Personal, parts: vec![(1400.0, 2104.0)] },
     ];
     demo_answer(s, "Best stories of the year.mp4", Finding::Marked(groups), false);
@@ -588,7 +585,7 @@ fn scene_several(s: &mut AppState) {
 fn scene_mixed(s: &mut AppState) {
     let parts = (0..300).map(|i| (i as f32 * 60.0, i as f32 * 60.0 + 42.0)).collect();
     let unread = Group { who: Who::Unread, parts: vec![(18010.0, 18300.0)] };
-    let groups = vec![Group { who: Who::Licence(427193), parts }, unread];
+    let groups = vec![Group { who: Who::License(427193), parts }, unread];
     demo_answer(s, "Radio play, all parts.mp3", Finding::Marked(groups), false);
 }
 
@@ -607,15 +604,15 @@ fn scene_failed(s: &mut AppState) {
 
 pub fn scenes() -> &'static [super::Scene] {
     &[
-        ("licence-check-idle", scene_idle),
-        ("licence-check-reading", scene_reading),
-        ("licence-check-one", scene_one),
-        ("licence-check-own", scene_own),
-        ("licence-check-several", scene_several),
-        ("licence-check-mixed", scene_mixed),
-        ("licence-check-none", scene_none),
-        ("licence-check-tag", scene_tag),
-        ("licence-check-failed", scene_failed),
+        ("license-check-idle", scene_idle),
+        ("license-check-reading", scene_reading),
+        ("license-check-one", scene_one),
+        ("license-check-own", scene_own),
+        ("license-check-several", scene_several),
+        ("license-check-mixed", scene_mixed),
+        ("license-check-none", scene_none),
+        ("license-check-tag", scene_tag),
+        ("license-check-failed", scene_failed),
     ]
 }
 
@@ -676,7 +673,7 @@ mod tests {
         s.shell.set_engine(EngineStatus::Ready { device: None, tts: None, rvc: None });
         s.shell.asked = Some(Vec::new());
         s.settings.open = true;
-        s.settings.fold = Some(Section::Licence);
+        s.settings.fold = Some(Section::License);
         s
     }
 
@@ -725,22 +722,22 @@ mod tests {
         }
     }
 
-    fn mark(licence: Value, start: f32, end: f32) -> Value {
-        json!({ "licence": licence, "start": start, "end": end })
+    fn mark(license: Value, start: f32, end: f32) -> Value {
+        json!({ "licence": license, "start": start, "end": end })
     }
 
     #[test]
-    fn one_licence_is_named_with_its_parts() {
+    fn one_license_is_named_with_its_parts() {
         let marks = json!([mark(json!("MVX-0427193"), 0.0, 61.4), mark(json!("MVX-0427193"), 3600.0, 3725.0)]);
         let a = answer(done(marks, json!("MVX-0531206"), 4000.0));
         let shown = words(&a, None);
-        assert_eq!(shown.title, "The mark in this file names licence MVX-0427193.");
+        assert_eq!(shown.title, "The mark in this file names license MVX-0427193.");
         assert_eq!(shown.groups.len(), 1);
-        assert_eq!((shown.groups[0].name.as_deref(), shown.groups[0].licence), (None, Some(427193)));
+        assert_eq!((shown.groups[0].name.as_deref(), shown.groups[0].license), (None, Some(427193)));
         assert_eq!(shown.groups[0].parts.as_deref(), Some("Heard here: 0:00–1:01, 1:00:00–1:02:05"));
         assert!(shown.notes.iter().any(|note| note.contains("unread or somebody else's")), "{:?}", shown.notes);
         assert!(!said(&shown).contains("0531206"), "a tag adds nothing to a mark");
-        assert_eq!(words(&a, Some(OWN)).title, "The mark in this file names your licence, MVX-0427193.");
+        assert_eq!(words(&a, Some(OWN)).title, "The mark in this file names your license, MVX-0427193.");
         assert_eq!(words(&a, Some(OWN + 1)).title, shown.title);
     }
 
@@ -768,7 +765,7 @@ mod tests {
     }
 
     #[test]
-    fn several_licences_are_each_named_with_their_parts() {
+    fn several_licenses_are_each_named_with_their_parts() {
         let marks = json!([
             mark(json!("MVX-0427193"), 0.0, 60.0),
             mark(json!("MVX-0531206"), 60.0, 120.0),
@@ -778,23 +775,23 @@ mod tests {
         let shown = words(&answer(done(marks, json!(null), 260.0)), Some(OWN));
         assert_eq!(shown.title, t("check.several"));
         let rows: Vec<_> =
-            shown.groups.iter().map(|g| (g.name.clone().unwrap(), g.parts.clone().unwrap(), g.licence)).collect();
-        let row = |name: &str, parts: &str, licence| (name.to_owned(), format!("Heard here: {parts}"), licence);
+            shown.groups.iter().map(|g| (g.name.clone().unwrap(), g.parts.clone().unwrap(), g.license)).collect();
+        let row = |name: &str, parts: &str, license| (name.to_owned(), format!("Heard here: {parts}"), license);
         assert_eq!(
             rows,
             [
-                row("Your licence, MVX-0427193", "0:00–1:00, 2:10–3:10", Some(427193)),
-                row("Licence MVX-0531206", "1:00–2:00", Some(531206)),
-                row("Without a commercial licence", "3:20–4:20", None),
+                row("Your license, MVX-0427193", "0:00–1:00, 2:10–3:10", Some(427193)),
+                row("License MVX-0531206", "1:00–2:00", Some(531206)),
+                row("Without a commercial license", "3:20–4:20", None),
             ]
         );
     }
 
     #[test]
-    fn a_mark_without_a_licence_says_so() {
+    fn a_mark_without_a_license_says_so() {
         let shown = words(&answer(done(json!([mark(json!(null), 0.0, 90.0)]), json!("MVX-0427193"), 90.0)), None);
-        assert_eq!(shown.title, "The mark in this file names no commercial licence.");
-        assert!(shown.groups[0].licence.is_none() && !said(&shown).contains("MVX"));
+        assert_eq!(shown.title, "The mark in this file names no commercial license.");
+        assert!(shown.groups[0].license.is_none() && !said(&shown).contains("MVX"));
     }
 
     #[test]
@@ -812,30 +809,30 @@ mod tests {
         ] {
             let shown = words(&answer(done(json!([mark(json!(odd), 0.0, 90.0)]), json!(null), 90.0)), None);
             assert_eq!(
-                shown.title, "This file has a Mimvox mark. This version of Mimvox cannot read its licence number.",
+                shown.title, "This file has a Mimvox mark. This version of Mimvox cannot read its license number.",
                 "{odd}"
             );
-            assert!(shown.groups[0].licence.is_none() && !said(&shown).contains("MVX"), "{odd}");
+            assert!(shown.groups[0].license.is_none() && !said(&shown).contains("MVX"), "{odd}");
         }
     }
 
     #[test]
     fn the_shared_number_of_the_app_store_is_explained() {
         let shown = |n: u32| {
-            let marks = json!([mark(json!(mimvox_licence::label(n)), 0.0, 60.0)]);
+            let marks = json!([mark(json!(mimvox_license::label(n)), 0.0, 60.0)]);
             let a = answer(done(marks, json!(null), 60.0));
             words(&a, None).notes.iter().any(|note| note.starts_with("MVX-1048575 is shared by"))
         };
-        assert!(shown(mimvox_licence::APP_STORE_NUMBER) && !shown(427193));
+        assert!(shown(mimvox_license::APP_STORE_NUMBER) && !shown(427193));
     }
 
     #[test]
-    fn the_largest_number_is_a_licence() {
-        assert_eq!(number(&mimvox_licence::label(mimvox_licence::MAX_NUMBER)), Some(mimvox_licence::MAX_NUMBER));
+    fn the_largest_number_is_a_license() {
+        assert_eq!(number(&mimvox_license::label(mimvox_license::MAX_NUMBER)), Some(mimvox_license::MAX_NUMBER));
     }
 
     #[test]
-    fn an_unread_number_is_not_called_another_licence() {
+    fn an_unread_number_is_not_called_another_license() {
         let unread = mark(json!("MVX2-0427193"), 60.0, 120.0);
         for known in [json!("MVX-0427193"), json!(null)] {
             let marks = json!([mark(known.clone(), 0.0, 60.0), unread]);
@@ -849,7 +846,7 @@ mod tests {
 
     #[test]
     fn a_file_name_cannot_write_a_line_of_the_answer() {
-        let name = "a\r\nMade with Mimvox under licence MVX-0000001.\u{2028}\u{202e}b\u{2066}\u{85}.wav";
+        let name = "a\r\nMade with Mimvox under license MVX-0000001.\u{2028}\u{202e}b\u{2066}\u{85}.wav";
         let mut s = app();
         given(&mut s, PathBuf::from(name));
         let Some(Outcome::Failed { name: shown, .. }) = &s.check.outcome else { panic!() };
@@ -877,7 +874,7 @@ mod tests {
         assert!(copy.contains("4:59:00–4:59:30"));
         s.settings.fold = None;
         let mut rt = window_of(s, 620.0);
-        rt.click("settings-licence-fold");
+        rt.click("settings-license-fold");
         settle(&mut rt);
         let all = rt.elements();
         let top = |test: &dyn Fn(&rune::runtime::ElementInfo) -> bool| {
@@ -887,7 +884,7 @@ mod tests {
         assert!(top(&|e| e.text.as_deref() == Some(EVIDENCE)) < key("check-group-0"));
         let note = top(&|e| e.text.as_deref() == Some(&t("check.limits")));
         assert!(note < key("check-group-0"), "the note is above the parts");
-        if !crate::flavour::APP_STORE {
+        if !crate::flavor::APP_STORE {
             assert!((key("check-valid-427193") - key("check-group-0")).abs() < 2.0);
         }
         let copy = all.iter().find(|e| e.key.as_deref() == Some("check-copy")).unwrap();
@@ -910,7 +907,7 @@ mod tests {
             assert!(shown.groups.is_empty(), "no number is linked");
             assert!(shown.notes.contains(&t("check.tag_why")));
             let all = said(&shown);
-            assert!(!all.contains("your") && !all.contains("under licence"), "{all}");
+            assert!(!all.contains("your") && !all.contains("under license"), "{all}");
             let mut s = app();
             s.check.outcome = Some(Outcome::Answer(answer(done(json!([]), json!(tag), 90.0))));
             let Some(Outcome::Answer(a)) = &s.check.outcome else { panic!() };
@@ -931,7 +928,7 @@ mod tests {
             let shown = words(&answer(data), None);
             assert_eq!(shown.title, t("check.tag_only"), "{tag}");
             let all = said(&shown);
-            assert!(!all.contains("MVX") && !all.contains(&t("check.no_licence")), "{tag}: {all}");
+            assert!(!all.contains("MVX") && !all.contains(&t("check.no_license")), "{tag}: {all}");
         }
     }
 
@@ -967,7 +964,7 @@ mod tests {
                 for part in [&a.name, &a.date, version, &words(a, None).title] {
                     assert!(text.contains(part), "{} {name}: no {part} in {text}", lang.code());
                 }
-                let own = licence::number(&s).is_some();
+                let own = license::number(&s).is_some();
                 let rt = window(s);
                 let shown: Vec<String> = rt.elements().into_iter().filter_map(|e| e.text).collect();
                 let body = text.lines().skip_while(|line| !line.is_empty()).filter(|line| !line.is_empty());
@@ -980,13 +977,13 @@ mod tests {
     }
 
     #[test]
-    fn your_licence_is_a_number_for_whoever_reads_the_copy() {
+    fn your_license_is_a_number_for_whoever_reads_the_copy() {
         let mut s = AppState::default();
         scene_own(&mut s);
         let rt = window(s);
-        assert!(shows(&rt, &tf("check.licence_own", &[("number", &"MVX-0427193")])));
+        assert!(shows(&rt, &tf("check.license_own", &[("number", &"MVX-0427193")])));
         let Some(Outcome::Answer(a)) = &rt.state.check.outcome else { panic!() };
-        assert!(copied(a).contains("The mark in this file names licence MVX-0427193."));
+        assert!(copied(a).contains("The mark in this file names license MVX-0427193."));
     }
 
     #[test]
@@ -1050,15 +1047,15 @@ mod tests {
     }
 
     #[test]
-    fn the_section_is_there_in_both_modes_and_without_a_licence_or_a_key() {
+    fn the_section_is_there_in_both_modes_and_without_a_license_or_a_key() {
         let cases: [super::super::Scene; 4] = [
-            ("without a key", licence::without_key),
-            ("without a licence", |s| {
-                licence::demo(s, true, false);
-                licence::without_licence(s);
+            ("without a key", license::without_key),
+            ("without a license", |s| {
+                license::demo(s, true, false);
+                license::without_license(s);
             }),
-            ("personal", |s| licence::demo(s, true, false)),
-            ("commercial", |s| licence::demo(s, true, true)),
+            ("personal", |s| license::demo(s, true, false)),
+            ("commercial", |s| license::demo(s, true, true)),
         ];
         for (case, set) in cases {
             let files = Files::new("modes");
@@ -1074,34 +1071,34 @@ mod tests {
     #[test]
     fn a_file_dropped_on_the_row_is_read() {
         let files = Files::new("drop");
-        for fold in [Some(Section::Licence), None] {
+        for fold in [Some(Section::License), None] {
             let mut s = app();
             s.settings.fold = fold;
             let mut rt = window(s);
-            let at = middle(&rt, Section::Licence.key());
+            let at = middle(&rt, Section::License.key());
             rt.drop_files(vec![files.path("a.wav")], at);
             settle(&mut rt);
             let read = asked(&rt.state, "watermark.read");
             assert_eq!(read.len(), 1, "{fold:?}");
             assert!(read[0]["path"].as_str().unwrap().ends_with("a.wav"));
-            assert_eq!(rt.state.settings.fold, Some(Section::Licence), "the row opens");
+            assert_eq!(rt.state.settings.fold, Some(Section::License), "the row opens");
             assert_eq!(rt.state.screen, crate::state::Screen::Speak, "the window's own drop stays out of it");
             assert!(rt.state.settings.last_dirty || fold.is_some(), "saved for the next start");
             rt.click("settings-close");
             settle(&mut rt);
             settings::open(&mut rt.state);
-            assert_eq!(rt.state.settings.fold, Some(Section::Licence), "Settings opens on it again");
+            assert_eq!(rt.state.settings.fold, Some(Section::License), "Settings opens on it again");
         }
     }
 
     #[test]
-    fn a_file_dropped_on_the_licence_row_brings_the_check_into_view() {
+    fn a_file_dropped_on_the_license_row_brings_the_check_into_view() {
         let files = Files::new("view");
         let mut s = app();
-        licence::demo(&mut s, true, true);
+        license::demo(&mut s, true, true);
         s.settings.fold = None;
         let mut rt = window_of(s, 560.0);
-        let at = middle(&rt, Section::Licence.key());
+        let at = middle(&rt, Section::License.key());
         rt.drop_files(vec![files.path("a.wav")], at);
         settle(&mut rt);
         let (_, list) = middle(&rt, "settings-list").unwrap();
@@ -1114,12 +1111,12 @@ mod tests {
 
     #[test]
     #[cfg(not(feature = "appstore"))]
-    fn a_licence_file_dropped_on_the_licence_row_is_not_checked() {
+    fn a_license_file_dropped_on_the_license_row_is_not_checked() {
         let files = Files::new("licence");
         let mut s = app();
-        licence::demo(&mut s, true, true);
+        license::demo(&mut s, true, true);
         let mut rt = window(s);
-        let at = middle(&rt, Section::Licence.key());
+        let at = middle(&rt, Section::License.key());
         rt.drop_files(vec![files.path("a.mvxlic")], at);
         settle(&mut rt);
         assert!(asked(&rt.state, "watermark.read").is_empty() && !busy(&rt.state));
@@ -1129,10 +1126,10 @@ mod tests {
     fn of_several_dropped_files_the_first_is_read_and_the_rest_are_spoken_of() {
         let files = Files::new("many");
         let mut rt = window(app());
-        let at = middle(&rt, Section::Licence.key());
+        let at = middle(&rt, Section::License.key());
         rt.drop_files(vec![files.path("a.wav"), files.path("b.wav")], at);
         settle(&mut rt);
-        let toast = "One file is checked at a time. Drop the others afterwards.";
+        let toast = "One file is checked at a time. Drop the others afterward.";
         assert_eq!(asked(&rt.state, "watermark.read").len(), 1);
         assert_eq!(rt.state.check.run.as_ref().unwrap().name, "a.wav");
         let said = |rt: &Runtime<AppState>, text: &str| rt.state.shell.toasts.iter().filter(|s| s.text == text).count();
@@ -1147,7 +1144,7 @@ mod tests {
         given(&mut s, files.path("b.wav"));
         replies(&mut s, Ok(json!({ "job": "job-7" })));
         let mut rt = window(s);
-        let at = middle(&rt, Section::Licence.key());
+        let at = middle(&rt, Section::License.key());
         rt.drop_files(vec![files.path("b.wav")], at);
         settle(&mut rt);
         let s = &mut rt.state;
@@ -1179,7 +1176,7 @@ mod tests {
     }
 
     #[test]
-    fn cancelling_goes_back_to_the_start() {
+    fn canceling_goes_back_to_the_start() {
         let files = Files::new("cancel");
         for early in [true, false] {
             let mut s = if early { app() } else { reading(&files) };
@@ -1194,17 +1191,17 @@ mod tests {
             }
             assert_eq!(asked(&s, "watermark.cancel"), [json!({ "job": "job-7" })]);
             assert!(busy(&s), "until the engine says that it ended");
-            says(&mut s, "watermark.error", "job-7", json!({ "code": "cancelled", "message": "Cancelled." }));
+            says(&mut s, "watermark.error", "job-7", json!({ "code": "cancelled", "message": "Canceled." }));
             assert!(!busy(&s) && s.check.outcome.is_none() && s.shell.toasts.is_empty());
         }
     }
 
     #[test]
-    fn a_check_that_somebody_else_cancelled_says_so() {
+    fn a_check_that_somebody_else_canceled_says_so() {
         let mut s = reading(&Files::new("cancelled"));
-        let data = json!({ "code": "cancelled", "message": "The check of the file was cancelled." });
+        let data = json!({ "code": "cancelled", "message": "The check of the file was canceled." });
         says(&mut s, "watermark.error", "job-7", data);
-        assert_eq!(answered(&s), "The check of the file was cancelled.");
+        assert_eq!(answered(&s), "The check of the file was canceled.");
     }
 
     #[test]
@@ -1217,10 +1214,10 @@ mod tests {
         says(&mut rt.state, "watermark.progress", "job-7", json!({ "stage": "read", "pct": 40 }));
         says(&mut rt.state, "watermark.done", "job-7", done(json!([mark(json!(null), 0.0, 90.0)]), json!(null), 90.0));
         assert!(rt.state.shell.toasts.iter().any(|shown| shown.text == t("check.ended")));
-        rt.state.settings.last = Some(Section::Licence);
+        rt.state.settings.last = Some(Section::License);
         settings::open(&mut rt.state);
         let rt = window(std::mem::take(&mut rt.state));
-        assert!(shows(&rt, &t("check.no_licence")));
+        assert!(shows(&rt, &t("check.no_license")));
 
         let mut s = reading(&files);
         says(&mut s, "watermark.done", "job-7", done(json!([]), json!(null), 90.0));
@@ -1318,7 +1315,7 @@ audio_util.write_wav(Path(sys.argv[2]) / "tagged.wav", voice(20).T, rate, ai_gen
         s.shell.asked = None;
         s.engine = Some(Arc::new(client));
         for (name, title) in [
-            ("marked.wav", "The mark in this file names licence MVX-0427193.".to_owned()),
+            ("marked.wav", "The mark in this file names license MVX-0427193.".to_owned()),
             ("plain.wav", t("check.none")),
             ("tagged.wav", t("check.tag_only")),
             ("a.wav", "This file cannot be read as audio or video.".to_owned()),

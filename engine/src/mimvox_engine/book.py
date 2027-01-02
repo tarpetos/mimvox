@@ -32,7 +32,7 @@ from . import (
     backends,
     cast,
     config,
-    licence,
+    licensing,
     marks,
     media,
     narration,
@@ -401,7 +401,7 @@ def summary(data: config.DataDir, book: dict[str, Any], state: dict[str, Any]) -
         "output_format": (book.get("settings") or {}).get("output_format"),
         "words": book.get("words"),
         "ref": book.get("ref"),
-        "licence": licence.read_label(book.get("licence")),
+        "licence": licensing.read_label(book.get("licence")),
         "created": book.get("created"),
         "updated": state.get("updated"),
         "error": state.get("error"),
@@ -681,7 +681,7 @@ def _create(
         "created": time.time(),
         "folder": str(folder),
         "settings": settings,
-        "licence": licence.label(licence.number()) if licence.commercial() else None,
+        "licence": licensing.label(licensing.number()) if licensing.commercial() else None,
         "words": sum(int(c["words"]) for c in chapters),
         "chapters": chapters,
     }
@@ -818,7 +818,7 @@ def _add_chapters(
     """Appends the chapters the book lacks (by text), read on with the voices in ``overrides`` from now on."""
     with _LOCK:
         book, state = _load(data, bid)
-        licence.check_book(book.get("licence"))
+        licensing.check_book(book.get("licence"))
         _apply(book, overrides or {})
         have = {str(c.get("text") or "") for c in book["chapters"]}
         new = [c for c in chapters if c["text"] not in have]
@@ -904,7 +904,7 @@ async def book_start(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
             "chapters": len(book["chapters"]),
             "words": book.get("words"),
             "ref": ref,
-            "licence": licence.read_label(book.get("licence")),
+            "licence": licensing.read_label(book.get("licence")),
             "existing": True,
         }
         if bid in _RUNNING:
@@ -944,7 +944,7 @@ async def _start_new(ctx: Context, data: config.DataDir, params: dict[str, Any],
         "chapters": len(chapters),
         "words": book["words"],
         "ref": ref,
-        "licence": licence.read_label(book.get("licence")),
+        "licence": licensing.read_label(book.get("licence")),
         "existing": False,
         "status": "running",
         **v.choice.fields(),
@@ -1020,7 +1020,7 @@ async def _cast_job(
         found = await _search(ctx, data, texts, todo, book, progress, job, again=again)
         end("book.cast_done", _cast_summary(found))
     except asyncio.CancelledError:
-        end("book.cast_error", {"code": "cancelled", "message": t("cast.cancelled")})
+        end("book.cast_error", {"code": "cancelled", "message": t("cast.canceled")})
     except Exception as exc:
         end("book.cast_error", failure(exc, t("cast.failed_error")))
     finally:
@@ -1188,7 +1188,7 @@ async def book_resume(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     book, state = await aio.run_io(_load, data, bid)
     if bid in _RUNNING:
         raise EngineError("busy", t("book.reading_already"))
-    licence.check_book(book.get("licence"))
+    licensing.check_book(book.get("licence"))
     source = _source(params)
     overrides = await _overrides(data, params)
     skip = _skip(params, len(book["chapters"]))
@@ -1221,7 +1221,7 @@ async def _resume(
     skip: list[int] | None = None,
 ) -> dict[str, Any]:
     """The book keeps ``overrides``, ``source`` and ``skip`` only when nothing refuses the reading."""
-    licence.check_book(book.get("licence"))
+    licensing.check_book(book.get("licence"))
     is_changed = _apply(book, overrides or {}) | _fill_places(book, source) | _leave_out(book, state, skip)
     if not _wanted(book, state):
         raise EngineError("bad_request", t("book.all_left_out"))
@@ -1408,7 +1408,7 @@ async def book_reread(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
 
 async def _reread_checked(ctx: Context, data: config.DataDir, bid: str, params: dict[str, Any]) -> dict[str, Any]:
     book, state = await aio.run_io(_load, data, bid)
-    licence.check_book(book.get("licence"))
+    licensing.check_book(book.get("licence"))
     n = len(book["chapters"])
     raw = params.get("chapters")
     if raw is None:
@@ -1485,7 +1485,7 @@ def _reread(
 @method("book.take")
 async def book_take(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     """``{"id", "chapter": {"title","text","number"?}, "path"}`` -> as ``book.get``: a copy of ``path``, made
-    under a licence elsewhere, becomes that chapter, found by its text and added when the book lacks it."""
+    under a license elsewhere, becomes that chapter, found by its text and added when the book lacks it."""
     data = config.data_dir(ctx)
     bid = str(params.get("id") or "")
     src = config.input_file(params.get("path"), "path", t("book.chapter_audio_gone"), "bad_request")
@@ -1503,17 +1503,17 @@ async def book_take(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
 def _take(data: config.DataDir, bid: str, chapter: dict[str, Any], src: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     book, _ = _load(data, bid)
     # Whatever the mode is now: the file was paid for and is not made here.
-    if not licence.numbers(book.get("licence")):
-        raise EngineError("bad_request", t("licence.book_personal"), reason="personal_book")
+    if not licensing.numbers(book.get("licence")):
+        raise EngineError("bad_request", t("license.book_personal"), reason="personal_book")
     ext, fmt = src.suffix.lower(), book["settings"].get("output_format") or "wav"
     if ext != f".{media._EXPORT[fmt]['ext']}":
         raise EngineError("bad_request", f"the chapters of this book are {fmt} files", str(src), reason="other_format")
     duration_s = media.probe(src)["duration_s"]
     if duration_s <= 0:
         raise EngineError("bad_request", t("media.unreadable_media"))
-    made_under = au.tag_licences(media.own_tag(src))
+    made_under = au.tag_licenses(media.own_tag(src))
     if not made_under:
-        raise EngineError("bad_request", t("licence.file_personal"), str(src), reason="personal_file")
+        raise EngineError("bad_request", t("license.file_personal"), str(src), reason="personal_file")
     with src.open("rb") as fh:
         digest = hashlib.file_digest(fh, "sha256").hexdigest()
 
@@ -1554,7 +1554,7 @@ def _take(data: config.DataDir, bid: str, chapter: dict[str, Any], src: Path) ->
                 "path": str(dest),
                 "duration_s": duration_s,
                 "audio_s": duration_s,
-                "licence": licence.read_label(made_under),
+                "licence": licensing.read_label(made_under),
                 "taken": digest,
             }
         )
@@ -1770,7 +1770,9 @@ def _append(
     stats = cs.setdefault("stats", [])
     del stats[i:]
     lead = narration.LEAD_MS / 1000.0 if i == 0 else 0.0
-    stats.append({**stat, "at": round(int(cs.get("bytes") or 0) / BYTES_PER_S + lead, 3), "licence": licence.number()})
+    stats.append(
+        {**stat, "at": round(int(cs.get("bytes") or 0) / BYTES_PER_S + lead, 3), "licence": licensing.number()}
+    )
     with pcm.open("ab") as fh:
         if fh.tell() != int(cs.get("bytes") or 0):
             fh.truncate(int(cs.get("bytes") or 0))
@@ -1802,7 +1804,7 @@ def _finish_chapter(
     import soundfile as sf
 
     pcm = _pcm_path(data, bid, k)
-    made_under = licence.joined(s.get("licence") for s in state["chapters"][k].get("stats") or [])
+    made_under = licensing.joined(s.get("licence") for s in state["chapters"][k].get("stats") or [])
     folder = Path(book["folder"])
     folder.mkdir(parents=True, exist_ok=True)
     stem = _free_name(book["chapters"][k]["file"], {Path(name).stem for name in _files_of_others(state, k)})
@@ -1879,7 +1881,7 @@ def _finish_chapter(
                 "path": str(path),
                 "duration_s": duration_s,
                 "level": level,
-                "licence": licence.read_label(made_under),
+                "licence": licensing.read_label(made_under),
                 "segments_path": str(timing) if timing else None,
             }
         )
@@ -1921,10 +1923,10 @@ def _ffmeta(s: str) -> str:
     return re.sub(r"([=;#\\\n])", r"\\\1", s)
 
 
-def _chapters_licences(state: dict[str, Any]) -> tuple[int, ...]:
-    """The licences the finished chapters were made under, none when one is Personal: so is one without the field."""
+def _chapters_licenses(state: dict[str, Any]) -> tuple[int, ...]:
+    """The licenses the finished chapters were made under, none when one is Personal: so is one without the field."""
     done = (cs for cs in state["chapters"] if cs.get("status") == "done" and cs.get("path"))
-    return licence.joined(cs.get("licence") for cs in done)
+    return licensing.joined(cs.get("licence") for cs in done)
 
 
 class _Stop(threading.Event):
@@ -2026,7 +2028,7 @@ def _make_m4b(
         ";FFMETADATA1",
         f"title={_ffmeta(str(book.get('title') or 'Book'))}",
         "genre=Audiobook",
-        f"comment={_ffmeta(au.ai_tag(_chapters_licences(state)))}",
+        f"comment={_ffmeta(au.ai_tag(_chapters_licenses(state)))}",
     ]
     dest = _m4b_path(book)
     part = dest.with_name(f"m4b-{run}.part")
@@ -2175,7 +2177,7 @@ def _index_path(data: config.DataDir, language: str, mode: str) -> Path:
 
 
 def _line_keys(paras: list[str], i: int) -> list[str]:
-    """With both neighbours, with one, then alone: a line keeps its result when chapters are joined or split."""
+    """With both neighbors, with one, then alone: a line keeps its result when chapters are joined or split."""
     prev = paras[i - 1] if i else ""
     nxt = paras[i + 1] if i + 1 < len(paras) else ""
 
@@ -2321,7 +2323,7 @@ async def _search(
     again: bool = False,
 ) -> dict[str, Any]:
     """Searches only the chapters never searched (`todo`), then puts the result for `texts` together. With `again`
-    the result kept for `texts` goes only once the new search is saved, so a refused or cancelled one keeps it."""
+    the result kept for `texts` goes only once the new search is saved, so a refused or canceled one keeps it."""
     st = book["settings"]
     lang, mode = str(st.get("language")), str(st["cast"])
     if todo:
@@ -2364,7 +2366,7 @@ def _end(ctx: Context, job: str, bid: str, event: str, payload: dict[str, Any]) 
 
 
 async def _over(work: asyncio.Future[Any], timeout: float) -> None:
-    """Waits until ``work`` has ended, also when the job is cancelled once more meanwhile."""
+    """Waits until ``work`` has ended, also when the job is canceled once more meanwhile."""
     until = time.monotonic() + timeout
     while not work.done() and (left := until - time.monotonic()) > 0:
         with contextlib.suppress(asyncio.CancelledError):
@@ -2459,7 +2461,7 @@ async def _stopped(
         await aio.run_io(_save_state, data, bid, state)
     if _STOP.get(bid) == "cancel":  # asked for, maybe while the pause was saved
         await aio.run_io(_drop_partial, data, bid, book, state, "cancelled")
-        _end(ctx, job, bid, "book.error", {"code": "cancelled", "message": t("book.cancelled")})
+        _end(ctx, job, bid, "book.error", {"code": "cancelled", "message": t("book.canceled")})
     else:
         _RUNNING.pop(bid, None)
         _end(ctx, job, bid, "book.paused", summary(data, book, state))

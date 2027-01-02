@@ -325,7 +325,7 @@ fn a_sample_is_made_with_a_model_of_the_mode_or_fails_with_the_reason() {
         add(&mut s, Role::Narrator);
         s.queue.add(text("b"), 2.0);
         design::models(&mut s, models);
-        licence::demo(&mut s, true, true);
+        license::demo(&mut s, true, true);
         s.queue.stopped(id);
         queue::pump(&mut s);
         s
@@ -540,7 +540,7 @@ fn the_speed_is_noted_for_the_model_that_made_the_sample() {
     add(&mut s, Role::Narrator);
     let asked_for = s.queue.items[1].preset.clone();
     design::models(&mut s, &["voxcpm"]);
-    licence::demo(&mut s, true, true);
+    license::demo(&mut s, true, true);
     frees(&mut s, id);
     s.shell.now += 10.0;
     answer(&mut s, MAKE, Ok(take()));
@@ -692,7 +692,7 @@ fn a_voice_waits_with_the_gender_of_the_menu_and_the_row_warns_of_an_odd_one() {
 }
 
 #[test]
-fn a_sample_cancelled_before_the_engine_refused_it_is_not_made_later() {
+fn a_sample_canceled_before_the_engine_refused_it_is_not_made_later() {
     let not_ready =
         |reason: &str| EngineError { reason: Some(reason.into()), ..EngineError::new("not_ready", "Later.") };
     for e in [EngineError::new("busy", "x"), not_ready("loading"), not_ready("paused")] {

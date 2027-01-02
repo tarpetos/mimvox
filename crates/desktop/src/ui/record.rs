@@ -1689,7 +1689,7 @@ mod language_tests {
         assert_eq!(s.shell.voices[0].language, "en");
 
         begin_in_language(&mut s, plan());
-        assert!(s.record.confirm_over.is_some(), "a cancelled dialog asks again");
+        assert!(s.record.confirm_over.is_some(), "a canceled dialog asks again");
         record_over(&mut s);
         assert!(s.record.outbox.iter().all(|(m, ..)| m != "voices.rename" && m != "voices.create"));
         assert_eq!(s.shell.voices[0].language, "en");

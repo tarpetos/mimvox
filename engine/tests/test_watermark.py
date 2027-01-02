@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import soundfile as sf
-from mimvox_engine import accent, config, licence, loudmark, media, results, tts, videoexport, watermark
+from mimvox_engine import accent, config, licensing, loudmark, media, results, tts, videoexport, watermark
 from mimvox_engine import audio_util as au
 from mimvox_engine.backends import TtsBackend
 from mimvox_engine.i18n import t
@@ -97,14 +97,14 @@ def test_every_models_speech_is_marked(monkeypatch, tmp_path, marked, name):
 
 
 @pytest.mark.parametrize(("rate", "channels", "subtype"), [(24000, 1, "PCM_16"), (44100, 2, "PCM_24")])
-def test_a_marked_file_names_its_licence(tmp_path, real_mark, rate, channels, subtype):
+def test_a_marked_file_names_its_license(tmp_path, real_mark, rate, channels, subtype):
     path = tmp_path / "speech.wav"
     x = voice(20, rate)
     sf.write(path, x if channels == 1 else np.stack([x, x * 0.5], 1), rate, subtype)
     before = sf.info(path)
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     asyncio.run(watermark.mark(path))
-    assert read(tmp_path, path)["licence"] == licence.label(NUMBER)
+    assert read(tmp_path, path)["licence"] == licensing.label(NUMBER)
     after = sf.info(path)
     for field in ("samplerate", "frames", "channels", "subtype", "format"):
         assert getattr(after, field) == getattr(before, field)
@@ -112,7 +112,7 @@ def test_a_marked_file_names_its_licence(tmp_path, real_mark, rate, channels, su
     assert [p.name for p in tmp_path.iterdir()] == ["speech.wav"]
 
 
-def test_without_a_licence_the_mark_says_mimvox(tmp_path, real_mark):
+def test_without_a_license_the_mark_says_mimvox(tmp_path, real_mark):
     path = tmp_path / "speech.wav"
     sf.write(path, voice(20), loudmark.SR)
     asyncio.run(watermark.mark(path))
@@ -121,7 +121,7 @@ def test_without_a_licence_the_mark_says_mimvox(tmp_path, real_mark):
 
 
 def test_a_clip_is_marked_in_memory(tmp_path):
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     x = voice(20, 24000)
     y = asyncio.run(watermark.mark_clip(x, 24000))
     assert y.shape == x.shape and not np.array_equal(x, y)
@@ -211,12 +211,12 @@ def sound(path, *parts, tag=False):
     return path
 
 
-def test_a_file_of_one_licence_names_it(tmp_path):
+def test_a_file_of_one_license_names_it(tmp_path):
     path = sound(tmp_path / "a.wav", (30, NUMBER), tag=au.ai_tag(NUMBER))
-    label = licence.label(NUMBER)
+    label = licensing.label(NUMBER)
     mark = {"licence": label, "start": 0, "end": pytest.approx(30, abs=3)}
-    for number in (None, 11):  # whatever licence the engine runs under
-        licence.load(number)
+    for number in (None, 11):  # whatever license the engine runs under
+        licensing.load(number)
         assert read(tmp_path, path) == {
             "found": True,
             "readable": True,
@@ -227,27 +227,27 @@ def test_a_file_of_one_licence_names_it(tmp_path):
         }
 
 
-def test_a_file_of_several_licences_names_each_and_none_as_its_own(tmp_path):
+def test_a_file_of_several_licenses_names_each_and_none_as_its_own(tmp_path):
     path = sound(tmp_path / "a.wav", (40, NUMBER), (40, 11), tag=au.ai_tag(11))
     found = read(tmp_path, path)
     assert (found["found"], found["readable"], found["licence"]) == (True, True, None)
-    assert [m["licence"] for m in found["marks"]] == [licence.label(NUMBER), licence.label(11)]
+    assert [m["licence"] for m in found["marks"]] == [licensing.label(NUMBER), licensing.label(11)]
 
 
-def test_a_personal_mark_is_mimvox_without_a_licence(tmp_path):
+def test_a_personal_mark_is_mimvox_without_a_license(tmp_path):
     found = read(tmp_path, sound(tmp_path / "a.wav", (30, 0)))
     assert (found["found"], found["readable"], found["licence"], found["tag"]) == (True, True, None, None)
     assert [m["licence"] for m in found["marks"]] == [None]
 
 
 @pytest.mark.parametrize("number", [0, NUMBER])
-def test_a_tag_without_a_mark_is_told_apart_and_proves_no_licence(tmp_path, one_speed, number):
+def test_a_tag_without_a_mark_is_told_apart_and_proves_no_license(tmp_path, one_speed, number):
     found = read(tmp_path, sound(tmp_path / "a.wav", (20, None), tag=au.ai_tag(number)))
-    tag = licence.label(number) if number else None
+    tag = licensing.label(number) if number else None
     assert found == {"found": True, "readable": False, "licence": None, "tag": tag, "marks": [], "seconds": 20}
 
 
-def test_the_tag_of_work_under_two_licences_names_both(tmp_path, one_speed):
+def test_the_tag_of_work_under_two_licenses_names_both(tmp_path, one_speed):
     found = read(tmp_path, sound(tmp_path / "a.wav", (20, None), tag=au.ai_tag([NUMBER, 11])))
     assert (found["found"], found["licence"], found["tag"]) == (True, None, "MVX-0000011, MVX-0427193")
 
@@ -268,7 +268,7 @@ def test_a_long_video_is_read_in_stretches(tmp_path, monkeypatch, one_speed):
     assert found["seconds"] == pytest.approx(320, abs=0.1)
 
 
-WHERE = {"licence": licence.label(NUMBER), "start": pytest.approx(170, abs=8), "end": pytest.approx(230, abs=8)}
+WHERE = {"licence": licensing.label(NUMBER), "start": pytest.approx(170, abs=8), "end": pytest.approx(230, abs=8)}
 
 
 @pytest.fixture
@@ -313,7 +313,7 @@ def test_a_stretch_is_the_same_wherever_the_reader_was_before(no_length):
     assert process.returncode is not None
 
 
-def test_reading_a_file_of_unknown_length_is_cancelled_while_it_is_decoded(tmp_path, monkeypatch, no_length):
+def test_reading_a_file_of_unknown_length_is_canceled_while_it_is_decoded(tmp_path, monkeypatch, no_length):
     ctx = Reading(tmp_path)
     chunks = []
     real = media.Stretches._more
@@ -321,7 +321,7 @@ def test_reading_a_file_of_unknown_length_is_cancelled_while_it_is_decoded(tmp_p
     def more(self):
         chunks.append(1)
         if len(chunks) == 3:
-            ctx.cancelled = asyncio.run(watermark.watermark_cancel(ctx, {}))
+            ctx.canceled = asyncio.run(watermark.watermark_cancel(ctx, {}))
         return real(self)
 
     monkeypatch.setattr(media.Stretches, "_more", more)
@@ -331,7 +331,7 @@ def test_reading_a_file_of_unknown_length_is_cancelled_while_it_is_decoded(tmp_p
         await asyncio.wait_for(ctx.tasks["job-1"], 5)
 
     asyncio.run(main())
-    assert ctx.cancelled == {"cancelled": True}
+    assert ctx.canceled == {"cancelled": True}
     assert len(chunks) == 3
     assert [e for e, _ in ctx.events] == ["watermark.error"]
 
@@ -346,7 +346,7 @@ def test_a_cancel_before_the_job_begins_ends_it_and_frees_the_reader(tmp_path, o
         await asyncio.wait_for(asyncio.gather(*ctx.tasks.values(), return_exceptions=True), 5)
 
     asyncio.run(main())
-    assert ctx.events == [("watermark.error", {"code": "cancelled", "message": t("watermark.cancelled")})]
+    assert ctx.events == [("watermark.error", {"code": "cancelled", "message": t("watermark.canceled")})]
     assert read(tmp_path, path)["found"] is False
 
 
@@ -382,10 +382,10 @@ def test_a_cancel_logs_nothing(tmp_path, monkeypatch, caplog, closing):
 def test_a_stereo_file_with_one_channel_inverted_is_read(tmp_path, one_speed):
     x = loudmark.add(voice(30), loudmark.SR, NUMBER)
     sf.write(tmp_path / "a.wav", np.stack([x, -x], 1), loudmark.SR)
-    assert read(tmp_path, tmp_path / "a.wav")["licence"] == licence.label(NUMBER)
+    assert read(tmp_path, tmp_path / "a.wav")["licence"] == licensing.label(NUMBER)
 
 
-def test_reading_is_cancelled_at_once_and_one_at_a_time(tmp_path, monkeypatch):
+def test_reading_is_canceled_at_once_and_one_at_a_time(tmp_path, monkeypatch):
     path = sound(tmp_path / "a.wav", (20, None))
     stopped, going = [], threading.Event()
 
@@ -416,7 +416,7 @@ def test_reading_is_cancelled_at_once_and_one_at_a_time(tmp_path, monkeypatch):
 
     asyncio.run(main())
     assert len(stopped) == 1
-    assert ctx.events[-1] == ("watermark.error", {"code": "cancelled", "message": t("watermark.cancelled")})
+    assert ctx.events[-1] == ("watermark.error", {"code": "cancelled", "message": t("watermark.canceled")})
     assert len(ctx.named("watermark.error")) == 1
 
 
@@ -435,7 +435,7 @@ def test_a_damaged_flac_is_read_on(tmp_path, one_speed, damage):
         raw[at : at + 5000] = bytes(5000)
     path.write_bytes(raw)
     found = read(tmp_path, path)
-    assert found["licence"] == licence.label(NUMBER)
+    assert found["licence"] == licensing.label(NUMBER)
     assert found["marks"][0]["start"] == pytest.approx(0, abs=8)
     if damage == "a hole":
         assert found["marks"][-1]["end"] == pytest.approx(260, abs=8)
@@ -489,7 +489,7 @@ def test_a_dub_is_marked_after_its_last_change(tmp_path, monkeypatch, real_mark,
     monkeypatch.setattr(
         media, "time_stretch", lambda y, sr, rate: (resample_poly(y, 100, round(100 * rate)).astype(np.float32), "fake")
     )
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     segs = [{"start": 0.0, "end": 20.0, "text": "One long line."}]
     args = (Rvc() if converted else None, "", "", 0.0, tmp_path, lambda *a, **k: None)
     track, stats = asyncio.run(render.respeak(segs, 20.0, "ref.wav", 0.8, "best", *args, backend=Long("omnivoice")))

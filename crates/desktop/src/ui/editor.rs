@@ -1,6 +1,6 @@
 use super::components::Tone;
 use super::formats;
-use super::licence::{self, Item};
+use super::license::{self, Item};
 use super::playbar;
 use super::redub;
 use super::shell;
@@ -612,7 +612,7 @@ fn add(s: &mut AppState, to: To, files: Vec<FullPath>, at: Option<f64>) {
         return;
     }
     let personal = redub::file_is_personal(s, &path);
-    if let Some(why) = licence::personal_only(s, Item::Result { personal }) {
+    if let Some(why) = license::personal_only(s, Item::Result { personal }) {
         shell::toast(s, Tone::Warning, why);
         return;
     }
@@ -659,7 +659,7 @@ pub(super) fn voice_ordered(s: &mut AppState, item: u64) {
 
 /// Puts a made voice into the edit it was ordered for, also when another file is open now.
 pub(super) fn voice_made(s: &mut AppState, project: &str, order: &Order, voice_id: String, got: TrackFile) {
-    let personal = licence::makes_personal(s);
+    let personal = license::makes_personal(s);
     let name = got.name.unwrap_or_default();
     let put = |tracks: &mut Vec<Track>| {
         let track = model::track_mut(tracks, &order.track);
@@ -1091,14 +1091,14 @@ fn choose_voice(s: &mut AppState, id: &str) {
 
 fn use_voice(s: &mut AppState, asked: VoiceMenu, id: &str) {
     let Some(voice) = s.shell.voices.iter().find(|v| v.id == id).cloned() else { return };
-    if licence::personal_only(s, Item::Voice(&voice)).is_some() {
+    if license::personal_only(s, Item::Voice(&voice)).is_some() {
         return;
     }
     if redub::convert_lacks(s, Some(&voice)).is_some() {
         editor(s).voices = Some(VoiceMenu { lacks: Some(id.to_owned()), ..asked });
         return;
     }
-    if licence::asks_origin(s, id, licence::Pick::Nothing) {
+    if license::asks_origin(s, id, license::Pick::Nothing) {
         return;
     }
     if let Some((why, _)) = redub::render_blocker(s) {

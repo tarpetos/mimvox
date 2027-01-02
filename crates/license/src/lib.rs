@@ -1,5 +1,5 @@
-#[cfg(all(feature = "licence-dev", not(debug_assertions)))]
-compile_error!("licence-dev trusts a key whose seed is public: a release build must not have it");
+#[cfg(all(feature = "license-dev", not(debug_assertions)))]
+compile_error!("license-dev trusts a key whose seed is public: a release build must not have it");
 
 #[cfg(feature = "client")]
 mod client;

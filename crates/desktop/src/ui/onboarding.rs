@@ -708,7 +708,7 @@ fn step(p: &Palette, n: u32, title: &str, sub: &str) -> El {
 
 /// The App Store build's data folder is its container.
 fn choice_of_folder(p: &Palette, o: &OnboardingState) -> Vec<El> {
-    if crate::flavour::APP_STORE {
+    if crate::flavor::APP_STORE {
         return Vec::new();
     }
     let field = kit::field(p, &o.location, &t("onboarding.location_placeholder"), |s: &mut AppState| {

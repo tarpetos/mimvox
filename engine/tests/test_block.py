@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import soundfile as sf
-from mimvox_engine import aio, backends, block, config, licence, normox, reflang, rvc, server, tts, zsvc
+from mimvox_engine import aio, backends, block, config, licensing, normox, reflang, rvc, server, tts, zsvc
 from mimvox_engine.backends import SynthParams, clone, omnivoice_text
 from test_book import Backend
 
@@ -381,7 +381,7 @@ def test_one_block_at_a_time(run, clip, tmp_path):
     assert (error["code"], error["reason"]) == ("busy", "receiver")
 
 
-def test_cancelling_frees_the_slot(run, clip, tmp_path):
+def test_canceling_frees_the_slot(run, clip, tmp_path):
     async def body(engine, voice):
         voice.go_on.clear()
         engine.ask("1", "block.synth", **asked(clip, tmp_path))
@@ -455,7 +455,7 @@ def test_a_loaded_model_is_told_before_the_block_is_made(run, clip, tmp_path):
 
 @pytest.mark.parametrize("own", [None, 7])
 def test_a_commercial_block_uses_nothing_that_is_not_for_commercial_use(run, clip, tmp_path, own):
-    licence.load(own)
+    licensing.load(own)
 
     async def body(engine, voice):
         for rid, commercial in (("1", True), ("2", False), ("3", None), ("4", "no")):

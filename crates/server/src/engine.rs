@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex, mpsc};
 use anyhow::bail;
 use mimvox_api::Hub;
 use mimvox_engine_client::{EngineClient, EngineConfig, EngineMsg, SpawnOptions};
-use mimvox_licence::Mode;
+use mimvox_license::Mode;
 use tokio::sync::oneshot;
 
 /// An engine that has not said hello yet.
@@ -12,22 +12,22 @@ pub struct Starting {
     let_in: mpsc::Sender<()>,
     /// A Commercial engine, kept from the API until its hello says that it is one.
     held: Option<EngineClient>,
-    licence: oneshot::Receiver<Option<String>>,
+    license: oneshot::Receiver<Option<String>>,
 }
 
-fn name(licence: Option<&str>) -> String {
-    licence.map_or("Personal mode".to_owned(), |label| format!("Commercial mode under licence {label}"))
+fn name(license: Option<&str>) -> String {
+    license.map_or("Personal mode".to_owned(), |label| format!("Commercial mode under license {label}"))
 }
 
 fn label(mode: Mode) -> Option<String> {
     match mode {
-        Mode::Commercial { number } => Some(mimvox_licence::label(number)),
+        Mode::Commercial { number } => Some(mimvox_license::label(number)),
         Mode::Personal => None,
     }
 }
 
 pub fn start(cfg: &EngineConfig, hub: &Hub, mode: Mode) -> anyhow::Result<Starting> {
-    let (tell, licence) = oneshot::channel();
+    let (tell, license) = oneshot::channel();
     let (let_in, wait) = mpsc::channel();
     let first = Mutex::new(Some((tell, wait)));
     let show = hub.sink();
@@ -37,7 +37,7 @@ pub fn start(cfg: &EngineConfig, hub: &Hub, mode: Mode) -> anyhow::Result<Starti
             _ => None,
         };
         if let (Some((tell, wait)), EngineMsg::Ready(hello)) = (first, &msg) {
-            let runs_as = hello.commercial.then(|| hello.licence.clone().unwrap_or_default());
+            let runs_as = hello.commercial.then(|| hello.license.clone().unwrap_or_default());
             if tell.send(runs_as).is_err() || wait.recv().is_err() {
                 return;
             }
@@ -60,15 +60,15 @@ pub fn start(cfg: &EngineConfig, hub: &Hub, mode: Mode) -> anyhow::Result<Starti
         let _ = let_in.send(());
         None
     };
-    Ok(Starting { let_in, held, licence })
+    Ok(Starting { let_in, held, license })
 }
 
 impl Starting {
     /// False when the engine ended before its hello.
     pub async fn confirm(self, hub: &Hub, mode: Mode) -> anyhow::Result<bool> {
         // Locals are dropped last to first: `let_in` before `held`, as in the struct.
-        let Starting { held, licence, let_in } = self;
-        let Ok(runs_as) = licence.await else { return Ok(false) };
+        let Starting { held, license, let_in } = self;
+        let Ok(runs_as) = license.await else { return Ok(false) };
         let wanted = label(mode);
         if runs_as != wanted {
             drop(let_in);
@@ -168,14 +168,14 @@ mod tests {
 
     #[tokio::test]
     async fn the_engine_runs_in_the_mode_of_the_service_also_when_it_starts_again() {
-        for (mode, licence) in [(COMMERCIAL, json!("MVX-0427193")), (Mode::Personal, Value::Null)] {
+        for (mode, license) in [(COMMERCIAL, json!("MVX-0427193")), (Mode::Personal, Value::Null)] {
             let run = Run::new(mode, None);
             let mut events = run.hub.subscribe();
             for _ in 0..2 {
                 let hello = run.ready(&mut events).await;
                 assert_eq!(hello["commercial"], mode != Mode::Personal);
-                assert_eq!(hello["licence"], licence);
-                assert_eq!(run.hub.call("hello", json!({})).await.unwrap()["licence"], licence);
+                assert_eq!(hello["licence"], license);
+                assert_eq!(run.hub.call("hello", json!({})).await.unwrap()["licence"], license);
                 run.hub.call("shutdown", json!({})).await.unwrap();
             }
             assert!(!run.end.is_finished());

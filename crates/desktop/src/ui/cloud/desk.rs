@@ -7,9 +7,9 @@ use crate::ui::away::pack;
 use crate::ui::away::shelf::Count;
 use crate::ui::events::Latest;
 use crate::ui::queue::Item;
-use crate::ui::{history, licence, shell};
-use mimvox_licence::cloud::client::{self, Refused};
-use mimvox_licence::cloud::{Created, Link, Made, NewJob, Proof, Seen, State, Supply, View};
+use crate::ui::{history, license, shell};
+use mimvox_license::cloud::client::{self, Refused};
+use mimvox_license::cloud::{Created, Link, Made, NewJob, Proof, Seen, State, Supply, View};
 use std::cell::Cell;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io;
@@ -24,7 +24,7 @@ pub(super) const LATER: f64 = 30.0;
 static TICKETS: AtomicU64 = AtomicU64::new(0);
 
 pub(super) trait Cloud {
-    /// The licence's id and the proof of it.
+    /// The license's id and the proof of it.
     fn proof(&self) -> Result<(String, Proof), Refused>;
     fn take(&self, job: &NewJob) -> Result<Created, Refused>;
     fn start(&self, proof: &Proof, job: &str) -> Result<View, Refused>;
@@ -39,8 +39,8 @@ pub(super) trait Cloud {
 /// Why a request about a job came to nothing.
 #[derive(Debug)]
 pub(super) enum Unheard {
-    /// Not sent: the licence on this computer is not the one that pays for the job.
-    AnotherLicence,
+    /// Not sent: the license on this computer is not the one that pays for the job.
+    AnotherLicense,
     Refused(Refused),
 }
 
@@ -50,18 +50,18 @@ impl From<Refused> for Unheard {
     }
 }
 
-/// The proof for a request about a job of `licence`. A new licence's file is there before the window goes over to it,
-/// and the server would sell that licence the job a second time.
-pub(super) fn proof_of(cloud: &dyn Cloud, licence: &str) -> Result<Proof, Unheard> {
+/// The proof for a request about a job of `licence`. A new license's file is there before the window goes over to it,
+/// and the server would sell that license the job a second time.
+pub(super) fn proof_of(cloud: &dyn Cloud, license: &str) -> Result<Proof, Unheard> {
     let (id, proof) = cloud.proof()?;
-    if id == licence { Ok(proof) } else { Err(Unheard::AnotherLicence) }
+    if id == license { Ok(proof) } else { Err(Unheard::AnotherLicense) }
 }
 
-struct Server(licence::Link);
+struct Server(license::Link);
 
 impl Cloud for Server {
     fn proof(&self) -> Result<(String, Proof), Refused> {
-        client::proof(&self.0.store()).ok_or(Refused::NotALicence)
+        client::proof(&self.0.store()).ok_or(Refused::NotALicense)
     }
 
     fn take(&self, job: &NewJob) -> Result<Created, Refused> {
@@ -162,9 +162,9 @@ impl Line {
 /// How an item ends, once its thread has.
 #[derive(Default)]
 pub(super) struct Over {
-    /// Why it failed; `None` when it was cancelled.
+    /// Why it failed; `None` when it was canceled.
     pub failed: Option<String>,
-    /// What a cancelled item says: its job was not cancelled.
+    /// What a canceled item says: its job was not canceled.
     pub note: Option<String>,
     /// The server may delete the job's files once all that were listed are here.
     pub reports: bool,
@@ -322,7 +322,7 @@ impl Known {
 
     /// The job has ended, well or not, and all its results are listed.
     pub fn is_settled(&self) -> bool {
-        matches!(self.state, Some(State::Done | State::Failed | State::Cancelled)) && !self.more
+        matches!(self.state, Some(State::Done | State::Failed | State::Canceled)) && !self.more
     }
 
     /// The job has ended well and all its results are listed.
@@ -474,7 +474,7 @@ pub(super) fn run<T: Send + 'static>(
     work: impl FnOnce(&dyn Cloud, &Gauge) -> T + Send + 'static,
     then: impl FnOnce(&mut AppState, T) + Send + 'static,
 ) {
-    let link = licence::link(s).filter(|_| !s.shell.scripted());
+    let link = license::link(s).filter(|_| !s.shell.scripted());
     #[cfg(test)]
     let off = link.is_none() && s.cloud.desk.due.is_none();
     #[cfg(not(test))]

@@ -122,7 +122,7 @@ _STOPS = {"p", "b", "t", "d", "k", "g", "ts", "dz", "tɕ", "dʑ", "tʂ", "dʐ"}
 
 
 def _units(w: str) -> list[tuple[str, str]]:
-    """(grapheme, phoneme) units; nasal letters are kept as ("ą"/"ę", "") and resolved afterwards."""
+    """(grapheme, phoneme) units; nasal letters are kept as ("ą"/"ę", "") and resolved afterward."""
     out: list[tuple[str, str]] = []
     i, n = 0, len(w)
     while i < n:

@@ -164,8 +164,8 @@ def model_path(data_root: str | Path) -> Path:
     return modelfiles.find(data_root, "models", MODEL_DIR, MODEL_FILE)
 
 
-def installed(data_root: str | Path, honour_off: bool = True) -> bool:
-    if honour_off and components.off(COMPONENT):
+def installed(data_root: str | Path, honor_off: bool = True) -> bool:
+    if honor_off and components.off(COMPONENT):
         return False
     return server_path(data_root).is_file() and model_path(data_root).is_file()
 

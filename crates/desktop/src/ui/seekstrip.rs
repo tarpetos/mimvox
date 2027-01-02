@@ -28,7 +28,7 @@ const HEIGHT_PT: f32 = 30.0;
 const WM_SYNC: u32 = WM_APP + 1;
 const WM_TICK: u32 = WM_APP + 2;
 
-/// Sizes in points, colours as straight sRGB.
+/// Sizes in points, colors as straight sRGB.
 #[derive(Clone, Copy, PartialEq)]
 pub struct Look {
     pub track_pt: f32,
@@ -39,7 +39,7 @@ pub struct Look {
 }
 
 /// What the UI thread asks the strip to show. `rect`: x, y, width, height in the main window's pixels; `rail`:
-/// the rail's left edge, width and centre line in the strip's pixels.
+/// the rail's left edge, width and center line in the strip's pixels.
 #[derive(Clone, Copy, PartialEq)]
 struct Want {
     shown: bool,

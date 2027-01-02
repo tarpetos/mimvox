@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 from mimvox_engine import audio_util as au
-from mimvox_engine import config, licence, media, results, rvc, speakers, speech, tts, zsvc
+from mimvox_engine import config, licensing, media, results, rvc, speakers, speech, tts, zsvc
 from mimvox_engine.redub import handlers, render, tracks, video
 from mimvox_engine.registry import EngineError
 
@@ -114,8 +114,8 @@ def test_without_the_models_it_says_what_to_install(tmp_path):
 
 @pytest.fixture
 def commercial():
-    yield lambda: licence.load(427193)
-    licence.load(None)
+    yield lambda: licensing.load(427193)
+    licensing.load(None)
 
 
 @needs_ffmpeg
@@ -209,7 +209,7 @@ def test_only_the_last_preview_is_kept(split):
 
 
 @needs_ffmpeg
-def test_an_export_is_a_result_with_the_licence_of_what_is_heard(split, tmp_path):
+def test_an_export_is_a_result_with_the_license_of_what_is_heard(split, tmp_path):
     ctx, project, _ = split
     sine(tmp_path / "made.wav", 1.0, comment=au.ai_tag((427193,)))
     added = asyncio.run(tracks.redub_tracks_add(ctx, {"project": project["id"], "path": str(tmp_path / "made.wav")}))
@@ -225,7 +225,7 @@ def test_an_export_is_a_result_with_the_licence_of_what_is_heard(split, tmp_path
 
 
 @needs_ffmpeg
-def test_a_cancelled_video_export_leaves_no_result(split, monkeypatch):
+def test_a_canceled_video_export_leaves_no_result(split, monkeypatch):
     ctx, project, _ = split
     outputs = Path(ctx.data_dir) / "outputs"
 
@@ -440,7 +440,7 @@ def test_between_two_clips_the_new_voice_is_silent(split, converter):
 
 
 @needs_ffmpeg
-def test_a_new_voice_in_commercial_mode_carries_the_licence(split, converter, commercial):
+def test_a_new_voice_in_commercial_mode_carries_the_license(split, converter, commercial):
     ctx, project, _ = split
     saved_voice(ctx)
     commercial()
@@ -518,7 +518,7 @@ def test_a_new_voice_for_a_removed_project(split, converter, monkeypatch, at):
 
 
 @needs_ffmpeg
-def test_a_new_voice_cancelled_when_it_is_in_the_project_is_done(split, converter, monkeypatch):
+def test_a_new_voice_canceled_when_it_is_in_the_project_is_done(split, converter, monkeypatch):
     ctx, project, _ = split
     saved_voice(ctx)
     started = ask_voice(ctx, project, piece(project["tracks"][0]["file"], 0.0, 0.0, 1.0))
@@ -544,7 +544,7 @@ def test_a_new_voice_cancelled_when_it_is_in_the_project_is_done(split, converte
 
 @needs_ffmpeg
 @pytest.mark.parametrize("at", ["convert", "save"])
-def test_a_cancelled_new_voice_leaves_nothing(split, converter, monkeypatch, at):
+def test_a_canceled_new_voice_leaves_nothing(split, converter, monkeypatch, at):
     ctx, project, _ = split
     saved_voice(ctx)
     before = {p.name for p in Path(project["folder"]).iterdir()}

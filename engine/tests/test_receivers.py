@@ -7,7 +7,7 @@ import sys
 import numpy as np
 import pytest
 import soundfile as sf
-from mimvox_engine import aio, backends, lanes, licence, receivers, rvc, workerproc, zsvc
+from mimvox_engine import aio, backends, lanes, licensing, receivers, rvc, workerproc, zsvc
 from mimvox_engine.backends import SynthParams
 from mimvox_engine.registry import EngineError
 from test_lanes import Voice
@@ -62,7 +62,7 @@ for line in sys.stdin:
         break
     if msg["op"] == "cancel":
         if hung == msg["id"]:
-            say(id=hung, ok=False, code="cancelled", error="cancelled")
+            say(id=hung, ok=False, code="canceled", error="canceled")
         continue
     if msg["op"] == "voice":
         voices += 1
@@ -136,7 +136,7 @@ class Ctx:
 
 @pytest.fixture
 def run(tmp_path, monkeypatch):
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     program = tmp_path / "link.py"
     program.write_text(LINK, encoding="utf-8")
     monkeypatch.setenv("MIMVOX_LINK", str(program))
@@ -620,13 +620,13 @@ def test_a_receiver_cannot_tell_a_time_that_is_none(run, tmp_path, text):
     async def body(ctx, where):
         await receivers.receivers_add(ctx, {"address": LINE})
         await ctx.until(connected)
-        lane, learnt = where.receivers[0], []
-        lane.learn = lambda block, seconds: learnt.append(seconds)
+        lane, learned = where.receivers[0], []
+        lane.learn = lambda block, seconds: learned.append(seconds)
         for _ in range(2):
             lane.models = {"chatterbox": "idle"}
             assert await make(where, tmp_path, text, Voice(work=0.0, cpu=True)) == f"far:{text}"
-        assert len(learnt) == 2
-        assert all(0.0 < seconds < 60.0 and seconds is not True for seconds in learnt)
+        assert len(learned) == 2
+        assert all(0.0 < seconds < 60.0 and seconds is not True for seconds in learned)
         assert (await ctx.until(lambda r: r["blocks"] == 2))["speech_s"] == 4.0
 
     run(body)
@@ -664,7 +664,7 @@ def test_a_bad_take_of_the_model_is_used_as_one_of_the_host(run, tmp_path, text)
     run(body)
 
 
-def test_cancelling_reaches_the_link_and_frees_the_lane(run, tmp_path):
+def test_canceling_reaches_the_link_and_frees_the_lane(run, tmp_path):
     async def body(ctx, where):
         await receivers.receivers_add(ctx, {"address": LINE})
         await ctx.until(connected)
@@ -713,7 +713,7 @@ def test_a_build_without_the_link_has_none(run, tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("kept", [LINE, CODE])
-def test_other_computers_need_the_licence(run, tmp_path, kept):
+def test_other_computers_need_the_license(run, tmp_path, kept):
     async def body(ctx, where):
         for asked in (
             receivers.receivers_add(ctx, {"address": LINE}),
@@ -734,7 +734,7 @@ def test_other_computers_need_the_licence(run, tmp_path, kept):
         return [listed["receivers"][0], named["receivers"][0], off["receivers"][0]], none["receivers"]
 
     keep(tmp_path, kept)
-    licence.load(None)
+    licensing.load(None)
     shown, none = run(body)
     assert [(r["on"], r["connected"], r["reason"]) for r in shown] == [
         (True, False, "needs_licence"),
@@ -745,7 +745,7 @@ def test_other_computers_need_the_licence(run, tmp_path, kept):
     assert not (tmp_path / "link.log").exists()
 
 
-def test_when_the_licence_ends_the_list_stays_and_the_work_goes_on_here(run, tmp_path):
+def test_when_the_license_ends_the_list_stays_and_the_work_goes_on_here(run, tmp_path):
     async def with_it(ctx, where):
         await receivers.receivers_add(ctx, {"address": LINE})
         await ctx.until(connected)
@@ -760,22 +760,22 @@ def test_when_the_licence_ends_the_list_stays_and_the_work_goes_on_here(run, tmp
 
     assert run(with_it) == "far:one"
     kept = (tmp_path / "receivers.json").read_bytes()
-    licence.load(None)
+    licensing.load(None)
     made, listed = run(without)
     assert (made, listed["receivers"][0]["reason"]) == ("host:two", "needs_licence")
     assert (tmp_path / "receivers.json").read_bytes() == kept
-    licence.load(NUMBER)
+    licensing.load(NUMBER)
     assert run(again) == "far:three"
 
 
 @pytest.mark.parametrize("number", [None, NUMBER])
-def test_a_second_card_needs_no_licence_and_gets_the_mode(run, tmp_path, number):
+def test_a_second_card_needs_no_license_and_gets_the_mode(run, tmp_path, number):
     async def body(ctx, where):
         await receivers.receivers_add(ctx, {"address": "mimvox-card://1"})
         await ctx.until(connected)
         return await make(where, tmp_path, "one", Voice(cpu=True))
 
-    licence.load(number)
+    licensing.load(number)
     assert run(body) == "far:one"
     first, block = log(tmp_path)[:2]
     assert (first["commercial"], block["commercial"]) == (number, number is not None)

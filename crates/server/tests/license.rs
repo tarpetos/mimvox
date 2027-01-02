@@ -1,4 +1,4 @@
-//! Runs mimvox-server with a licence in a home folder of its own, against tests/fake_engine_src.
+//! Runs mimvox-server with a license in a home folder of its own, against tests/fake_engine_src.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
@@ -49,7 +49,7 @@ impl Home {
 
 #[test]
 fn a_build_without_a_key_has_no_commercial_mode() {
-    if mimvox_licence::available() {
+    if mimvox_license::available() {
         return;
     }
     let home = Home::new();
@@ -58,7 +58,7 @@ fn a_build_without_a_key_has_no_commercial_mode() {
     assert_eq!((code, out.as_str()), (Some(0), "personal\n"));
     assert!(err.contains(none), "{err}");
     for args in [&["load", "x.json"][..], &["use", "commercial"], &["use", "personal"], &["remove"]] {
-        let (code, out, err) = home.run(&[&["licence"], args].concat());
+        let (code, out, err) = home.run(&[&["license"], args].concat());
         assert_eq!((code, out.as_str()), (Some(1), ""), "{args:?}");
         assert!(err.contains(none), "{err}");
     }
@@ -66,13 +66,13 @@ fn a_build_without_a_key_has_no_commercial_mode() {
     assert!(!home.dir.path().join("home").exists());
 }
 
-#[cfg(feature = "licence-dev")]
+#[cfg(feature = "license-dev")]
 mod with_a_key {
     use super::*;
     use axum::Json;
     use axum::extract::State as Shared;
     use axum::routing::post;
-    use mimvox_licence::{Licence, Receipt, State, dev_signing_key, seal};
+    use mimvox_license::{License, Receipt, State, dev_signing_key, seal};
     use serde_json::Value;
     use std::io::{BufRead, BufReader, Lines};
     use std::process::{Child, ChildStderr};
@@ -91,7 +91,7 @@ mod with_a_key {
             *active = Some(device.clone());
         }
         let state = if active.as_ref() == Some(&device) { State::Active } else { State::Moved };
-        seal(&Receipt { v: 1, licence: "id-7".into(), device, state, at: "now".into() }, &dev_signing_key())
+        seal(&Receipt { v: 1, license: "id-7".into(), device, state, at: "now".into() }, &dev_signing_key())
     }
 
     async fn online(home: &mut Home) -> Active {
@@ -103,11 +103,11 @@ mod with_a_key {
         active
     }
 
-    fn licence_file(home: &Home) -> String {
-        let licence =
-            Licence { v: 1, id: "id-7".into(), number: 7, name: "Ada Lovelace".into(), issued: "2026-12-16".into() };
+    fn license_file(home: &Home) -> String {
+        let license =
+            License { v: 1, id: "id-7".into(), number: 7, name: "Ada Lovelace".into(), issued: "2026-12-16".into() };
         let path = home.dir.path().join("file.json");
-        std::fs::write(&path, seal(&licence, &dev_signing_key())).unwrap();
+        std::fs::write(&path, seal(&license, &dev_signing_key())).unwrap();
         path.display().to_string()
     }
 
@@ -183,45 +183,45 @@ mod with_a_key {
     }
 
     #[tokio::test(flavor = "multi_thread")]
-    async fn a_licence_is_loaded_used_and_moved_away() {
+    async fn a_license_is_loaded_used_and_moved_away() {
         if touches_the_user() {
             return;
         }
         let mut home = Home::new();
-        let file = licence_file(&home);
-        assert_eq!(home.run(&["licence", "status"]), (Some(0), "personal\n".into(), String::new()));
-        let (code, _, err) = home.run(&["licence", "load", home.dir.path().join("none.json").to_str().unwrap()]);
+        let file = license_file(&home);
+        assert_eq!(home.run(&["license", "status"]), (Some(0), "personal\n".into(), String::new()));
+        let (code, _, err) = home.run(&["license", "load", home.dir.path().join("none.json").to_str().unwrap()]);
         assert_eq!(code, Some(1));
         assert!(err.contains("cannot be opened"), "{err}");
-        let (code, out, err) = home.run(&["licence", "load", &file]);
+        let (code, out, err) = home.run(&["license", "load", &file]);
         assert_eq!((code, out.as_str()), (Some(1), ""));
         assert!(err.contains("--move") && err.contains("one computer at a time"), "{err}");
-        let (code, _, err) = home.run(&["licence", "load", &file, "--move"]);
+        let (code, _, err) = home.run(&["license", "load", &file, "--move"]);
         assert_eq!(code, Some(1), "offline");
         assert!(err.contains("needs the internet"), "{err}");
 
         let active = online(&mut home).await;
-        assert_eq!(home.run(&["licence", "load", &file, "--move"]).0, Some(0));
-        let (code, out, _) = home.run(&["licence", "use", "commercial"]);
+        assert_eq!(home.run(&["license", "load", &file, "--move"]).0, Some(0));
+        let (code, out, _) = home.run(&["license", "use", "commercial"]);
         assert_eq!(code, Some(0));
         assert!(out.contains("MVX-0000007") && out.contains("next start"), "{out}");
-        assert!(home.run(&["licence", "status"]).1.starts_with("commercial\n"));
+        assert!(home.run(&["license", "status"]).1.starts_with("commercial\n"));
 
         *active.lock().unwrap() = Some("another".into());
         let mut service = Service::start(&home);
         service.until(&[
-            "Commercial mode, licence MVX-0000007",
+            "Commercial mode, license MVX-0000007",
             "engine fake ready",
-            "licence MVX-0000007 is used on another computer",
+            "license MVX-0000007 is used on another computer",
         ]);
         service.stop();
-        let ways = ["is used on another computer", "licence use commercial --move", "licence use personal"];
+        let ways = ["is used on another computer", "license use commercial --move", "license use personal"];
         Service::start(&home).fails(&ways);
-        assert_eq!(home.run(&["licence", "use", "commercial", "--move"]).0, Some(0));
+        assert_eq!(home.run(&["license", "use", "commercial", "--move"]).0, Some(0));
         let mut service = Service::start(&home);
         service.until(&["engine fake ready"]);
         service.stop();
-        assert_eq!(home.run(&["licence", "use", "personal"]).0, Some(0));
+        assert_eq!(home.run(&["license", "use", "personal"]).0, Some(0));
         let mut service = Service::start(&home);
         service.until(&["Personal mode", "engine fake ready"]);
         service.stop();
@@ -231,12 +231,12 @@ mod with_a_key {
             .map(|l| l.split(' ').nth(1).unwrap().to_owned())
             .collect();
         assert_eq!(modes, ["7", "7", "None"]);
-        assert_eq!(home.run(&["licence", "remove"]).0, Some(0));
-        assert_eq!(home.run(&["licence", "status"]).1, "personal\n");
+        assert_eq!(home.run(&["license", "remove"]).0, Some(0));
+        assert_eq!(home.run(&["license", "status"]).1, "personal\n");
     }
 
     #[tokio::test(flavor = "multi_thread")]
-    async fn a_computer_that_helps_another_needs_no_licence() {
+    async fn a_computer_that_helps_another_needs_no_license() {
         if touches_the_user() {
             return;
         }
@@ -248,14 +248,14 @@ mod with_a_key {
             service.stop();
         };
         receive(&home);
-        let file = licence_file(&home);
+        let file = license_file(&home);
         let active = online(&mut home).await;
-        assert_eq!(home.run(&["licence", "load", &file, "--move"]).0, Some(0));
-        assert_eq!(home.run(&["licence", "use", "commercial"]).0, Some(0));
+        assert_eq!(home.run(&["license", "load", &file, "--move"]).0, Some(0));
+        assert_eq!(home.run(&["license", "use", "commercial"]).0, Some(0));
         *active.lock().unwrap() = Some("another".into());
         receive(&home);
         assert_eq!(active.lock().unwrap().as_deref(), Some("another"));
-        assert!(home.run(&["licence", "status"]).1.starts_with("commercial\n"), "the choice stays");
+        assert!(home.run(&["license", "status"]).1.starts_with("commercial\n"), "the choice stays");
     }
 
     #[tokio::test(flavor = "multi_thread")]
@@ -264,10 +264,10 @@ mod with_a_key {
             return;
         }
         let mut home = Home::new();
-        let file = licence_file(&home);
+        let file = license_file(&home);
         let _active = online(&mut home).await;
-        assert_eq!(home.run(&["licence", "load", &file, "--move"]).0, Some(0));
-        assert_eq!(home.run(&["licence", "use", "commercial"]).0, Some(0));
+        assert_eq!(home.run(&["license", "load", &file, "--move"]).0, Some(0));
+        assert_eq!(home.run(&["license", "use", "commercial"]).0, Some(0));
         for (says, why) in
             [("personal", "the engine runs in Personal mode"), ("refuses", "does not start in Commercial")]
         {
@@ -292,7 +292,7 @@ mod with_a_key {
             return;
         }
         let mut home = Home::new();
-        let file = licence_file(&home);
+        let file = license_file(&home);
         let _active = online(&mut home).await;
         let installed = |list: &str| {
             let text = format!("[python]\nengine = \"python\"\n[setup]\ncomponents = {list}\n");
@@ -308,7 +308,7 @@ mod with_a_key {
             String::from_utf8(out.stderr).unwrap()
         };
         installed(r#"["speech", "omnivoice", "ukrainian"]"#);
-        for args in [&["licence", "load", &file, "--move"][..], &["licence", "use", "commercial"]] {
+        for args in [&["license", "load", &file, "--move"][..], &["license", "use", "commercial"]] {
             let said = warned(args, false);
             assert!(said.contains("voxcpm, chatterbox, zonos, dots"), "{said}");
             let script = said.split_once(" python -B ").and_then(|(_, s)| s.split_once(" --data-dir ")).expect(&said).0;
@@ -320,13 +320,13 @@ mod with_a_key {
             assert!(said.contains("MIMVOX_COMPONENTS: omnivoice,training,voxcpm"), "{said}");
             assert!(!said.contains("setup.py"), "{said}");
         }
-        for args in [&["licence", "status"][..], &["licence", "use", "personal"]] {
+        for args in [&["license", "status"][..], &["license", "use", "personal"]] {
             assert_eq!(warned(args, false), "");
         }
         installed(r#"["speech", "omnivoice", "zonos"]"#);
-        assert_eq!(warned(&["licence", "use", "commercial"], false), "");
+        assert_eq!(warned(&["license", "use", "commercial"], false), "");
         std::fs::remove_file(home.dir.path().join("runtime.toml")).unwrap();
-        assert_eq!(warned(&["licence", "use", "commercial"], false), "", "nothing is known");
+        assert_eq!(warned(&["license", "use", "commercial"], false), "", "nothing is known");
 
         let seen = |hello: &str| {
             std::fs::write(home.data().join("hello"), hello).unwrap();
@@ -344,7 +344,7 @@ mod with_a_key {
         let said = seen(r#"{"speech_models": [], "components_off": ["omnivoice", "dots"]}"#);
         assert!(said.contains("turned off: dots") && !said.contains("--add"), "{said}");
         assert!(!seen(r#"{"speech_models": [{"id": "dots"}]}"#).contains("voice model"));
-        assert_eq!(home.run(&["licence", "use", "personal"]).0, Some(0));
+        assert_eq!(home.run(&["license", "use", "personal"]).0, Some(0));
         std::fs::write(home.data().join("hello"), r#"{"speech_models": []}"#).unwrap();
         let mut service = Service::start(&home);
         service.until(&["engine fake ready"]);
@@ -388,22 +388,22 @@ mod with_a_key {
 
     #[cfg(unix)]
     #[tokio::test(flavor = "multi_thread")]
-    async fn a_new_container_keeps_the_licence_of_its_volume() {
+    async fn a_new_container_keeps_the_license_of_its_volume() {
         use std::os::unix::fs::PermissionsExt;
         let mut home = Home::new();
-        let file = licence_file(&home);
+        let file = license_file(&home);
         let active = online(&mut home).await;
-        for args in [&["licence", "load", &file, "--move"][..], &["licence", "use", "commercial"]] {
+        for args in [&["license", "load", &file, "--move"][..], &["license", "use", "commercial"]] {
             let out = container(&home, "first", args).output().unwrap();
             assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
         }
         let device = active.lock().unwrap().clone();
 
-        let out = container(&home, "second", &["licence", "status"]).output().unwrap();
+        let out = container(&home, "second", &["license", "status"]).output().unwrap();
         let said = String::from_utf8(out.stdout).unwrap();
-        assert_eq!(said, "commercial\nLicence MVX-0000007 is active on this computer.\n");
+        assert_eq!(said, "commercial\nLicense MVX-0000007 is active on this computer.\n");
         let mut service = Service::run(&home, container(&home, "third", &["--bind", "127.0.0.1:0"]));
-        service.until(&["engine fake ready", "licence MVX-0000007 is confirmed"]);
+        service.until(&["engine fake ready", "license MVX-0000007 is confirmed"]);
         service.stop();
         assert_eq!(*active.lock().unwrap(), device);
 
@@ -424,21 +424,21 @@ mod with_a_key {
     #[cfg(unix)]
     #[tokio::test(flavor = "multi_thread")]
     async fn every_advice_of_a_container_can_be_followed() {
-        const RUN: &str = "docker compose run --rm mimvox mimvox-server licence ";
-        const LOAD: &str = "docker compose run --rm -v \"<full path of the file>:/tmp/licence.json:ro\" mimvox \
-                            mimvox-server licence load /tmp/licence.json";
+        const RUN: &str = "docker compose run --rm mimvox mimvox-server license ";
+        const LOAD: &str = "docker compose run --rm -v \"<full path of the file>:/tmp/license.json:ro\" mimvox \
+                            mimvox-server license load /tmp/license.json";
         let mut home = Home::new();
-        let file = licence_file(&home);
+        let file = license_file(&home);
         let active = online(&mut home).await;
         let says = |said: &str, ways: &[&str]| {
             for way in ways {
                 assert!(said.contains(way), "no {way:?} in {said}");
             }
             let rest = said.replace(LOAD, "").replace(RUN, "");
-            assert!(!rest.contains("mimvox-server licence") && !rest.contains("--data-dir"), "{said}");
+            assert!(!rest.contains("mimvox-server license") && !rest.contains("--data-dir"), "{said}");
         };
         let run = |args: &[&str]| {
-            let out = container(&home, "command", &[&["licence"], args].concat()).output().unwrap();
+            let out = container(&home, "command", &[&["license"], args].concat()).output().unwrap();
             String::from_utf8(out.stdout).unwrap() + &String::from_utf8(out.stderr).unwrap()
         };
         let serve = || Service::run(&home, container(&home, "service", &["--bind", "127.0.0.1:0"]));
@@ -455,9 +455,9 @@ mod with_a_key {
         let other = home.dir.path().join("other").display().to_string();
         std::fs::create_dir(&other).unwrap();
         let out =
-            container(&home, "command", &["--data-dir", &other, "licence", "use", "commercial"]).output().unwrap();
+            container(&home, "command", &["--data-dir", &other, "license", "use", "commercial"]).output().unwrap();
         let said = String::from_utf8(out.stderr).unwrap();
-        assert!(said.contains(&format!("mimvox mimvox-server --data-dir {other} licence load /tmp/")), "{said}");
+        assert!(said.contains(&format!("mimvox mimvox-server --data-dir {other} license load /tmp/")), "{said}");
         says(&run(&["use", "commercial"]), &[LOAD]);
         says(&run(&["load", &file]), &["--move"]);
         says(&run(&["load", &file, "--move"]), &[&switch]);
@@ -508,14 +508,14 @@ mod with_a_key {
     async fn a_choice_that_cannot_be_read_stops_the_service() {
         use std::os::unix::fs::PermissionsExt;
         let mut home = Home::new();
-        let file = licence_file(&home);
+        let file = license_file(&home);
         let _active = online(&mut home).await;
-        assert_eq!(home.run(&["licence", "load", &file, "--move"]).0, Some(0));
-        assert_eq!(home.run(&["licence", "use", "commercial"]).0, Some(0));
+        assert_eq!(home.run(&["license", "load", &file, "--move"]).0, Some(0));
+        assert_eq!(home.run(&["license", "use", "commercial"]).0, Some(0));
         let (folder, mode) = (home.data().join("licence"), home.data().join("licence/mode"));
         let allow = |path: &Path, bits| std::fs::set_permissions(path, PermissionsExt::from_mode(bits)).unwrap();
         let refused = |why: &str| {
-            let (code, out, err) = home.run(&["licence", "status"]);
+            let (code, out, err) = home.run(&["license", "status"]);
             assert_eq!((code, out.as_str()), (Some(1), ""), "{err}");
             assert!(err.contains("cannot be read") && err.contains(why), "{err}");
             Service::start(&home).fails(&["cannot be read", why]);
@@ -560,8 +560,8 @@ mod with_a_key {
             assert!(!mode.exists(), "{err}");
         }
 
-        let out = home.without_folder(&["licence", "use", "commercial"]).output().unwrap();
+        let out = home.without_folder(&["license", "use", "commercial"]).output().unwrap();
         let err = String::from_utf8(out.stderr).unwrap();
-        assert!(err.contains("mimvox-server licence load FILE"), "the default folder needs no name: {err}");
+        assert!(err.contains("mimvox-server license load FILE"), "the default folder needs no name: {err}");
     }
 }

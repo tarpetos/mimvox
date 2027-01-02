@@ -1,12 +1,12 @@
-#[path = "../../../../../licence/examples/dev_server/cloud.rs"]
+#[path = "../../../../../license/examples/dev_server/cloud.rs"]
 mod dev_server;
 
 use super::super::wire::{
     self, REQUEST_TIMED_OUT, Trouble, get_within, is_plain_name, is_result_name, put_within, written,
 };
 use dev_server::{Cloud, Held};
-use mimvox_licence::cloud::client::Refused;
-use mimvox_licence::cloud::{FileIn, Kind, Made, NewJob, Proof, Seen, State, View};
+use mimvox_license::cloud::client::Refused;
+use mimvox_license::cloud::{FileIn, Kind, Made, NewJob, Proof, Seen, State, View};
 use serde_json::json;
 use sha2::{Digest, Sha256};
 use std::cell::RefCell;
@@ -87,7 +87,7 @@ fn raw(answer: String) -> String {
 }
 
 fn proof() -> Proof {
-    Proof { v: 1, licence: "L".into(), device: "d".into() }
+    Proof { v: 1, license: "L".into(), device: "d".into() }
 }
 
 fn new_job() -> NewJob {
@@ -195,11 +195,11 @@ fn a_job_is_taken_and_started() {
 }
 
 #[test]
-fn a_job_is_cancelled_and_its_files_are_received() {
+fn a_job_is_canceled_and_its_files_are_received() {
     let dev = Dev::new();
     let job = wire::take(&dev.server, &new_job()).unwrap().job;
     let view = wire::cancel(&dev.server, &proof(), &job).unwrap();
-    assert_eq!((view.state, view.returned), (State::Cancelled, 300));
+    assert_eq!((view.state, view.returned), (State::Canceled, 300));
     assert_eq!(wire::received(&dev.server, &proof(), &job), Ok(()));
     let asked: Vec<_> = dev.cloud().asked.iter().map(|(what, body)| (what.clone(), body["job"].clone())).collect();
     assert_eq!(asked[1..], [("cancel".to_owned(), json!(job)), ("received".to_owned(), json!(job))]);

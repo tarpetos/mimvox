@@ -1,5 +1,5 @@
 mod engine;
-mod licence;
+mod license;
 mod receive;
 mod voices;
 
@@ -15,7 +15,7 @@ use mimvox_api::token::{self, TokenSource};
 use mimvox_api::{ApiConfig, EngineExit, Hub};
 use mimvox_engine_client::path::FullPath;
 use mimvox_engine_client::{EngineClient, EngineConfig};
-use mimvox_licence::Mode;
+use mimvox_license::Mode;
 use tokio::sync::mpsc::UnboundedReceiver;
 use tokio_util::sync::CancellationToken;
 
@@ -49,10 +49,11 @@ enum Command {
         #[command(subcommand)]
         action: TokenAction,
     },
-    /// The licence for commercial use on this computer.
-    Licence {
+    /// The license for commercial use on this computer.
+    #[command(alias = "licence")]
+    License {
         #[command(subcommand)]
-        action: licence::Action,
+        action: license::Action,
     },
     /// Connects this computer's engine to one receiver; the engine starts it and tells it the address.
     #[command(hide = true)]
@@ -69,7 +70,7 @@ enum TokenAction {
     New,
 }
 
-/// A restart within this time counts towards giving up.
+/// A restart within this time counts toward giving up.
 const QUICK_EXIT: Duration = Duration::from_secs(30);
 const MAX_QUICK_EXITS: u32 = 3;
 const RESTART_DELAY: Duration = Duration::from_secs(1);
@@ -102,7 +103,7 @@ fn run(cli: Cli) -> anyhow::Result<()> {
     match &cli.command {
         Some(Command::Token { action: TokenAction::Show }) => return show_token(&data_dir),
         Some(Command::Token { action: TokenAction::New }) => return new_token(&data_dir),
-        Some(Command::Licence { action }) => return licence::run(action, &data_dir, named),
+        Some(Command::License { action }) => return license::run(action, &data_dir, named),
         Some(Command::Link) => return mimvox_receivers::link::run(&data_dir),
         Some(Command::Receive(options)) => {
             let runtime = tokio::runtime::Builder::new_multi_thread().enable_all().build()?;
@@ -160,7 +161,7 @@ async fn serve(cli: Cli, data_dir: FullPath, named: bool) -> anyhow::Result<()> 
 
     let start = tokio::task::spawn_blocking({
         let data_dir = data_dir.clone();
-        move || licence::at_start(&data_dir, named)
+        move || license::at_start(&data_dir, named)
     })
     .await??;
     let (hub, exits) = Hub::new();

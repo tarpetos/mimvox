@@ -507,7 +507,7 @@ def test_the_installed_component_is_reported_even_when_turned_off(tmp_path, monk
     cast.model_path(tmp_path).parent.mkdir(parents=True)
     cast.model_path(tmp_path).write_bytes(b"x")
     monkeypatch.setattr(cast.components, "off", lambda name: name == "cast")
-    assert cast.installed(tmp_path, honour_off=False)
+    assert cast.installed(tmp_path, honor_off=False)
     assert not cast.installed(tmp_path)
 
 

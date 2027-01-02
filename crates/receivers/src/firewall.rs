@@ -108,7 +108,7 @@ mod rules {
     }
 
     /// What `netsh` is told. A rule that blocks the program, as the question of Windows leaves behind when it is
-    /// cancelled, wins over every other: it is turned into the one that allows.
+    /// canceled, wins over every other: it is turned into the one that allows.
     pub fn command(rules: &[Rule], program: &str, port: u16) -> String {
         let blocks = rules
             .iter()

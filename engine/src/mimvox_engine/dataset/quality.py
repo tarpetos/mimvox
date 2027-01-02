@@ -1,4 +1,4 @@
-"""Recording quality. Quiet but clean takes (peak 0.1-0.15) are fine: the dataset step normalises loudness."""
+"""Recording quality. Quiet but clean takes (peak 0.1-0.15) are fine: the dataset step normalizes loudness."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def _sum_squares(y: np.ndarray, block: int = 1 << 20) -> float:
 
 def measure(y: np.ndarray, sr: int, denoised: bool = False) -> dict[str, Any]:
     """Keys starting with ``_`` are frame-level arrays other modules reuse. Digitally silent frames (a noise gate, zero
-    padding) do not count towards the noise floor, unless ``denoised``: in a copy without noise they are its pauses."""
+    padding) do not count toward the noise floor, unless ``denoised``: in a copy without noise they are its pauses."""
     n = len(y)
     peak = max(float(np.max(y)), -float(np.min(y))) if n else 0.0
     clipping_pct = float(100.0 * np.count_nonzero(np.abs(y) >= peak * 0.999) / n) if peak >= 0.95 else 0.0

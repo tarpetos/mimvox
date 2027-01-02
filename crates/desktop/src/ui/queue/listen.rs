@@ -268,7 +268,7 @@ pub(in crate::ui) mod tests {
     use super::super::{QueueState, Status, add, pump, retry, retry_failed, store};
     use super::*;
     use crate::engine::protocol::{EngineError, Event};
-    use crate::ui::{licence, settings, shell::EngineStatus};
+    use crate::ui::{license, settings, shell::EngineStatus};
     use serde_json::{Value, json};
 
     fn item(id: u64, status: Status) -> Item {
@@ -362,7 +362,7 @@ pub(in crate::ui) mod tests {
             [(none(), none(), None), (none(), vec![done(3, &made)], Some(3)), (vec![waits], none(), None)]
         {
             let mut s = app();
-            licence::demo_lost(&mut s);
+            license::demo_lost(&mut s);
             let items = [item(1, Status::Done)].into_iter().chain(before).chain([cloud(2, Status::Running)]);
             s.queue.load(file(items.chain(after).collect()));
             s.queue.cursor = Some(1);
@@ -408,7 +408,7 @@ pub(in crate::ui) mod tests {
     fn a_text_that_is_held_lets_new_results_play_after_a_restart_and_no_old_ones() {
         let (old, new) = (Made::new("old.wav"), Made::new("new.wav"));
         let mut s = app();
-        licence::demo_lost(&mut s);
+        license::demo_lost(&mut s);
         let held = Item { commercial: true, params: json!({ "text": "Hi." }), ..item(1, Status::Waiting) };
         s.queue.load(file(vec![held, done(2, &old)]));
         assert!(super::super::is_held(&s, &s.queue.items[0]));

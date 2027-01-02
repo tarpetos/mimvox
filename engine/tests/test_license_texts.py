@@ -12,5 +12,5 @@ def test_every_open_place_is_filled(name):
 
 
 @pytest.mark.parametrize("name", ["COMMERCIAL-LICENSE.md", "site/commercial.html"])
-def test_the_licence_texts_are_no_drafts(name):
+def test_the_license_texts_are_no_drafts(name):
     assert "draft" not in (REPO / name).read_text(encoding="utf-8").lower()

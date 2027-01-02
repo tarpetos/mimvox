@@ -4,6 +4,9 @@
 
 * **Die richtige Größe unter XFCE:** Auf einem XFCE-Desktop mit Fensterskalierung 2x, etwa an einem 4K-Bildschirm, wurde
   Mimvox nur halb so groß dargestellt. Jetzt richtet es sich nach dieser Einstellung.
+* **Amerikanische Schreibweise:** Die englischen Texte der App, der Anleitungen und der Website verwenden jetzt nur noch
+  amerikanisches Englisch. Der Befehl, der auf einem Server eine Lizenz lädt, heißt jetzt `mimvox-server license`; die
+  alte Schreibweise funktioniert weiterhin.
 
 ## 0.15.0
 

@@ -101,7 +101,7 @@ def test_a_window_counts_by_the_seconds_it_heard():
     assert media_ref.vote_language(windows)[0] == "de"
 
 
-def test_whisper_aliases_are_normalised():
+def test_whisper_aliases_are_normalized():
     assert media_ref.vote_language([{"start": 0, "end": 10, "probs": {"cmn": 0.8, "ja": 0.2}}])[0] == "zh"
 
 

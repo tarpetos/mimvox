@@ -13,7 +13,7 @@ from typing import Any
 from .. import aio, components, config, gpu_fallback, marks
 from ..i18n import t
 from ..registry import EngineError
-from ..workerproc import CardTaken, WorkerCancelled, WorkerClient, WorkerDied, WorkerError, child_env, isolated
+from ..workerproc import CardTaken, WorkerCanceled, WorkerClient, WorkerDied, WorkerError, child_env, isolated
 from . import SynthParams
 from .card import CardBackend, works
 
@@ -145,8 +145,8 @@ def core_installed(runtime: dict[str, Any]) -> bool:
     return omnivoice_python(runtime).is_file()
 
 
-def installed(runtime: dict[str, Any], honour_off: bool = True) -> bool:
-    if honour_off and components.off("omnivoice"):
+def installed(runtime: dict[str, Any], honor_off: bool = True) -> bool:
+    if honor_off and components.off("omnivoice"):
         return False
     model = omnivoice_model_dir(runtime)
     return bool(model and core_installed(runtime) and (model / "model.safetensors").is_file())
@@ -236,7 +236,7 @@ class OmniVoiceBackend(CardBackend):
         if self._absent:
             self._status = "missing"
             if self.blocked():
-                log.info("OmniVoice is left out: its licence is for non-commercial use only")
+                log.info("OmniVoice is left out: its license is for non-commercial use only")
                 return
             log.warning(
                 "OmniVoice is not installed (venv %s, model %s); run setup",
@@ -256,7 +256,7 @@ class OmniVoiceBackend(CardBackend):
             self._status = "missing"
             log.error("OmniVoice failed to load: %s", exc)
             return
-        except (WorkerDied, WorkerCancelled) as exc:
+        except (WorkerDied, WorkerCanceled) as exc:
             self._status = "missing"
             if aio.closing():
                 log.info("OmniVoice stopped while loading: the engine is shutting down")
@@ -350,8 +350,8 @@ class OmniVoiceBackend(CardBackend):
         assert self._client is not None
         try:
             return await self._call(op, params, fallback, **self.limits())
-        except WorkerCancelled as exc:
-            raise EngineError("cancelled", t("tts.cancelled")) from exc
+        except WorkerCanceled as exc:
+            raise EngineError("cancelled", t("tts.canceled")) from exc
         except WorkerError as exc:
             self._forget_on_refusal(exc)
             self.ran_short = exc.code in ("no_memory", "no_vram")
@@ -423,8 +423,8 @@ class OmniVoiceBackend(CardBackend):
             await self._call(
                 "warm", {"ref": ref, **({"ref_text": reference_text} if reference_text else {})}, **self.limits()
             )
-        except WorkerCancelled as exc:
-            raise EngineError("cancelled", t("backends.prepare_cancelled")) from exc
+        except WorkerCanceled as exc:
+            raise EngineError("cancelled", t("backends.prepare_canceled")) from exc
         except WorkerError as exc:
             self._forget_on_refusal(exc)
             if exc.code in ("no_memory", "not_ready"):
@@ -443,7 +443,7 @@ class OmniVoiceBackend(CardBackend):
         client = self._ensure_client(self._runtime)
         try:
             res = await client.call("inspect", {"ref": reference, "detect": detect}, **self.limits())
-        except (WorkerError, WorkerDied, WorkerCancelled, CardTaken) as exc:
+        except (WorkerError, WorkerDied, WorkerCanceled, CardTaken) as exc:
             if isinstance(exc, WorkerError) and exc.code in ("no_vram", "not_ready"):
                 gpu_fallback.refuse_processor()
             log.warning("OmniVoice could not inspect %s: %s", reference, exc)

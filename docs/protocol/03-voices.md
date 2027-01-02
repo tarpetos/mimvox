@@ -16,7 +16,7 @@ The engine works it out itself when a sample or a recording comes in (`voices.im
 | `designed_by` | The voice's sample is |
 | --- | --- |
 | a model id | the `reference` of a take of `voices.design`, also one made in Personal mode: its `take.json` names the model |
-| `unknown` | speech Mimvox made without a licence: the file's tag or its result sidecar says so, and not which model; also HolosTTS's reading of a take |
+| `unknown` | speech Mimvox made without a license: the file's tag or its result sidecar says so, and not which model; also HolosTTS's reading of a take |
 | `none` | any other file, so the user's own recording |
 | absent | not known: a voice or a media pool from before this field, or a file whose tags could not be read |
 
@@ -28,7 +28,7 @@ The engine works it out itself when a sample or a recording comes in (`voices.im
   speech that is not commercial (samples, recordings, the media pool, the previews of `voices.reference_candidates`, the
   file of `media.combine`) carries the Personal tag `AI-generated with Mimvox`, so a download and an upload keep the
   origin. A file's own tag is never overridden by a more permissive answer, except for the `reference` of a take.
-- `not_commercial` (both modes) is true when any one of them is `unknown` or a model of `licence.BLOCKED`. Commercial
+- `not_commercial` (both modes) is true when any one of them is `unknown` or a model of `licensing.BLOCKED`. Commercial
   mode then refuses the voice. Removing the recording or the clip clears it; a trained model stays so until it is
   trained again, and `recordings_designed_by` until the sample is replaced.
 - `origin_unread` (in `voice.json` a list of `reference.wav`, `reference_<lang>.wav`, `dataset` and `rvc/model.pth`, true
@@ -48,7 +48,7 @@ The engine works it out itself when a sample or a recording comes in (`voices.im
 ## `voices.import` (existing recordings and model; no retraining)
 - `book` and `book_role` mark a voice Book made for a book; they are stored in `voice.json`, so the app lists such
   voices apart.
-- Every `part<N>.<ext>` in `dataset_dir` (any importable extension, `wav` by default) goes through `dataset.add` (trim, normalise, verdict;
+- Every `part<N>.<ext>` in `dataset_dir` (any importable extension, `wav` by default) goes through `dataset.add` (trim, normalize, verdict;
   the reference is chosen by it); `reference_path`, when given, replaces `reference.wav` as it is (converted to mono 16-bit WAV, no
   trimming; a later `dataset.add`/`dataset.remove` picks the reference again); `rvc_model` (and `rvc_index`) are copied
   to `rvc/model.pth` / `rvc/model.index` and the voice is marked `trained` with `trained_epochs` read from a
@@ -63,7 +63,7 @@ The engine works it out itself when a sample or a recording comes in (`voices.im
 - A take is kept in `<data>/design/<id>/` (`voice.wav`, `speech.wav` when HolosTTS read it, `take.json`); only the last
   40 are kept. `voices.import` with the take's `reference` as `reference_path` keeps it as a voice. A failed take
   leaves no folder. `not_commercial` of a take says whether Commercial mode refuses a voice kept from it. `licence` is
-  the licence it was made under, `null` in Personal mode and for a take from before the field: a voice kept from a
+  the license it was made under, `null` in Personal mode and for a take from before the field: a voice kept from a
   VoxCPM2 or Qwen3-TTS take made in Personal mode can be used in Commercial mode, but the take's own files are refused there
   (`personal_file`).
 - A language VoxCPM2 or Qwen3-TTS does not speak needs dots.tts too (`design_languages` in `hello`'s `speech_models` says what works
@@ -81,7 +81,7 @@ The engine works it out itself when a sample or a recording comes in (`voices.im
 - Before the first load of VoxCPM2 or Qwen3-TTS for a design, the other idle workers stop: loading beside them ran out of VRAM.
 - Whisper checks each OmniVoice take: it hears one stretch of a long take, matched against the part of `text` it fits best; one that matches less than 60 % (OmniVoice now and then makes only hiss)
   is made again, up to 3 times. VoxCPM2 and Qwen3-TTS takes are not heard (`clear` `null`): beside VoxCPM2 Whisper has no room on a 12 GB
-  card. A take of theirs that hums (a band of its pauses, usually near 800 Hz, 10 dB or more over its neighbours) is made
+  card. A take of theirs that hums (a band of its pauses, usually near 800 Hz, 10 dB or more over its neighbors) is made
   again, up to 3 times.
 - It holds the one generation slot while it works: `tts.generate`, books and Redub are refused with `busy` ("Design
   is making a voice") meanwhile, as it is while they run.
@@ -138,7 +138,7 @@ takes minutes, and when OmniVoice is not installed: `rtf` is then absent.
 ## Reference clip (`voices.reference_candidates` / `voices.set_reference`)
 The speech model copies the tempo and manner of `reference.wav`, so a slow or halting clip makes the cloned voice slow.
 
-**Automatic pick** (`dataset.add` / `dataset.remove`, CPU-light, numpy/scipy only). Each part is analysed once into up to
+**Automatic pick** (`dataset.add` / `dataset.remove`, CPU-light, numpy/scipy only). Each part is analyzed once into up to
 10 candidate windows of 15-20 s (cut in pauses of 200 ms or more; widened to 30 s, then fixed windows, when a part has
 none; a part of 3-10 s is one window, used only when no part has a longer one) stored in `dataset/meta.json`
 (`parts.<n>.rate`, `parts.<n>.cands`). Per window:
@@ -154,7 +154,7 @@ is removed or re-recorded.
 **Candidates.** `voices.reference_candidates` answers the best 5 windows over all parts (at most 2 per part, no
 overlaps); the first is the automatic pick. `hint` is `slow` under 0.88 of `rate_median` and `fast` over 1.12. `title`
 is null for a voice without a known preset, and the `part` of `current` is null when no part explains the file
-(imported reference). Parts stored without windows are analysed on the first call (a second or two), and a voice that had
+(imported reference). Parts stored without windows are analyzed on the first call (a second or two), and a voice that had
 no `reference.wav` then gets one. When the voice has a media pool, its best windows follow the part candidates (up to 5,
 at most 2 per file when the pool has 3 or more files), with `start_s`/`end_s` in the pool; the first of them
 is `recommended` too, `is_current` marks the window in the pool's target file, and `hint` compares with the
@@ -179,7 +179,7 @@ A manual choice from the media pool (`meta.json` `reference` with `"source":"med
 ## Per-language references (`voices.add_reference` / `voices.remove_reference`)
 A voice speaks every language of the speech model, with the accent of its reference clip. A short clip in another
 language (about 10 s, read in that language) is stored next to `reference.wav` and used for speech in that language.
-It is converted to mono, DC-removed, trimmed at both ends (the same trim as `dataset.add`) and normalised, then written
+It is converted to mono, DC-removed, trimmed at both ends (the same trim as `dataset.add`) and normalized, then written
 to `reference_<language>.wav`, and the speaker-conditioning cache is dropped. About 10 s of speech is best.
 
 - **App side.** The Voices card's "Reference clip" section lists the languages with a clip (play, remove) and "Add a
@@ -203,7 +203,7 @@ to `reference_<language>.wav`, and the speaker-conditioning cache is dropped. Ab
 
 Joins many audio / video files of one
 speaker into one mono 16-bit 44.1 kHz WAV under `<data>/tmp/combined/`, cleaned like the media pool below (background music removed when
-`remove_music` says so, DC removed, trimmed, long pauses shortened, loudness normalised, 0.4 s between files, at most 20
+`remove_music` says so, DC removed, trimmed, long pauses shortened, loudness normalized, 0.4 s between files, at most 20
 minutes). The app's Record screen
 imports the result as one take (`recording.check` -> `dataset.add`); it sends the `remove_music` the user last chose on
 the Voices screen, or nothing (`"auto"`) when they never did.
@@ -234,17 +234,17 @@ ffmpeg, plus the speech worker's `separate_vocals` (Mel-Band RoFormer) when back
   worker fails, the files are used as decoded and the job goes on: separation is never a reason for a job to fail.
 - Per file, in order, on the IO pool: decode to mono 44.1 kHz (only as far as the pool still has room plus 2 min),
   separate (see `remove_music`), remove DC, trim silence at both ends (as `dataset.add`), shorten inner silences longer than 0.7 s to 0.3 s (only when the
-  file's SNR is 15 dB or more), normalise loudness (as `dataset.add`). A file that cannot be read, has no audio track, no
+  file's SNR is 15 dB or more), normalize loudness (as `dataset.add`). A file that cannot be read, has no audio track, no
   clear speech or under 3 s of speech is **skipped** (listed with a reason) instead of failing the job.
 - The cleaned files are joined with 0.4 s gaps into `reference_media.wav` (mono 16-bit, 44.1 kHz). The pool stops at
   **20 minutes**: a long file is cut at a pause, later files are listed as `unused`.
-- Each file is analysed on its own (the pace / SNR analysis of [Reference clip](#reference-clip-voicesreference_candidates--voicesset_reference)) into
+- Each file is analyzed on its own (the pace / SNR analysis of [Reference clip](#reference-clip-voicesreference_candidates--voicesset_reference)) into
   pause-aligned windows of **8-12 s** (the speech model uses a clip of up to 12 s whole), so no window spans two files.
   Score = `0.5 * min(snr, 40)` - `50 * pauses` - `30 * |ln(rate / median)|` - `0.2 * |duration - 10|` (minus 40 for a
   clipping file); `median` is the median rate of the pool's files. The best 24 distinct windows are stored in
   `meta.json` `media.cands`; the best one is written to the target, its `.omnivoice.json` deleted, the conditioning
   cache dropped and (for `reference.wav`) `voices.warm` started.
-- The pool, `meta.json` `media` and the reference are installed together at the end; a cancelled or failed job changes
+- The pool, `meta.json` `media` and the reference are installed together at the end; a canceled or failed job changes
   nothing, and a cancel that comes after that ends with `voices.media.done`. A new job replaces the previous pool. The
   dataset (training data) is never touched.
 - `pct`: `decode` and `separate` share 0-85, file k of n taking its 1/n of it; `separate` is file k's middle 80 %,
@@ -264,6 +264,6 @@ ffmpeg, plus the speech worker's `separate_vocals` (Mel-Band RoFormer) when back
   it is ticked when the engine reports `device.backend` `cuda`, `rocm` or `xpu`. Dropping files anywhere on the Voices screen
   starts the job for the active voice (the well lights up while files hover). When done: "12 files combined · 7:32 ·
   reference set: 11.4 s from file 3", "Background music removed from 9 of 12 files." (or "Background music not
-  removed: <music_reason>." in the warning colour; nothing when it was turned off), a play button for the new
+  removed: <music_reason>." in the warning color; nothing when it was turned off), a play button for the new
   reference, skipped files with reasons, and "Remove
   combined media". The pool's windows appear in the "Choose..." list under "From your media".

@@ -1,6 +1,6 @@
 use super::*;
 use crate::ui::components::Button;
-use crate::ui::licence::{self, Item};
+use crate::ui::license::{self, Item};
 use crate::ui::queue::jobs::{self, Maker, NewJob, Pauses, Question, Row};
 use crate::ui::queue::{self, Kind, Status};
 use crate::ui::speed::Rate;
@@ -145,7 +145,7 @@ fn new_job(v: &shell::VoiceInfo, notes: &Notes) -> NewJob {
 
 /// Trains the active voice now, or puts its training in line.
 pub(super) fn add(s: &mut AppState) {
-    if licence::asks_origin_of_active(s) {
+    if license::asks_origin_of_active(s) {
         return;
     }
     let Some(v) = voices::active_voice_info(s).filter(|v| of_voice(s, &v.id).is_none()) else { return };
@@ -226,7 +226,7 @@ fn run(s: &mut AppState, item: u64, voice: &str, epoch: u32, total: u32, resumin
 }
 
 fn refused(s: &AppState, v: &shell::VoiceInfo) -> Option<String> {
-    licence::personal_only(s, Item::Voice(v)).map(|_| t("licence.choose_voice"))
+    license::personal_only(s, Item::Voice(v)).map(|_| t("license.choose_voice"))
 }
 
 fn blocked(s: &AppState, item: &queue::Item) -> Option<String> {
@@ -250,7 +250,7 @@ fn pause_item(s: &mut AppState, id: u64, saved: &PausedTraining) {
 pub(super) fn resume(s: &mut AppState, voice: &str) {
     listed(s);
     let active = voices::active_voice(s) == Some(voice);
-    if active && licence::asks_origin_of_active(s) {
+    if active && license::asks_origin_of_active(s) {
         return;
     }
     s.train.confirm_discard = false;
@@ -327,7 +327,7 @@ pub(super) fn discarded(s: &mut AppState, voice: &str) {
     }
 }
 
-/// The app closes: a training that is being cancelled must not come back.
+/// The app closes: a training that is being canceled must not come back.
 pub(super) fn closing(s: &mut AppState) {
     if s.train.stopping {
         stopped(s);
@@ -496,7 +496,7 @@ fn row(s: &AppState, p: Palette, item: &queue::Item) -> Row {
 
 fn running_said(s: &AppState, tr: &TrainState) -> Vec<String> {
     if tr.stopping {
-        return vec![t("train.cancelling")];
+        return vec![t("train.canceling")];
     }
     let learning = tr.stage == Stage::Train;
     let state = match status_line(s) {

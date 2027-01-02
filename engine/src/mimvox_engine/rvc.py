@@ -13,7 +13,7 @@ from typing import Any
 
 from . import aio, components, config, gpu_fallback, worker_kit
 from .timing import TIMING
-from .workerproc import WorkerCancelled, WorkerClient, WorkerDied, WorkerError, child_env, for_want_of_memory, isolated
+from .workerproc import WorkerCanceled, WorkerClient, WorkerDied, WorkerError, child_env, for_want_of_memory, isolated
 
 log = logging.getLogger("mimvox.rvc")
 
@@ -23,7 +23,7 @@ PROBE_TIMEOUT_S = 300.0
 PART = gpu_fallback.VOICE_TRAINING
 
 
-# The index pulls foreign phonemes towards the recorded language. Measured, Ukrainian on an English-trained voice:
+# The index pulls foreign phonemes toward the recorded language. Measured, Ukrainian on an English-trained voice:
 # WER 25 % at index 1.0, 6 % at 0.3, timbre similarity 0.84 vs 0.87.
 FOREIGN_INDEX_RATE = float(os.environ.get("MIMVOX_RVC_FOREIGN_INDEX", "0.3"))
 
@@ -171,7 +171,7 @@ class RvcWorker:
         """What a conversion on another computer needs."""
         try:
             await self.client.call("export", {"pth": pth, "index": index, "out": out}, timeout=180.0)
-        except (WorkerError, WorkerDied, WorkerCancelled) as exc:
+        except (WorkerError, WorkerDied, WorkerCanceled) as exc:
             raise _error(exc) from exc
 
     async def _convert(
@@ -189,7 +189,7 @@ class RvcWorker:
                 if isinstance(exc, WorkerError) or (problem := await self._probe()):
                     await self._to_cpu(str(exc) if isinstance(exc, WorkerError) else f"{exc}; probe: {problem}")
                 res = await self.client.call("convert", params, timeout=timeout)
-        except (WorkerError, WorkerDied, WorkerCancelled) as exc:
+        except (WorkerError, WorkerDied, WorkerCanceled) as exc:
             self.client.last_error = str(exc)
             raise _error(exc) from exc
         return float(res.get("elapsed", 0.0))
@@ -234,8 +234,8 @@ def model_sig(pth: str | Path) -> tuple | None:
 _WORKER: RvcWorker | None = None
 
 
-def available(runtime: dict[str, Any], honour_off: bool = True) -> bool:
-    if honour_off and components.off("training"):
+def available(runtime: dict[str, Any], honor_off: bool = True) -> bool:
+    if honor_off and components.off("training"):
         return False
     py, applio = config.rvc_python(runtime), config.applio_dir(runtime)
     return bool(py and applio and py.is_file() and applio.is_dir())

@@ -1106,7 +1106,7 @@ def test_the_space_check_uses_the_real_size(tmp_path, monkeypatch):
     assert s.sizes["engine_env"] == 20.0
 
 
-def test_a_cancelled_environment_is_not_in_place(tmp_path):
+def test_a_canceled_environment_is_not_in_place(tmp_path):
     s = make(tmp_path / "data")
     py = s.clone_python("zonos")
     py.parent.mkdir(parents=True)

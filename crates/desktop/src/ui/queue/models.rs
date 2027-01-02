@@ -7,7 +7,7 @@ use crate::ui::cloud::{self, chooser::Order};
 use crate::ui::components::{dropdown_chip, icon_button_if, icons};
 use crate::ui::shell::{self, EngineStatus};
 use crate::ui::theme::Palette;
-use crate::ui::{book, history, lang, licence, speak, voicemodels};
+use crate::ui::{book, history, lang, license, speak, voicemodels};
 use rune::{El, Side};
 use serde_json::{Value, json};
 use std::collections::HashMap;
@@ -92,9 +92,9 @@ pub(super) fn no_voice(s: &AppState, item: &Item) -> Option<String> {
 }
 
 /// Why the model cannot be picked for the item.
-fn greyed(s: &AppState, model: &str, item: &Item) -> Option<String> {
+fn grayed(s: &AppState, model: &str, item: &Item) -> Option<String> {
     let lang = &item.lang;
-    licence::personal_only(s, licence::Item::Model(model)).or_else(|| {
+    license::personal_only(s, license::Item::Model(model)).or_else(|| {
         let known = voicemodels::known(s, model)?;
         let deaf = !known.speaks(lang);
         let deaf = deaf.then(|| tf("queue.model_language", &[("model", &known.name()), ("lang", &lang::name(lang))]));
@@ -123,7 +123,7 @@ pub(super) fn chip(s: &AppState, p: Palette, item: &Item) -> El {
 /// What keeps Speak from adding a text keeps this item from being added again.
 fn cannot_add(s: &AppState, item: &Item) -> Option<String> {
     let voice = s.shell.voices.iter().find(|v| v.id == item.voice_id);
-    engine_off(s).or_else(|| no_voice(s, item)).or_else(|| licence::personal_only(s, licence::Item::Voice(voice?)))
+    engine_off(s).or_else(|| no_voice(s, item)).or_else(|| license::personal_only(s, license::Item::Voice(voice?)))
 }
 
 pub(super) fn again_button(s: &AppState, p: Palette, item: &Item) -> El {
@@ -161,7 +161,7 @@ pub(in crate::ui) fn overlay(s: &AppState, p: Palette) -> Option<El> {
         };
         let (list, why) = match is_cloud {
             true => speak::cloud_row(s, &model, &item.lang, parts.as_deref()),
-            false => (speak::List::Both, greyed(s, &model, item)),
+            false => (speak::List::Both, grayed(s, &model, item)),
         };
         speak::model_item(s, p, key, &model, &item.lang, on, list, why.map_or(Ok(pick), Err))
     });
@@ -241,7 +241,7 @@ impl Choice {
 fn again(s: &mut AppState, id: u64, model: &str) {
     s.queue.asks = None;
     let Some(item) = s.queue.get(id).filter(|item| can_repeat(item)).cloned() else { return };
-    if cannot_add(s, &item).is_some() || licence::asks_origin(s, &item.voice_id, licence::Pick::Nothing) {
+    if cannot_add(s, &item).is_some() || license::asks_origin(s, &item.voice_id, license::Pick::Nothing) {
         return;
     }
     let is_cloud = goes_to_cloud(s, &item);
@@ -339,7 +339,7 @@ mod tests {
     fn made_again_it_asks_for_what_generate_would_ask_for_and_goes_to_the_end() {
         for (model, commercial) in [("zonos", false), ("omnivoice", false), ("auto", false), ("omnivoice", true)] {
             let mut s = app();
-            crate::ui::licence::demo(&mut s, true, commercial);
+            crate::ui::license::demo(&mut s, true, commercial);
             let wanted = generated(&mut s, "en", model);
             let id = generated(&mut s, "en", "omnivoice");
             let last = generated(&mut s, "en", "omnivoice");

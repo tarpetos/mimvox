@@ -8,7 +8,7 @@ import pytest
 import soundfile as sf
 from factories import h264_encoder
 from mimvox_engine import audio_util as au
-from mimvox_engine import licence, media, results, tts, videoexport
+from mimvox_engine import licensing, media, results, tts, videoexport
 from mimvox_engine.redub import handlers
 from mimvox_engine.registry import EngineError
 
@@ -244,7 +244,7 @@ def test_the_cues_of_a_video_follow_its_late_sound(tmp_path):
 
 
 @needs_x264
-def test_a_cancelled_job_leaves_no_result(tmp_path, sound, monkeypatch):
+def test_a_canceled_job_leaves_no_result(tmp_path, sound, monkeypatch):
     async def stopped(*_args):
         raise asyncio.CancelledError
 
@@ -267,10 +267,10 @@ def test_a_file_without_sound_is_refused(tmp_path):
 
 @needs_x264
 @pytest.mark.parametrize(("made_under", "now"), [(427193, None), (None, None), (427193, 11)])
-def test_subtitles_added_to_generated_speech_keep_its_tag_and_licence(tmp_path, sound, made_under, now):
-    licence.load(made_under)
+def test_subtitles_added_to_generated_speech_keep_its_tag_and_license(tmp_path, sound, made_under, now):
+    licensing.load(made_under)
     au.write_wav(sound, sf.read(sound)[0], SR, ai_generated=True)
-    licence.load(now)
+    licensing.load(now)
     event, data = run(Ctx(tmp_path), path=str(sound), segments=LINES, language="en", output_format="wav")
     assert event == "redub.done", data
     tag = au.ai_tag(made_under or 0)
@@ -278,4 +278,4 @@ def test_subtitles_added_to_generated_speech_keep_its_tag_and_licence(tmp_path, 
     assert sf.SoundFile(data["path"]).comment == tag
     side = json.loads(results.sidecar_path(data["path"]).read_text(encoding="utf-8"))
     assert side["ai_generated"] is True
-    assert side["licence"] == (licence.label(made_under) if made_under else None)
+    assert side["licence"] == (licensing.label(made_under) if made_under else None)

@@ -491,7 +491,7 @@ impl QueueState {
         self.set_all(book, Status::Waiting, |_| true);
     }
 
-    /// The book is cancelled, and all that waits for it with it.
+    /// The book is canceled, and all that waits for it with it.
     pub fn stop_book(&mut self, book: &str) {
         self.set_all(book, Status::Stopped, |_| true);
     }

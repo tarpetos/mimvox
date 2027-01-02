@@ -5,7 +5,7 @@ private let product = "com.hevlich.mimvox.commercial"
 
 // The numbers of Rust's `entitlement` and `bought`.
 private enum Owns: Int32 { case no = 0, yes = 1, revoked = 2 }
-private enum Bought: Int32 { case done = 0, cancelled = 1, pending = 2, failed = 3 }
+private enum Bought: Int32 { case done = 0, canceled = 1, pending = 2, failed = 3 }
 
 typealias Changed = @convention(c) @Sendable (Int32, UnsafePointer<CChar>, UnsafePointer<CChar>) -> Void
 typealias Answered = @convention(c) @Sendable (UInt, Int32, UnsafePointer<CChar>) -> Void
@@ -103,12 +103,12 @@ func buy(_ id: UInt, _ changed: @escaping Changed, _ answered: @escaping Answere
             case .pending:
                 answered(id, Bought.pending.rawValue, "")
             case .userCancelled:
-                answered(id, Bought.cancelled.rawValue, "")
+                answered(id, Bought.canceled.rawValue, "")
             @unknown default:
                 answered(id, Bought.failed.rawValue, "an answer this version does not know")
             }
         } catch StoreKitError.userCancelled {
-            answered(id, Bought.cancelled.rawValue, "")
+            answered(id, Bought.canceled.rawValue, "")
         } catch {
             answered(id, Bought.failed.rawValue, "\(error)")
         }

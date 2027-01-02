@@ -77,7 +77,7 @@ async def block_synth(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     if backend is None:
         raise EngineError("not_ready", t("tts.unavailable"), f"no voice model {params['backend'][:40]!r}")
     if commercial and backend.personal_only():
-        raise EngineError("bad_request", t("licence.model", model=backend.label), reason="commercial")
+        raise EngineError("bad_request", t("license.model", model=backend.label), reason="commercial")
     text, lang, clip = _text(params, "text"), _text(params, "lang"), Path(_text(params, "reference"))
     timbre = _text(params, "timbre") if params.get("timbre") else None
     given = params.get("params") or {}
@@ -119,7 +119,7 @@ async def block_synth(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
         finally:
             del _AT_WORK[rid]
         if work.cancelled():
-            raise EngineError("cancelled", t("tts.cancelled"))
+            raise EngineError("cancelled", t("tts.canceled"))
         return work.result()
 
 
@@ -247,7 +247,7 @@ def _short(clip: Path) -> bool:
 
 
 def _transcript_fits(clip: Path) -> bool:
-    """A transcript is valid only for its own clip's time and size, and for the recogniser its worker would use. This
+    """A transcript is valid only for its own clip's time and size, and for the recognizer its worker would use. This
     copy of the clip has a time of its own, and no Whisper or Omnilingual here should do the work again."""
     side = reflang.sidecar_path(clip)
     try:

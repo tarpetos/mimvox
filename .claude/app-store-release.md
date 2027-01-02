@@ -18,7 +18,7 @@ Facts and the owners' standing choices only; the order of a release is in the `a
 - Tag `vX.Y.Z` on `origin` (<https://github.com/tarpetos/mimvox>), made with `cargo xtask release X.Y.Z` as in
   `CONTRIBUTING.md`, "Commit messages" and the paragraphs after it.
 - A pushed tag builds the normal installers and publishes the release. It uploads nothing to Apple.
-- `CONTRIBUTING.md`, "Licence matters at each release", also covers `APP-STORE-LICENSE.md`, `site/privacy.html` and
+- `CONTRIBUTING.md`, "License matters at each release", also covers `APP-STORE-LICENSE.md`, `site/privacy.html` and
   `docs/app-store/listing.md`.
 
 ## Build and upload

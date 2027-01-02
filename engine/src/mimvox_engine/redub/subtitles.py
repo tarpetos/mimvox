@@ -201,7 +201,7 @@ def _token(word: str) -> str:
 
 
 def _word_spans(piece: str, at: int, start: float, end: float, words: Words) -> list[tuple[int, int, float, float]]:
-    """The line's words at the times Whisper heard them; a word edited since takes the time of its neighbours."""
+    """The line's words at the times Whisper heard them; a word edited since takes the time of its neighbors."""
     tokens = [(m.start(), m.end(), _token(m.group())) for m in re.finditer(r"\S+", piece)]
     heard = [_token(w) for _, _, w in words]
     match = difflib.SequenceMatcher(None, [t for _, _, t in tokens], heard, autojunk=False)
@@ -644,8 +644,8 @@ def ass(items: list[Cue], width_px: int, height_px: int, position: str = "bottom
     measure = _Measure(font, size)
     shown = rollup(items)
     widest = max((measure(ln) for c in shown for ln in c.lines), default=0.0)
-    # Lines grow from one left edge, as on YouTube (a centred line would shift with every word); the widest line of
-    # the video is centred.
+    # Lines grow from one left edge, as on YouTube (a centered line would shift with every word); the widest line of
+    # the video is centered.
     left = max(round(width_px * 0.04), round((width_px - widest) / 2))
     style = [
         ("Name", "Default"),

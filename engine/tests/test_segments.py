@@ -11,7 +11,7 @@ def tokens(s):
 
 SENTENCES = [
     "The wind came down from the hills and rattled every shutter in the village.",
-    "Nobody remembered a storm like it, not even the oldest fisherman by the harbour.",
+    "Nobody remembered a storm like it, not even the oldest fisherman by the harbor.",
     "She closed the book, set it on the table, and listened to the rain for a while.",
     "In the morning the roads were rivers, and the bakery opened two hours late.",
     "He counted the coins twice before he dared to knock on the door of the inn.",

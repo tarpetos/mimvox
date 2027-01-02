@@ -173,7 +173,7 @@ def pick_distinct(cands: list[dict[str, Any]], count: int, max_per_part: int | N
     return out
 
 
-def analyse_part(y: np.ndarray, sr: int, proxy_median: float = 0.0, clip_pen: float = 0.0) -> dict[str, Any]:
+def analyze_part(y: np.ndarray, sr: int, proxy_median: float = 0.0, clip_pen: float = 0.0) -> dict[str, Any]:
     """The part's ``rate`` and best windows (``cands``); ``proxy_median`` only decides which windows are kept,
     :func:`rank` scores them again once the whole voice is known."""
     an = PartAnalysis(y, sr)

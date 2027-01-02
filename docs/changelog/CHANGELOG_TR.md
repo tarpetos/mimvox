@@ -4,6 +4,9 @@
 
 * **XFCE'de doğru boyut:** pencere ölçeği 2x olan bir XFCE masaüstünde, örneğin 4K ekranda, Mimvox yarı boyutta
   görünüyordu. Artık bu ayara uyuyor.
+* **Amerikan yazımı:** uygulamanın, kılavuzların ve web sitesinin İngilizce metinleri artık yalnızca Amerikan
+  İngilizcesi kullanıyor. Sunucuda lisans yükleyen komut artık `mimvox-server license`; eski yazım da çalışmaya devam
+  ediyor.
 
 ## 0.15.0
 

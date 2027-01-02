@@ -14,7 +14,7 @@ from typing import Any
 from . import components, config
 from .rvc import CONVERTING
 from .timing import TIMING
-from .workerproc import WorkerCancelled, WorkerClient, WorkerDied, WorkerError, child_env, for_want_of_memory, isolated
+from .workerproc import WorkerCanceled, WorkerClient, WorkerDied, WorkerError, child_env, for_want_of_memory, isolated
 
 log = logging.getLogger("mimvox.zsvc")
 
@@ -35,8 +35,8 @@ def model_dir(runtime: dict[str, Any], data_root: str | Path) -> Path:
     return config.runtime_path(runtime, "paths", "converter_model") or Path(data_root) / "runtime" / MODEL_DIR
 
 
-def installed(runtime: dict[str, Any], data_root: str | Path, honour_off: bool = True) -> bool:
-    if honour_off and components.off("native_accent"):
+def installed(runtime: dict[str, Any], data_root: str | Path, honor_off: bool = True) -> bool:
+    if honor_off and components.off("native_accent"):
         return False
     model = model_dir(runtime, data_root)
     return (model / STAMP).is_file() and (model / MODEL).is_file()
@@ -76,7 +76,7 @@ class ZsvcWorker:
         try:
             async with self._at_work():
                 return await self.client.call(f"{self.prefix}{op}", {**params, **self.where}, timeout=timeout, **how)
-        except (WorkerError, WorkerDied, WorkerCancelled) as exc:
+        except (WorkerError, WorkerDied, WorkerCanceled) as exc:
             self.warm_refs.clear()
             error = ZsvcError(str(exc) or type(exc).__name__)
             error.memory = for_want_of_memory(exc)

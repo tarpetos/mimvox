@@ -16,7 +16,7 @@ thread_local! {
 pub struct Opening {
     /// Points.
     pub size: (f32, f32),
-    /// Outer position in desktop pixels; None: centre it on the main display.
+    /// Outer position in desktop pixels; None: center it on the main display.
     pub position: Option<(i32, i32)>,
     pub maximized: bool,
 }
@@ -181,7 +181,7 @@ mod tests {
     }
 
     #[test]
-    fn nothing_saved_opens_centred_at_the_default_size() {
+    fn nothing_saved_opens_centered_at_the_default_size() {
         assert_eq!(parse(None, |_, _, _, _| true), Opening::default());
         assert_eq!(parse(Some(&json!({ "w": 100, "h": 50 })), |_, _, _, _| true), Opening::default());
     }
@@ -194,7 +194,7 @@ mod tests {
     }
 
     #[test]
-    fn a_place_off_every_display_keeps_the_size_and_centres() {
+    fn a_place_off_every_display_keeps_the_size_and_centers() {
         let saved = json!({ "x": 9000, "y": 120, "w": 1300, "h": 800, "maximized": true });
         let o = parse(Some(&saved), |_, _, _, _| false);
         assert_eq!(o, Opening { size: (1300.0, 800.0), position: None, maximized: true });

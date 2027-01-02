@@ -146,7 +146,7 @@ def trim_span(y: np.ndarray, sr: int, m: dict[str, Any]) -> tuple[int, int]:
     return (start, end) if end - start > sr * 0.3 else whole
 
 
-def normalise(y: np.ndarray, m: dict[str, Any]) -> np.ndarray:
+def normalize(y: np.ndarray, m: dict[str, Any]) -> np.ndarray:
     fdb = m["_frame_db"]
     act = fdb >= m["_silence_thr"]
     if m["speech_db"] <= -90.0 or not act.any():
@@ -191,7 +191,7 @@ def _usable(vdir: str | Path, meta: dict[str, Any]) -> set[int]:
     return ok or have
 
 
-def _ensure_analysed(vdir: str | Path, meta: dict[str, Any]) -> bool:
+def _ensure_analyzed(vdir: str | Path, meta: dict[str, Any]) -> bool:
     """Analyses parts stored without windows. True when meta changed."""
     changed = False
     for n in _existing_parts(vdir):
@@ -199,14 +199,14 @@ def _ensure_analysed(vdir: str | Path, meta: dict[str, Any]) -> bool:
         if info is not None and not info.get("cands"):
             before = dict(info)
             y, sr = read_audio(_part_path(vdir, n))
-            info.update(pace.analyse_part(y, sr))
+            info.update(pace.analyze_part(y, sr))
             info.pop("ref", None)
             changed |= info != before
     return changed
 
 
 def rank_candidates(vdir: str | Path, meta: dict[str, Any]) -> tuple[list[dict[str, Any]], float]:
-    """Best first; ``meta`` must be analysed."""
+    """Best first; ``meta`` must be analyzed."""
     return pace.rank(meta["parts"], _titles(vdir), _usable(vdir, meta))
 
 
@@ -272,7 +272,7 @@ def _refresh_reference(vdir: str | Path, meta: dict[str, Any], changed_part: int
             return
         meta.pop("reference", None)
         cur = None
-    _ensure_analysed(vdir, meta)
+    _ensure_analyzed(vdir, meta)
     ranked, _ = rank_candidates(vdir, meta)
     if not ranked:
         meta.pop("reference", None)
@@ -293,7 +293,7 @@ def _refresh_reference(vdir: str | Path, meta: dict[str, Any], changed_part: int
     write_reference(vdir, meta, best["part"], best["start_s"], best["end_s"])
 
 
-def _analyse_stored(vdir: str | Path, n: int) -> dict[str, Any]:
+def _analyze_stored(vdir: str | Path, n: int) -> dict[str, Any]:
     y, sr = read_audio(_part_path(vdir, n))
     m = quality.measure(y, sr)
     verdict, issues = quality.assess(m)
@@ -302,7 +302,7 @@ def _analyse_stored(vdir: str | Path, n: int) -> dict[str, Any]:
         "issues": issues,
         "snr_db": round(m["snr_db"], 1),
         "clipping_pct": round(m["clipping_pct"], 3),
-        **pace.analyse_part(y, sr),
+        **pace.analyze_part(y, sr),
     }
 
 
@@ -312,7 +312,7 @@ def _summary(vdir: str | Path, meta: dict[str, Any]) -> dict[str, Any]:
     for n in _existing_parts(vdir):
         info = meta["parts"].get(str(n))
         if info is None:
-            info = meta["parts"][str(n)] = _analyse_stored(vdir, n)
+            info = meta["parts"][str(n)] = _analyze_stored(vdir, n)
             changed = True
         try:
             dur = sf.info(_part_path(vdir, n)).duration
@@ -412,10 +412,10 @@ def dataset_add(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
     m1 = quality.measure(y, sr)
     expected = params.get("expected_s")
     verdict, issues = quality.assess(m1, float(expected) if isinstance(expected, (int, float)) else None)
-    y = normalise(y, m1)
+    y = normalize(y, m1)
     if cleaned is not None:
         cleaned = cleaned[start:end] - float(np.mean(cleaned[start:end]))
-        cleaned = normalise(cleaned, quality.measure(cleaned, sr))
+        cleaned = normalize(cleaned, quality.measure(cleaned, sr))
     with _LOCK:
         if params.get("start_over") is True:
             _start_over(vdir, params.get("language"))
@@ -437,7 +437,7 @@ def dataset_add(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
             "clipping_pct": round(m1["clipping_pct"], 3),
             **({"expected_s": float(expected)} if isinstance(expected, (int, float)) else {}),
             **voices.part_fields(origin),
-            **pace.analyse_part(y, sr, pace.voice_median_rate(others)),
+            **pace.analyze_part(y, sr, pace.voice_median_rate(others)),
         }
         _refresh_reference(vdir, meta, changed_part=n)
         _save_meta(vdir, meta)
@@ -490,7 +490,7 @@ async def dataset_clean(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
                 if exc.code not in ("no_vram", "no_memory"):
                     raise exc.engine_error() from None
                 log.warning("no room on the graphics card for the voice isolator: using DPDFNet2")
-            except speech.Cancelled:
+            except speech.Canceled:
                 raise EngineError("cancelled", t("dataset.noise_not_removed")) from None
             finally:
                 await aio.run_io(out.unlink, missing_ok=True)
@@ -535,7 +535,7 @@ def _swap_clean(vdir: Path, n: int, path: Path | bool | None) -> dict[str, Any]:
             cached = path == _clean_path(vdir, n)
             y, sr = read_audio(path)
             if not cached:
-                y = normalise(y, quality.measure(y, sr))
+                y = normalize(y, quality.measure(y, sr))
             if not original.is_file():
                 original.parent.mkdir(exist_ok=True)
                 part.replace(original)
@@ -549,7 +549,7 @@ def _swap_clean(vdir: Path, n: int, path: Path | bool | None) -> dict[str, Any]:
             info.update(verdict=verdict, issues=issues, snr_db=round(m["snr_db"], 1))
             info["clipping_pct"] = round(m["clipping_pct"], 3)
         others = {k: v for k, v in meta["parts"].items() if k != str(n)}
-        info.update(pace.analyse_part(y, sr, pace.voice_median_rate(others)))
+        info.update(pace.analyze_part(y, sr, pace.voice_median_rate(others)))
         cur = meta.get("reference")
         if isinstance(cur, dict) and cur.get("manual") and cur.get("part") == n:
             extra = {k: v for k, v in cur.items() if k not in ("part", "start_s", "end_s", "duration_s")}

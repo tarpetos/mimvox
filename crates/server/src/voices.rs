@@ -4,7 +4,7 @@ use mimvox_engine_client::path::FullPath;
 use mimvox_engine_client::{EngineConfig, find_resources};
 use serde_json::Value;
 
-use crate::licence::quoted;
+use crate::license::quoted;
 
 const GUIDE: &str = "https://github.com/tarpetos/mimvox/blob/master/docs/usage.md#on-a-server";
 const NO_SPEECH: &str = "it cannot speak text";

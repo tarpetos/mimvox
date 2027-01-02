@@ -5,7 +5,7 @@ use crate::i18n::{Lang, set_for_thread};
 use crate::ui::queue::store::Folder;
 use crate::ui::queue::{self, QueueState, Status};
 use crate::ui::shell::VoiceInfo;
-use mimvox_licence::cloud::{Fault, Kind as JobKind, Made, Offer, Prices, Proof, Recipe, Seen, Supply, Unit};
+use mimvox_license::cloud::{Fault, Kind as JobKind, Made, Offer, Prices, Proof, Recipe, Seen, Supply, Unit};
 use serde_json::json;
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, VecDeque};
@@ -47,7 +47,7 @@ struct Fake {
     /// The app ends while it checks a file of an earlier run.
     dies_checking: Cell<bool>,
     was_surprised: Cell<bool>,
-    /// The licence in the file on this computer; the window can still show the one before.
+    /// The license in the file on this computer; the window can still show the one before.
     disk: RefCell<String>,
     /// Whose proof went out with each request.
     asked_as: RefCell<Vec<String>>,
@@ -61,7 +61,7 @@ impl Fake {
     }
 
     fn sent_as(&self, proof: &Proof) {
-        self.asked_as.borrow_mut().push(proof.licence.clone());
+        self.asked_as.borrow_mut().push(proof.license.clone());
     }
 
     fn content(&self, sha256: &str) -> Vec<u8> {
@@ -78,7 +78,7 @@ impl Fake {
 impl Cloud for Fake {
     fn proof(&self) -> Result<(String, Proof), Refused> {
         let id = self.disk.borrow().clone();
-        Ok((id.clone(), Proof { v: 1, licence: id, device: "d".into() }))
+        Ok((id.clone(), Proof { v: 1, license: id, device: "d".into() }))
     }
 
     fn take(&self, job: &NewJob) -> Result<Created, Refused> {
@@ -478,7 +478,7 @@ fn is_removed_only_after_a_yes(mut t: Stage, id: u64) {
     assert!(files > 0 && !cancellable(&t.s, id));
     cancel(&mut t.s, id);
     t.settle();
-    assert_eq!((t.away(id).cancelling, t.due(), t.files(id)), (false, vec![], files));
+    assert_eq!((t.away(id).canceling, t.due(), t.files(id)), (false, vec![], files));
     let remove = format!("queue-remove-{id}");
     let keys = row_of(&mut t, id).0;
     assert!(keys.contains(&remove) && !keys.contains(&format!("queue-cloud-cancel-{id}")), "{keys:?}");
@@ -509,7 +509,7 @@ impl Stage {
 
 #[cfg(unix)]
 #[test]
-fn the_last_copy_of_a_result_is_never_cancelled_away() {
+fn the_last_copy_of_a_result_is_never_canceled_away() {
     for answer in deleted() {
         let (t, id) = Stage::started("speak-last-copy");
         is_removed_only_after_a_yes(t.held_and_gone(made(2), answer), id);
@@ -528,7 +528,7 @@ fn a_cancel_that_finds_no_job_keeps_what_is_here() {
     t.fake.views.borrow_mut().push_back(Err(Refused::NotFound));
     t.run(At::Word(id));
     t.steps();
-    assert_eq!((t.item(id).status, t.files(id), t.away(id).cancelling), (Status::Running, 2, false));
+    assert_eq!((t.item(id).status, t.files(id), t.away(id).canceling), (Status::Running, 2, false));
     t.may_place(true);
     t.later();
     t.steps();
@@ -594,11 +594,11 @@ fn a_damaged_file_that_cannot_be_fetched_again_says_so() {
 }
 
 #[test]
-fn a_cancelled_item_with_nothing_here_ends_with_its_note() {
+fn a_canceled_item_with_nothing_here_ends_with_its_note() {
     let (mut t, id) = Stage::started("ends-empty");
-    another_licence(&mut t);
+    another_license(&mut t);
     cancel(&mut t.s, id);
-    let note = "This job belongs to another licence. It goes on in the cloud.";
+    let note = "This job belongs to another license. It goes on in the cloud.";
     assert_eq!((t.error(id), t.away_folder(id).exists()), ((Status::Stopped, Some(note)), false));
 }
 
@@ -608,7 +608,7 @@ fn a_cut_off_file_says_so_also_when_the_job_ended() {
     t.hears(Ok(vec![View { state: State::Making, ..made(2) }]));
     t.steps();
     t.away_folder(id).join("out-0000.wav").write("short").unwrap();
-    t.hears(Ok(vec![view(State::Cancelled, 9)]));
+    t.hears(Ok(vec![view(State::Canceled, 9)]));
     t.steps();
     assert_eq!((t.error(id), t.away(id).unreported), ((Status::Done, Some(CUT_OFF)), false));
 }
@@ -705,7 +705,7 @@ fn a_packed_item_is_taken_sent_and_started() {
     assert_eq!(t.log(), ["take", puts[0], puts[1], "start job-1"]);
     let away = t.away(id);
     assert_eq!(
-        (away.phase, away.job.as_deref(), away.licence.as_deref()),
+        (away.phase, away.job.as_deref(), away.license.as_deref()),
         (Phase::Starting, Some("job-1"), Some("demo"))
     );
     assert_eq!((away.seq, t.s.cloud.balance, t.due()), (1, Some(90), vec![At::Wait]));
@@ -741,7 +741,7 @@ fn an_item_is_added_only_for_what_the_cloud_makes_now() {
     let unread = pack::speak(json!({ "text": "a", "normox": true }), "zonos");
     assert!(add(&mut t.s, new("a"), unread, &offer).is_none(), "Normox was to read it here, and did not");
     assert!(super::super::offers(&t.s, JobKind::Speak, "auto", &[5]).is_empty());
-    licence::demo(&mut t.s, true, false);
+    license::demo(&mut t.s, true, false);
     assert!(super::super::offers(&t.s, JobKind::Speak, "zonos", &[5]).is_empty());
     assert!(add(&mut t.s, new("a"), draft_of("a"), &offer).is_none());
     assert!(t.s.queue.items.is_empty() && t.exports() == 0);
@@ -772,8 +772,8 @@ fn a_refused_take_fails_the_item_and_spends_nothing() {
         (Refused::TooMany, "Three cloud jobs are running already. Wait until one ends, then send this again."),
         (Refused::Closed, "The cloud is closed for now."),
         (Refused::NoMachine, "The cloud is busy. Try again later."),
-        (Refused::NotActive, "The licence is in use on another computer."),
-        (Refused::NotALicence, "This computer does not hold the licence now."),
+        (Refused::NotActive, "The license is in use on another computer."),
+        (Refused::NotALicense, "This computer does not hold the license now."),
         (Refused::Unreachable("the server answered 400".into()), "Something went wrong with the cloud job."),
     ] {
         let mut t = Stage::new("refused");
@@ -824,7 +824,7 @@ fn a_changed_price_asks_for_the_prices_again() {
 
 #[test]
 fn the_balance_is_asked_for_when_a_job_is_taken_and_when_it_ends_and_an_older_answer_is_dropped() {
-    let ends = [State::Done, State::Failed, State::Cancelled];
+    let ends = [State::Done, State::Failed, State::Canceled];
     for (at, state) in ends.into_iter().enumerate() {
         let mut t = Stage::new(&format!("asks-balance-{at}"));
         let id = t.add();
@@ -861,8 +861,8 @@ fn the_balance_is_asked_for_when_a_job_is_taken_and_when_it_ends_and_an_older_an
 }
 
 #[test]
-fn a_job_that_was_cancelled_before_it_was_taken_is_not_said_to_be_sent() {
-    let mut t = Stage::new("cancelled-take");
+fn a_job_that_was_canceled_before_it_was_taken_is_not_said_to_be_sent() {
+    let mut t = Stage::new("canceled-take");
     let id = t.add();
     t.pack(id);
     t.run(At::Step(id));
@@ -1053,9 +1053,9 @@ fn a_cancel_that_a_newer_server_answers_with_its_own_state_is_repeated() {
     cancel(&mut t.s, id);
     t.fake.views.borrow_mut().push_back(Ok(view(State::Unknown, 2)));
     t.run(At::Word(id));
-    assert_eq!((t.item(id).status, t.away(id).cancelling), (Status::Running, true));
+    assert_eq!((t.item(id).status, t.away(id).canceling), (Status::Running, true));
     t.later();
-    t.fake.views.borrow_mut().push_back(Ok(view(State::Cancelled, 3)));
+    t.fake.views.borrow_mut().push_back(Ok(view(State::Canceled, 3)));
     t.run(At::Word(id));
     assert_eq!(t.item(id).status, Status::Stopped);
 }
@@ -1211,8 +1211,8 @@ fn a_failed_job_says_why_and_what_came_back() {
 fn cancel_asks_the_server_and_the_item_ends_stopped() {
     let (mut t, id) = Stage::started("cancel");
     cancel(&mut t.s, id);
-    assert_eq!((t.item(id).status, t.away(id).cancelling), (Status::Running, true));
-    t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, balance: 100, ..view(State::Cancelled, 2) }));
+    assert_eq!((t.item(id).status, t.away(id).canceling), (Status::Running, true));
+    t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, balance: 100, ..view(State::Canceled, 2) }));
     t.run(At::Word(id));
     assert_eq!((t.item(id).status, t.away(id).returned, t.count("cancel job-1")), (Status::Stopped, 10, 1));
     assert_eq!((t.s.cloud.balance, t.away_folder(id).exists()), (Some(100), false));
@@ -1221,7 +1221,7 @@ fn cancel_asks_the_server_and_the_item_ends_stopped() {
 }
 
 #[test]
-fn an_item_that_the_server_never_heard_of_is_cancelled_at_once() {
+fn an_item_that_the_server_never_heard_of_is_canceled_at_once() {
     let mut t = Stage::new("cancel-packing");
     let id = t.add();
     cancel(&mut t.s, id);
@@ -1236,9 +1236,9 @@ fn a_cancel_that_the_server_did_not_take_is_repeated() {
     for refused in [Refused::Busy, offline()] {
         let (mut t, id) = Stage::started("cancel-busy");
         cancel(&mut t.s, id);
-        t.fake.views.borrow_mut().extend([Err(refused), Ok(view(State::Cancelled, 2))]);
+        t.fake.views.borrow_mut().extend([Err(refused), Ok(view(State::Canceled, 2))]);
         t.run(At::Word(id));
-        assert_eq!((t.item(id).status, t.away(id).cancelling), (Status::Running, true));
+        assert_eq!((t.item(id).status, t.away(id).canceling), (Status::Running, true));
         assert!(!t.due().contains(&At::Word(id)));
         t.later();
         t.run(At::Word(id));
@@ -1255,7 +1255,7 @@ fn cancel_stops_an_upload_and_the_item_ends_after_its_thread() {
     t.fake.takes.borrow_mut().push_back(Ok(created()));
     t.run(At::Step(id));
     cancel(&mut t.s, id);
-    t.fake.views.borrow_mut().push_back(Ok(view(State::Cancelled, 2)));
+    t.fake.views.borrow_mut().push_back(Ok(view(State::Canceled, 2)));
     t.run(At::Word(id));
     assert_eq!((t.item(id).status, t.away_folder(id).exists()), (Status::Running, true), "its files are still open");
     t.run(At::Step(id));
@@ -1272,7 +1272,7 @@ fn a_cancel_during_take_cancels_the_job_that_was_taken() {
     assert_eq!((t.item(id).status, t.due()), (Status::Running, vec![At::Step(id)]));
     t.fake.takes.borrow_mut().push_back(Ok(created()));
     t.run(At::Step(id));
-    t.fake.views.borrow_mut().push_back(Ok(view(State::Cancelled, 2)));
+    t.fake.views.borrow_mut().push_back(Ok(view(State::Canceled, 2)));
     t.run(At::Word(id));
     assert_eq!((t.item(id).status, t.log()), (Status::Stopped, vec!["take".into(), "cancel job-1".to_owned()]));
 }
@@ -1296,7 +1296,7 @@ fn an_unreachable_server_holds_the_item_and_is_not_asked_again_at_once() {
             "The cloud cannot be reached. It will be asked again.",
         ),
         (Refused::Busy, "The cloud is busy. It will be asked again."),
-        (Refused::NotActive, "The licence is in use on another computer."),
+        (Refused::NotActive, "The license is in use on another computer."),
     ] {
         let (mut t, id) = Stage::started("held");
         t.hears(Err(refused));
@@ -1454,12 +1454,12 @@ fn a_damaged_result_is_fetched_once_more_and_a_lost_connection_waits() {
         let early = View { results: vec![file("out-0000.wav", SOUND)], next: 1, ..view(State::Making, 2) };
         // An answer to a `wait` from before the results were listed again does not count.
         for _ in 0..3 {
-            if !t.away(id).cancelling {
+            if !t.away(id).canceling {
                 t.hears(Ok(vec![early.clone()]));
                 t.steps();
             }
         }
-        assert!(t.away(id).cancelling && t.away(id).fault.is_some(), "a running job is given up");
+        assert!(t.away(id).canceling && t.away(id).fault.is_some(), "a running job is given up");
     }
 
     for trouble in [Trouble::Offline("no network"), Trouble::Answered(503), Trouble::Unwritable, Trouble::Failed] {
@@ -1479,8 +1479,8 @@ fn a_result_with_a_name_that_is_a_path_is_never_written() {
     let (mut t, id) = Stage::started("path");
     let results = vec![file("../out-0000.wav", SOUND)];
     t.hears(Ok(vec![View { results, next: 1, ..view(State::Making, 2) }]));
-    assert_eq!((t.count("get"), t.away(id).cancelling), (0, true));
-    t.fake.views.borrow_mut().push_back(Ok(view(State::Cancelled, 3)));
+    assert_eq!((t.count("get"), t.away(id).canceling), (0, true));
+    t.fake.views.borrow_mut().push_back(Ok(view(State::Canceled, 3)));
     t.run(At::Word(id));
     assert_eq!(t.error(id), (Status::Failed, Some("Something went wrong with the cloud job.")));
 }
@@ -1525,7 +1525,7 @@ fn an_answer_from_before_the_data_folder_changed_is_dropped() {
 fn a_job_is_taken_only_while_it_may_be_made_and_sold() {
     let mut t = Stage::new("personal");
     let id = t.add();
-    licence::demo(&mut t.s, true, false);
+    license::demo(&mut t.s, true, false);
     t.pack(id);
     assert_eq!(t.error(id), (Status::Failed, Some("The cloud works in Commercial mode only.")));
     assert!(t.due().is_empty());
@@ -1551,21 +1551,21 @@ fn a_job_is_taken_only_while_it_may_be_made_and_sold() {
 #[test]
 fn a_job_that_was_taken_is_followed_and_fetched_in_personal_mode() {
     let (mut t, id) = Stage::started("paid");
-    licence::demo(&mut t.s, true, false);
+    license::demo(&mut t.s, true, false);
     t.hears(Ok(vec![made(2)]));
     t.steps();
     assert_eq!((t.item(id).status, t.item(id).personal), (Status::Done, false));
 }
 
 #[test]
-fn a_job_of_another_licence_is_held_until_its_own_is_back() {
+fn a_job_of_another_license_is_held_until_its_own_is_back() {
     let (mut t, id) = Stage::started("licence");
     t.hears(Ok(vec![]));
-    t.s.queue.away_mut(id, |away| away.licence = Some("before".into()));
+    t.s.queue.away_mut(id, |away| away.license = Some("before".into()));
     t.hears(Ok(vec![]));
     t.settle();
-    assert_eq!((t.away(id).held.as_deref(), t.due()), (Some("This computer does not hold the licence now."), vec![]));
-    t.s.queue.away_mut(id, |away| away.licence = Some("demo".into()));
+    assert_eq!((t.away(id).held.as_deref(), t.due()), (Some("This computer does not hold the license now."), vec![]));
+    t.s.queue.away_mut(id, |away| away.license = Some("demo".into()));
     t.settle();
     t.hears(Ok(vec![]));
     assert_eq!(t.away(id).held, None);
@@ -1638,7 +1638,7 @@ fn nothing_touches_the_files_while_the_data_folder_moves() {
     t.later();
     assert_eq!((t.item(id).status, t.due(), t.away_folder(id).exists()), (Status::Running, vec![], true));
     cancel(&mut t.s, id);
-    t.fake.views.borrow_mut().push_back(Ok(view(State::Cancelled, 2)));
+    t.fake.views.borrow_mut().push_back(Ok(view(State::Canceled, 2)));
     t.run(At::Word(id));
     assert_eq!((t.item(id).status, t.away_folder(id).exists()), (Status::Running, true));
     t.s.relocate = Default::default();
@@ -1670,11 +1670,11 @@ fn the_engines_messages_and_each_event_reach_the_items() {
 fn an_item_waits_while_commercial_mode_comes_back_by_itself() {
     let mut t = Stage::new("wish");
     let id = t.add();
-    licence::demo_wished(&mut t.s, true);
+    license::demo_wished(&mut t.s, true);
     t.pack(id);
-    let said = "Commercial mode is off until the server confirms your licence for this computer.";
+    let said = "Commercial mode is off until the server confirms your license for this computer.";
     assert_eq!((t.item(id).status, t.away(id).held.as_deref(), t.due()), (Status::Running, Some(said), vec![]));
-    licence::demo_wished(&mut t.s, false);
+    license::demo_wished(&mut t.s, false);
     t.settle();
     assert_eq!(t.due(), [At::Step(id)]);
 }
@@ -1682,7 +1682,7 @@ fn an_item_waits_while_commercial_mode_comes_back_by_itself() {
 /// Runs what is left to do for a job that is done, to the server's last word.
 fn ends_done(t: &mut Stage, id: u64) {
     t.steps();
-    assert_eq!((t.error(id), t.outputs().len(), t.away(id).cancelling), ((Status::Done, None), 2, false));
+    assert_eq!((t.error(id), t.outputs().len(), t.away(id).canceling), ((Status::Done, None), 2, false));
     t.fake.received.borrow_mut().push_back(Ok(()));
     t.run(At::Word(id));
     assert_eq!((t.count("received"), t.away(id).unreported), (1, false));
@@ -1721,7 +1721,7 @@ fn a_saved_cancel_of_a_job_that_is_done_fetches_it_in_either_order() {
         t.hears(Ok(vec![view(State::Making, 2)]));
         cancel(&mut t.s, id);
         let mut t = t.restarted();
-        assert!(t.away(id).cancelling);
+        assert!(t.away(id).canceling);
         t.fake.views.borrow_mut().push_back(Ok(made(3)));
         t.fake.waits.borrow_mut().push_back(Ok(vec![made(3)]));
         t.run(first(id));
@@ -1741,18 +1741,18 @@ fn cancel_does_nothing_once_the_job_is_known_done() {
     t.hears(Ok(vec![made(2)]));
     assert!(!cancellable(&t.s, id));
     cancel(&mut t.s, id);
-    assert_eq!((t.away(id).cancelling, t.due()), (false, vec![At::Step(id)]));
+    assert_eq!((t.away(id).canceling, t.due()), (false, vec![At::Step(id)]));
     ends_done(&mut t, id);
     assert!(!cancellable(&t.s, id));
 }
 
 #[test]
-fn a_job_cancelled_before_it_was_done_ends_stopped_with_its_credits_back() {
+fn a_job_canceled_before_it_was_done_ends_stopped_with_its_credits_back() {
     let (mut t, id) = Stage::started("early-cancel");
     cancel(&mut t.s, id);
     t.fake.views.borrow_mut().push_back(Err(Refused::Busy));
     t.run(At::Word(id));
-    t.hears(Ok(vec![View { returned: 10, balance: 100, ..view(State::Cancelled, 2) }]));
+    t.hears(Ok(vec![View { returned: 10, balance: 100, ..view(State::Canceled, 2) }]));
     assert_eq!((t.error(id), t.away(id).returned), ((Status::Stopped, None), 10));
     assert_eq!((t.count("get"), t.outputs().len(), cancellable(&t.s, id)), (0, 0, false));
 }
@@ -1789,18 +1789,18 @@ fn a_result_that_was_placed_and_not_saved_is_found_again_after_a_crash() {
     assert_eq!(t.due(), [At::Word(id)]);
 }
 
-const HERE_NO_MORE: &str = "This computer does not hold the licence now.";
-const GOES_ON: &str = "This job belongs to another licence. It goes on in the cloud.";
-const MAY_HAVE_IT: &str = "This job was sent with another licence. The cloud may have it and hold its credits.";
+const HERE_NO_MORE: &str = "This computer does not hold the license now.";
+const GOES_ON: &str = "This job belongs to another license. It goes on in the cloud.";
+const MAY_HAVE_IT: &str = "This job was sent with another license. The cloud may have it and hold its credits.";
 
-fn another_licence(t: &mut Stage) {
-    licence::demo_replaced(&mut t.s, "new");
+fn another_license(t: &mut Stage) {
+    license::demo_replaced(&mut t.s, "new");
     t.fake.disk.replace("new".into());
     t.settle();
 }
 
 #[test]
-fn the_licence_that_pays_is_saved_before_the_job_is_asked_for() {
+fn the_license_that_pays_is_saved_before_the_job_is_asked_for() {
     let mut t = Stage::new("payer");
     let id = t.add();
     t.pack(id);
@@ -1808,7 +1808,7 @@ fn the_licence_that_pays_is_saved_before_the_job_is_asked_for() {
 }
 
 #[test]
-fn a_new_licence_on_disk_is_never_asked_about_the_jobs_of_the_one_before() {
+fn a_new_license_on_disk_is_never_asked_about_the_jobs_of_the_one_before() {
     let asks_nothing = |t: &Stage| assert!(!t.fake.asked_as.borrow().contains(&"new".to_owned()), "{:?}", t.log());
 
     let mut t = Stage::new("window-take");
@@ -1837,14 +1837,14 @@ fn a_new_licence_on_disk_is_never_asked_about_the_jobs_of_the_one_before() {
 }
 
 #[test]
-fn a_lost_answer_to_take_is_never_asked_for_with_another_licence() {
+fn a_lost_answer_to_take_is_never_asked_for_with_another_license() {
     let mut t = Stage::new("lost-take");
     let id = t.add();
     t.pack(id);
     t.run(At::Step(id));
     t.fake.takes.borrow_mut().push_back(Err(offline()));
     t.run(At::Step(id));
-    another_licence(&mut t);
+    another_license(&mut t);
     t.later();
     assert_eq!((t.due(), t.away(id).held.as_deref()), (vec![], Some(HERE_NO_MORE)));
     cancel(&mut t.s, id);
@@ -1853,16 +1853,16 @@ fn a_lost_answer_to_take_is_never_asked_for_with_another_licence() {
 
     let mut t = Stage::new("never-asked");
     let id = t.add();
-    another_licence(&mut t);
+    another_license(&mut t);
     cancel(&mut t.s, id);
     t.settle();
     assert_eq!((t.count("take"), t.error(id)), (0, (Status::Stopped, None)));
 }
 
 #[test]
-fn a_cancel_of_another_licences_job_says_that_it_goes_on() {
+fn a_cancel_of_another_licenses_job_says_that_it_goes_on() {
     let (mut t, id) = Stage::started("foreign-cancel");
-    another_licence(&mut t);
+    another_license(&mut t);
     cancel(&mut t.s, id);
     t.settle();
     assert_eq!((t.error(id), t.count("cancel")), ((Status::Stopped, Some(GOES_ON)), 0));
@@ -1962,18 +1962,18 @@ fn a_wait_that_the_server_does_not_take_is_an_internal_fault() {
 }
 
 #[test]
-fn received_is_kept_until_this_computer_holds_the_licence_again() {
-    for refused in [Refused::NotActive, Refused::NotALicence] {
+fn received_is_kept_until_this_computer_holds_the_license_again() {
+    for refused in [Refused::NotActive, Refused::NotALicense] {
         let (mut t, id) = Stage::started("unheard");
         t.hears(Ok(vec![made(2)]));
         t.steps();
         t.fake.received.borrow_mut().push_back(Err(refused));
         t.run(At::Word(id));
         assert_eq!((t.away(id).unreported, &t.away(id).held, t.due()), (true, &None, vec![]));
-        another_licence(&mut t);
+        another_license(&mut t);
         t.later();
         assert_eq!((t.away(id).unreported, &t.away(id).held, t.due()), (true, &None, vec![]));
-        licence::demo_replaced(&mut t.s, "demo");
+        license::demo_replaced(&mut t.s, "demo");
         t.settle();
         assert_eq!(t.due(), [At::Word(id)]);
     }
@@ -2092,13 +2092,13 @@ fn a_job_that_moved_on_since_it_was_asked_about_is_not_given_up() {
 }
 
 #[test]
-fn a_job_that_is_being_cancelled_is_not_given_up_as_unknown() {
+fn a_job_that_is_being_canceled_is_not_given_up_as_unknown() {
     let (t, id) = Stage::started("unknown-cancel");
     let mut t = t.restarted();
     cancel(&mut t.s, id);
     t.hears(Ok(vec![]));
-    assert_eq!((t.error(id), t.away(id).cancelling), ((Status::Running, None), true), "the cancel's answer ends it");
-    t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Cancelled, 2) }));
+    assert_eq!((t.error(id), t.away(id).canceling), ((Status::Running, None), true), "the cancel's answer ends it");
+    t.fake.views.borrow_mut().push_back(Ok(View { returned: 10, ..view(State::Canceled, 2) }));
     t.run(At::Word(id));
     assert_eq!((t.error(id), t.away(id).returned), ((Status::Stopped, None), 10));
 }
@@ -2160,7 +2160,7 @@ fn the_row_of_a_job_the_app_gave_up_says_why() {
     let (mut t, id) = Stage::started("row-fault");
     let bad = View { results: vec![file("../a.wav", SOUND)], ..view(State::Making, 2) };
     t.hears(Ok(vec![bad]));
-    assert!(t.away(id).cancelling && t.away(id).fault.is_some());
+    assert!(t.away(id).canceling && t.away(id).fault.is_some());
     let said = row_of(&mut t, id).1;
     assert!(said.iter().any(|s| s.ends_with(" · Something went wrong with the cloud job.")), "{said:?}");
 }

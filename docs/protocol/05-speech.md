@@ -11,7 +11,7 @@
   [Speech model and languages](#speech-model-and-languages-omnivoice)); it is ignored when the voice has no RVC model
   (zero-shot output is returned as is). Out-of-range numbers are clamped, non-numbers are `bad_request`.
 - `speed` is OmniVoice's `speed` control (the
-  model sizes the speech to `1 / speed` of its natural length; pitch unchanged, RVC afterwards as usual). Every segment
+  model sizes the speech to `1 / speed` of its natural length; pitch unchanged, RVC afterward as usual). Every segment
   uses the same value. The tempo copied from `reference.wav` is the baseline, so `speed` is relative to that clip (see
   `voices.reference_candidates`).
 - `quality`: `fast` is about twice as fast per segment and slightly less clean. With the zero-shot converter of the
@@ -50,7 +50,7 @@
   - The request carries no mode: the engine's mode when the item runs decides. A change of mode that waits restarts the
     engine before the next item is sent.
   - The item notes that it was added in Commercial mode (`commercial`). When that mode ended without the user switching it
-    off, an item with the note whose result would need the licence is not sent until the mode is back; the items after it
+    off, an item with the note whose result would need the license is not sent until the mode is back; the items after it
     are.
 
 ## One loudness
@@ -63,7 +63,7 @@ voice conversion and before the mark is put in, so the mark is not touched.
   it goes back to 0 dB within 0.1 s. A sound without a pitch is lifted with the voice only within 0.3 s of
   it and less than 20 dB below it: most consonants are, a breath is mostly quieter.
 - **ZONOS3-Mini** is brought to one brightness first (`backends/timbre.py`): its voiced sounds from 2 to 12 kHz, by 4 dB at
-  most, towards the median of what its worker made before with the same clip and language. Not with a style mark.
+  most, toward the median of what its worker made before with the same clip and language. Not with a style mark.
 - **Exceptions**: a sentence with an exclamation mark is 2 dB louder, `[shout]` 3 dB louder and `[whisper]` 6 dB quieter.
 - **Peaks**, also those between the samples, stay under -3 dBFS.
 - **Not applied** to redub's lines, which are mixed at the loudness of the original, to takes of `voices.design`, which
@@ -274,14 +274,14 @@ result the user's timbre (`accent.py`): the voice's RVC model when it is trained
   has them): `en-us-male.wav` (CMU ARCTIC `bdl`) and `en-us-female.wav` (`slt`), US English, about 11.5 s, mono 24 kHz;
   `en-us-<gender>.txt` is the transcript (sent to the worker as `ref_text`, so no Whisper pass and no
   `.omnivoice.json` sidecar: the folder may be read-only); `voices.json` lists them with their median F0 (116.6 and
-  182.9 Hz); the licence is `CMU_ARCTIC_COPYING.txt` next to them. Rebuilt by `tools/release/make_native_refs.py`.
+  182.9 Hz); the license is `CMU_ARCTIC_COPYING.txt` next to them. Rebuilt by `tools/release/make_native_refs.py`.
 - **Speaker**: `auto` picks the native speaker whose median F0 is closest on a log scale to the median F0 of the voice's
   `reference.wav` (pYIN 60-500 Hz over at most 30 s, measured once per clip state per engine run, a few seconds of CPU;
   unknown pitch: male). `male` / `female` force one.
 - **RVC** (trained voice): `pitch = round(12 * log2(voice F0 / native F0))` semitones (within +-12; 0 when the voice's
   pitch is unknown), so the timbre model gets a pitch in the user's own range; index rate `min(voice_match, 0.2)`
   (`MIMVOX_RVC_NATIVE_INDEX` overrides 0.2): the retrieval index holds the user's own phoneme features, and a high rate
-  pulls the native vowels back towards the user's accent; the timbre comes mostly from the model itself. RVC worker
+  pulls the native vowels back toward the user's accent; the timbre comes mostly from the model itself. RVC worker
   `convert` takes `"pitch"` (int semitones, default 0).
 - **Zero-shot converter** (untrained voice): the voice converter of Chatterbox (S3Gen: S3 speech tokens of the recording,
   a flow-matching decoder and a 24 kHz vocoder) with the voice's `reference.wav` as the target (its first 10 s).
@@ -342,7 +342,7 @@ decides the accent of its speech in every other language. The engine reads it fr
   two hits and a single winner, else unknown).
 - **Unknown** (`null`) while no current sidecar exists. Whisper never runs in the engine process: the sidecar is built
   by the worker on the next `voices.warm` or generation from that clip. `voices.warm` also asks the worker to
-  `inspect` the clip when the language is still unknown afterwards (worker op `inspect {"ref","detect"?:true}` ->
+  `inspect` the clip when the language is still unknown afterward (worker op `inspect {"ref","detect"?:true}` ->
   `{"language","text","elapsed_s"}`: builds the sidecar with Whisper only, without loading the TTS model, and adds
   Whisper's language detection to an older sidecar without `language`).
 - Where it is reported: `voices.list` (`reference_language`, `reference_languages`), the `voice.warm` event,

@@ -94,7 +94,7 @@ def _received_index(path):
                 flat.add(centroids)
                 index = faiss.IndexIVFFlat(flat, flat.d, len(centroids))
                 index.train(centroids)
-                index.nprobe, _received["centres"] = about.get("nprobe", 1), flat
+                index.nprobe, _received["centers"] = about.get("nprobe", 1), flat
             index.add(vectors)
         _received.update(key=key, index=index)
     return RECEIVED if _received["index"] is not None else ""

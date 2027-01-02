@@ -143,7 +143,7 @@
             {
               "sel": "queue-play-1",
               "name": "Play or pause",
-              "what": "Pauses the item that plays now. Its row has a coloured border.",
+              "what": "Pauses the item that plays now. Its row has a colored border.",
               "more": "queue#listen"
             },
             {
@@ -203,7 +203,7 @@
                 "queue-pick-voxcpm",
                 "queue-pick-chatterbox"
               ],
-              "name": "Greyed out models",
+              "name": "Grayed out models",
               "what": "These cannot make this text. The line under the name says why: they do not speak its language, or Commercial mode does not allow them.",
               "more": "queue#change-model"
             },
@@ -218,7 +218,7 @@
             },
             {
               "sel": "queue-pick-qwen",
-              "name": "One more greyed out model",
+              "name": "One more grayed out model",
               "what": "This one cannot make the text either. Scroll the menu to read why.",
               "more": "queue#change-model"
             }
@@ -432,7 +432,7 @@
           "pins": [
             {
               "sel": "queue-book-9",
-              "name": "Cancelled with the book",
+              "name": "Canceled with the book",
               "what": "**Cancel** on a book also ends the chapters that wait for it. They stay here until you press **Try again**, **Remove** or **Clear finished**.",
               "more": "queue#book-parts"
             },

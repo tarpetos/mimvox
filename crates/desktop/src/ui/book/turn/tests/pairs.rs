@@ -34,7 +34,7 @@ const SAME: [(Press, Press); 2] = [(ReadAgain, ReadAgain), (Search, Sample)];
 enum End {
     Done,
     Failed,
-    Cancelled,
+    Canceled,
     Paused,
 }
 
@@ -103,7 +103,7 @@ fn engine(s: &mut AppState, answered: &mut usize, first: &mut Option<End>) {
                     Some(End::Failed) => {
                         event(s, "book.error", json!({ "id": BOOK, "code": "internal", "message": "No." }));
                     }
-                    Some(End::Cancelled) => {
+                    Some(End::Canceled) => {
                         event(s, "book.error", json!({ "id": BOOK, "code": "cancelled", "message": "x" }));
                     }
                     Some(End::Paused) => event(s, "book.paused", summary_json(BOOK, "paused")),
@@ -117,12 +117,12 @@ fn engine(s: &mut AppState, answered: &mut usize, first: &mut Option<End>) {
             }
             "book.cast" => match first.take() {
                 Some(End::Failed) => answer(s, refused("internal")),
-                Some(End::Cancelled) => answer(s, refused("cancelled")),
+                Some(End::Canceled) => answer(s, refused("cancelled")),
                 _ => answer(s, Ok(json!({ "key": "k", "characters": [] }))),
             },
             "voices.design" => match first.take() {
                 Some(End::Failed) => answer(s, refused("internal")),
-                Some(End::Cancelled) => answer(s, refused("cancelled")),
+                Some(End::Canceled) => answer(s, refused("cancelled")),
                 _ => {
                     let (path, reference) = ("/d/t/speech.wav", "/d/t/voice.wav");
                     answer(s, Ok(json!({ "id": "t", "clear": true, "path": path, "reference": reference })));
@@ -204,7 +204,7 @@ fn pairs() -> impl Iterator<Item = ((Press, Press), bool)> {
 #[test]
 fn the_queue_goes_on_after_any_two_jobs_of_one_book() {
     for (jobs, other_order) in pairs() {
-        for end in [End::Done, End::Failed, End::Cancelled, End::Paused] {
+        for end in [End::Done, End::Failed, End::Canceled, End::Paused] {
             let mut s = waiting(jobs, other_order);
             let id = s.queue.running().unwrap();
             s.queue.stopped(id);
@@ -270,7 +270,7 @@ fn a_pause_holds_all_that_waits_for_the_book_and_nothing_is_lost() {
 }
 
 #[test]
-fn a_cancelled_book_ends_all_that_waits_for_it() {
+fn a_canceled_book_ends_all_that_waits_for_it() {
     let mut s = first_runs((ReadAgain, MoreChapters));
     event(&mut s, "book.error", json!({ "id": BOOK, "code": "cancelled", "message": "x" }));
     assert!(s.queue.items.iter().all(finished), "{:?}", of(&s));

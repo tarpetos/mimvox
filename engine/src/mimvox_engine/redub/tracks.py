@@ -21,7 +21,7 @@ from typing import Any, NamedTuple
 import numpy as np
 import soundfile as sf
 
-from .. import aio, components, config, dubmix, licence, media, pathcheck, paths, results, speech
+from .. import aio, components, config, dubmix, licensing, media, pathcheck, paths, results, speech
 from .. import audio_util as au
 from ..i18n import t
 from ..registry import Context, EngineError, method
@@ -162,7 +162,7 @@ async def redub_tracks(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     data = config.data_dir(ctx)
     if not await aio.run_io(installed, data):
         raise EngineError("not_ready", t("redub.tracks_missing"), reason="tracks_missing")
-    await aio.run_io(licence.check_file, path)
+    await aio.run_io(licensing.check_file, path)
     tag = await aio.run_io(media.ai_comment, path)  # the source's own: the tracks are its sound
 
     async def work(job: str, finish: Any) -> None:
@@ -232,7 +232,7 @@ def _add(
         with _adding:
             _, info = _project(data, params)
             if stopped is not None and stopped.is_set():
-                raise transcribe.Cancelled
+                raise transcribe.Canceled
             info["tags"][added["file"]] = tag
             _write_info(folder, info)
     except BaseException:
@@ -247,7 +247,7 @@ async def redub_tracks_add(ctx: Context, params: dict[str, Any]) -> dict[str, An
     path = _path(params)
     data = config.data_dir(ctx)
     folder, _ = await aio.run_io(_project, data, params)
-    await aio.run_io(licence.check_file, path)
+    await aio.run_io(licensing.check_file, path)
 
     def add() -> dict[str, Any]:
         probed = media.probe(path)
@@ -353,7 +353,7 @@ async def redub_tracks_export(ctx: Context, params: dict[str, Any]) -> dict[str,
     folder, info = await aio.run_io(_project, data, params)
     clips = await aio.run_io(_clips, folder, info, params)
     tags = [info["tags"][c.file.name] for c in clips]
-    licence.check_tags(tags)
+    licensing.check_tags(tags)
     out_fmt = await aio.run_io(media.output_format, params)
     source = Path(info["source"])
     if params.get("output") == "video":
@@ -367,7 +367,7 @@ async def redub_tracks_export(ctx: Context, params: dict[str, Any]) -> dict[str,
         emit = transcribe.Emit(ctx, job, ranges([("mix", 40.0), ("mux", 30.0), ("save", 30.0)]))
         made = workdir / f"video.{out.container}"
 
-        # In one step at the end: a cancelled export leaves nothing in the results.
+        # In one step at the end: a canceled export leaves nothing in the results.
         def save(mix: np.ndarray) -> tuple[dict[str, Any], dict[str, Any]]:
             also = (out.container,) if out.video else ()
             saved = media.save_result(data, mix, SR, media.EDIT_PREFIX, out_fmt, also, tag or False)
@@ -383,7 +383,7 @@ async def redub_tracks_export(ctx: Context, params: dict[str, Any]) -> dict[str,
                 "elapsed_s": round(time.time() - t0, 2),
                 "video_path": video_path,
             }
-            made_under = licence.read_label(au.tag_licences(tag))
+            made_under = licensing.read_label(au.tag_licenses(tag))
             results.record(saved, {**fields, "ai_generated": tag is not None, "licence": made_under})
             return saved, fields
 
@@ -463,7 +463,7 @@ async def redub_tracks_voice(ctx: Context, params: dict[str, Any]) -> dict[str, 
     folder, info = await aio.run_io(_project, data, params)
     clips = await aio.run_io(_clips, folder, info, {"tracks": [{"clips": params.get("clips")}]})
     tags = [info["tags"][c.file.name] for c in clips]
-    licence.check_tags(tags)
+    licensing.check_tags(tags)
     _check_card()
     voice = await _voice(ctx, data, params)
     clip = await voice.converter(data)
@@ -493,7 +493,7 @@ async def redub_tracks_voice(ctx: Context, params: dict[str, Any]) -> dict[str, 
             emit.stage("save", 0)
             saving = asyncio.ensure_future(aio.run_io(save, y, source, source_start))
             try:
-                await asyncio.wait([saving])  # unlike awaiting it, leaves the thread alone when this job is cancelled
+                await asyncio.wait([saving])  # unlike awaiting it, leaves the thread alone when this job is canceled
             except asyncio.CancelledError:
                 stopped.set()
                 await asyncio.gather(saving, return_exceptions=True)

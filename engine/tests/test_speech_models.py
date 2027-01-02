@@ -391,7 +391,7 @@ def test_holos_loads_with_the_first_request_and_moves_to_the_processor_without_r
     from mimvox_engine.workerproc import WorkerError
 
     b = holos.HolosBackend()
-    monkeypatch.setattr(holos, "installed", lambda runtime, honour_off=True: True)
+    monkeypatch.setattr(holos, "installed", lambda runtime, honor_off=True: True)
     made = []
 
     class Client:

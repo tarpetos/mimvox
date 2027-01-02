@@ -1,4 +1,4 @@
-//! The commercial licence as an in-app purchase. Every callback comes on a thread of Apple's.
+//! The commercial license as an in-app purchase. Every callback comes on a thread of Apple's.
 
 pub const PRODUCT: &str = "com.hevlich.mimvox.commercial";
 
@@ -17,7 +17,7 @@ pub enum Entitlement {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Bought {
     Done,
-    Cancelled,
+    Canceled,
     /// Somebody else has to approve it (Ask to Buy).
     Pending,
     Failed(String),
@@ -27,7 +27,7 @@ pub enum Bought {
 pub enum Restored {
     /// What was found went to `watch` first.
     Done,
-    Cancelled,
+    Canceled,
     Failed(String),
 }
 
@@ -120,7 +120,7 @@ mod apple {
             let id = wait(Box::new(|(code, said)| {
                 then(match code {
                     0 => Bought::Done,
-                    1 => Bought::Cancelled,
+                    1 => Bought::Canceled,
                     2 => Bought::Pending,
                     _ => Bought::Failed(said),
                 });
@@ -132,7 +132,7 @@ mod apple {
             let id = wait(Box::new(|(code, said)| {
                 then(match code {
                     0 => Restored::Done,
-                    2 => Restored::Cancelled,
+                    2 => Restored::Canceled,
                     _ => Restored::Failed(said),
                 });
             }));

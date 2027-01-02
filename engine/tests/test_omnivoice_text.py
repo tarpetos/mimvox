@@ -187,8 +187,8 @@ def test_a_range_of_numbers_is_read_as_a_range(raw, lang, spoken):
 
 @pytest.mark.skipif(text._n2w is None, reason="num2words is not installed")
 def test_spelled_numbers_have_no_commas():
-    assert text.normalize("at 8,850 metres, 8–15 people", "en") == (
-        "at eight thousand eight hundred and fifty metres, eight to fifteen people"
+    assert text.normalize("at 8,850 meters, 8–15 people", "en") == (
+        "at eight thousand eight hundred and fifty meters, eight to fifteen people"
     )
 
 

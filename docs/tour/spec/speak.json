@@ -120,7 +120,7 @@
                 "match-hit"
               ],
               "name": "Voice match",
-              "what": "How strongly a trained voice pulls the sound towards your recordings, 1.00 at first. In a language the voice was not recorded in, it goes no higher than 0.3, so that the words stay clear.",
+              "what": "How strongly a trained voice pulls the sound toward your recordings, 1.00 at first. In a language the voice was not recorded in, it goes no higher than 0.3, so that the words stay clear.",
               "more": "speak#style"
             },
             {
@@ -176,7 +176,7 @@
             },
             {
               "sel": "~export-take\\d+",
-              "what": "Saves the result in another format, makes a video of it, or saves its text as subtitles. The result itself stays as it is. In Commercial mode it is greyed out for a result made in Personal mode.",
+              "what": "Saves the result in another format, makes a video of it, or saves its text as subtitles. The result itself stays as it is. In Commercial mode it is grayed out for a result made in Personal mode.",
               "go": "speak-export"
             },
             {
@@ -226,7 +226,7 @@
                 20
               ],
               "name": "Marks left out",
-              "what": "Names the marks in your text that the chosen model does not use and, when it can, a model that does. In the text these marks are greyed out, and the speech leaves them out. The marks that the model uses are highlighted.",
+              "what": "Names the marks in your text that the chosen model does not use and, when it can, a model that does. In the text these marks are grayed out, and the speech leaves them out. The marks that the model uses are highlighted.",
               "more": "speech-marks#model"
             }
           ]
@@ -277,7 +277,7 @@
             {
               "sel": "speak-marks-styles-unused",
               "name": "Not used by this model",
-              "what": "A yellow line under the name of a group says that the chosen model does not use it, and names an installed model that does, if there is one. The marks of that group are greyed out until you change **Model** in the Style panel: OmniVoice has the sounds, VoxCPM2 and ZONOS3-Mini the styles.",
+              "what": "A yellow line under the name of a group says that the chosen model does not use it, and names an installed model that does, if there is one. The marks of that group are grayed out until you change **Model** in the Style panel: OmniVoice has the sounds, VoxCPM2 and ZONOS3-Mini the styles.",
               "more": "speech-marks#model"
             },
             {
@@ -405,7 +405,7 @@
             {
               "sel": "speak-lang-chip",
               "name": "Language",
-              "what": "Shows the chosen language and opens the list. It is greyed out while you have no voice.",
+              "what": "Shows the chosen language and opens the list. It is grayed out while you have no voice.",
               "more": "other-languages#set"
             },
             {
@@ -474,7 +474,7 @@
             {
               "sel": "speak-stress",
               "name": "Stress this vowel",
-              "what": "Puts an accent on the stressed vowel, or removes it. First put the cursor right before the vowel. It is there for Ukrainian, Russian and Belarusian, and greyed out when there is no vowel to act on. The keys are Ctrl+' or, on a Mac, Cmd+'.",
+              "what": "Puts an accent on the stressed vowel, or removes it. First put the cursor right before the vowel. It is there for Ukrainian, Russian and Belarusian, and grayed out when there is no vowel to act on. The keys are Ctrl+' or, on a Mac, Cmd+'.",
               "more": "word-stress#button"
             }
           ]
@@ -597,7 +597,7 @@
       "area": "Speak",
       "title": "Accent not set up yet",
       "scene": "speak_accent_untrained",
-      "about": "The native accent needs the Native accent part or a trained voice. Without both, the Accent choice is greyed out.",
+      "about": "The native accent needs the Native accent part or a trained voice. Without both, the Accent choice is grayed out.",
       "region": [
         1000,
         166,
@@ -611,7 +611,7 @@
             {
               "sel": "speak-accent-pick-*",
               "name": "Accent",
-              "what": "Greyed out: the voice is not trained and the part **Native accent** is not installed. English gets the accent of your recordings.",
+              "what": "Grayed out: the voice is not trained and the part **Native accent** is not installed. English gets the accent of your recordings.",
               "more": "other-languages#accent-off"
             },
             {
@@ -674,7 +674,7 @@
             {
               "sel": "=Good",
               "name": "Clarity",
-              "what": "How clearly the model speaks the chosen language: **Good**, **Fair** or **Weak**. A speech recogniser judged it, not a native speaker. Accent and closeness to the voice were not measured.",
+              "what": "How clearly the model speaks the chosen language: **Good**, **Fair** or **Weak**. A speech recognizer judged it, not a native speaker. Accent and closeness to the voice were not measured.",
               "more": "voice-models#clarity"
             },
             {
@@ -812,7 +812,7 @@
             },
             {
               "sel": "speak-normox-replace",
-              "what": "Writes the words into the text. Greyed out here, because this place is already replaced.",
+              "what": "Writes the words into the text. Grayed out here, because this place is already replaced.",
               "more": "normox#check"
             },
             {
@@ -852,7 +852,7 @@
             },
             {
               "sel": "speak-selected-highlight",
-              "what": "Marks the numbers of the selected part, and only the speech says the words. Greyed out when it would change nothing, as here.",
+              "what": "Marks the numbers of the selected part, and only the speech says the words. Grayed out when it would change nothing, as here.",
               "more": "normox#part"
             },
             {
@@ -919,7 +919,7 @@
             },
             {
               "sel": "add-to-queue",
-              "what": "Write the next text and press it: Mimvox makes it after the others, with the voice and settings chosen now. It is greyed out while the text box is empty.",
+              "what": "Write the next text and press it: Mimvox makes it after the others, with the voice and settings chosen now. It is grayed out while the text box is empty.",
               "more": "speak#queue"
             },
             {
@@ -966,7 +966,7 @@
             },
             {
               "sel": "generate",
-              "what": "Greyed out until a voice is chosen and there is a text.",
+              "what": "Grayed out until a voice is chosen and there is a text.",
               "more": "speak#generate"
             }
           ]

@@ -92,7 +92,7 @@ pub fn note(s: &AppState) -> Option<String> {
     })
 }
 
-/// The marks in the editor in the accent colour; the ones the model drops faint and struck through.
+/// The marks in the editor in the accent color; the ones the model drops faint and struck through.
 pub fn spans(s: &AppState, p: Palette) -> Vec<Span> {
     find(&s.speak.text.text)
         .into_iter()

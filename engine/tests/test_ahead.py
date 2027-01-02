@@ -518,7 +518,7 @@ def test_speak_plays_in_order_and_starts_no_later(data, monkeypatch, clock):
     assert starts[0] == starts[1] and results[0] == results[1]
 
 
-def test_a_cancelled_speak_stops_every_lane(data, monkeypatch, clock):
+def test_a_canceled_speak_stops_every_lane(data, monkeypatch, clock):
     fake = FakeLanes(monkeypatch, 3)
     ctx = Ctx()
     segs = [tts.Segment(f"Sentence {i}.", 100) for i in range(12)]
@@ -1085,7 +1085,7 @@ class Together(Host):
 
     def __init__(self):
         super().__init__()
-        self.running, self.most, self.cancelled = 0, 0, 0
+        self.running, self.most, self.canceled = 0, 0, 0
         self.fails = lambda text: None
 
     async def synthesize(self, seg, lang, ref, p):
@@ -1096,7 +1096,7 @@ class Together(Host):
                 raise error
             return await super().synthesize(seg, lang, ref, p)
         except asyncio.CancelledError:
-            self.cancelled += 1
+            self.canceled += 1
             raise
         finally:
             self.running -= 1
@@ -1134,7 +1134,7 @@ def test_a_pause_stops_every_block_of_a_model_that_works_on_16(data, clock, real
     host, bid = Together(), long_book(data)
     ctx, _ = read(data, bid, clock, host, [(6, lambda task: pause(task, bid))])
     assert ctx.names("book.done", "book.paused", "book.error") == ["book.paused"]
-    assert host.running == 0 and host.cancelled > 1
+    assert host.running == 0 and host.canceled > 1
     read(data, bid, clock, host)
     assert sound(data, bid) == sound(data, alone)
 
@@ -1178,7 +1178,7 @@ def test_a_block_that_fails_ends_the_others_of_its_job(data, clock, real_lanes):
     args = (ctx, "job", data, host, "en", "ref.wav", segs, 0.8, "best", "", "", 0.0, None, 1.0, "wav")
     play(clock, lambda: tts._generate(*args))
     assert ctx.events[-1][0] == "tts.error"
-    assert host.running == 0 and host.cancelled > 1
+    assert host.running == 0 and host.canceled > 1
 
 
 class Converter:
@@ -1187,7 +1187,7 @@ class Converter:
     def __init__(self, seconds, at_once=zsvc.AT_ONCE, trace=None):
         self.seconds, self.turns = seconds, zsvc.Turns(at_once)
         self.trace = [] if trace is None else trace
-        self.running, self.most, self.cancelled = 0, 0, 0
+        self.running, self.most, self.canceled = 0, 0, 0
         self.fails = lambda name: None
         self.warmed = []
 
@@ -1210,7 +1210,7 @@ class Converter:
             sf.write(dst, *sf.read(src))
             return self.seconds
         except asyncio.CancelledError:
-            self.cancelled += 1
+            self.canceled += 1
             raise
         finally:
             self.running -= 1
@@ -1300,7 +1300,7 @@ def test_one_lane_converts_a_block_when_it_is_used(data, monkeypatch, native):
         assert trace.index(f"convert {name}") > trace.index(f"use {before}")
 
 
-@pytest.mark.parametrize("how", ["fails", "is cancelled"])
+@pytest.mark.parametrize("how", ["fails", "is canceled"])
 def test_conversions_under_way_end_with_their_job(data, clock, real_lanes, native, how):
     real_lanes()
     host, converter, bid = Together(), Converter(3.0), long_book(data)
@@ -1310,7 +1310,7 @@ def test_conversions_under_way_end_with_their_job(data, clock, real_lanes, nativ
     ctx, _ = read(data, bid, clock, host, at, zs=converter.bound(), choice=native)
     ended = "book.error" if how == "fails" else "book.paused"
     assert ctx.names("book.done", "book.paused", "book.error") == [ended]
-    assert converter.running == host.running == 0 and converter.cancelled >= 1
+    assert converter.running == host.running == 0 and converter.canceled >= 1
 
 
 def test_a_block_made_again_does_not_hold_up_a_model_that_works_on_16(data, clock, real_lanes, monkeypatch):

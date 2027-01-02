@@ -838,7 +838,7 @@ fn video_block(s: &AppState, p: Palette, m: &Menu) -> El {
 
 fn progress_body(p: Palette, run: &VideoRun) -> Vec<El> {
     let status = if run.cancel {
-        t("formats.cancelling")
+        t("formats.canceling")
     } else if run.stage == "encode" {
         tf("formats.encoding", &[("pct", &format!("{:.0}", run.pct))])
     } else {
@@ -956,7 +956,7 @@ pub fn scene_video(s: &mut AppState) {
     f.photos.on = true;
     f.photos_for = f.menu.as_ref().map(|m| m.src.clone());
     let duration = f.menu.as_ref().map_or(0.0, |m| m.duration_s);
-    let photos = ["/tmp/photos/lake-morning.jpg", "/tmp/photos/old-town.png", "/tmp/photos/harbour-at-night.webp"];
+    let photos = ["/tmp/photos/lake-morning.jpg", "/tmp/photos/old-town.png", "/tmp/photos/harbor-at-night.webp"];
     f.photos.add(photos.map(PathBuf::from).to_vec(), duration);
 }
 
@@ -1305,9 +1305,9 @@ mod tests {
             export_wav(&mut s, &take, &to.join("export.wav"));
             assert_eq!(
                 (s.handoff.saving(), said(&s).len()),
-                if crate::flavour::APP_STORE { (true, 0) } else { (false, 1) }
+                if crate::flavor::APP_STORE { (true, 0) } else { (false, 1) }
             );
-            if crate::flavour::APP_STORE {
+            if crate::flavor::APP_STORE {
                 answers.recv().unwrap()(&mut s);
             }
             assert_eq!((names(&to), said(&s).len()), (vec!["export.wav".to_owned()], 1));
@@ -1328,7 +1328,7 @@ mod tests {
                 let mut s = AppState::default();
                 export_wav(&mut s, &take, &to.join("new.wav"));
                 export_wav(&mut s, &take, &to.join("export.wav"));
-                if crate::flavour::APP_STORE {
+                if crate::flavor::APP_STORE {
                     // The sandbox lets the app write only the file the user named, so it is written in place.
                     assert_eq!(said(&s)[0], t("paths.save_denied"));
                     assert_eq!(fs::read(to.join("export.wav")).unwrap(), b"RIFF take");

@@ -1,5 +1,5 @@
 use super::components::{Button, Tone, badge, icons};
-use super::licence::{self, Item};
+use super::license::{self, Item};
 use super::setuprun::{self, Component, SPEECH_MODELS};
 use super::shell::{self, EngineStatus};
 use super::theme::{Palette, radius, ty};
@@ -109,7 +109,7 @@ fn saving(s: &AppState) -> bool {
         || super::trash::busy(s)
 }
 
-/// `id` is the last voice model, and someone with a licence can do without one: the cloud makes speech.
+/// `id` is the last voice model, and someone with a license can do without one: the cloud makes speech.
 pub(super) fn may_go_without(s: &AppState, id: &str) -> bool {
     let is_only = SPEECH_MODELS.iter().all(|m| (*m == id) == (status(s, m) == Status::On));
     is_only && super::cloud::is_shown(s)
@@ -223,7 +223,7 @@ pub fn section(s: &AppState, p: Palette) -> El {
         body = body.child(module_row(s, p, c));
     }
     // The App Store build carries its engine inside the signed app.
-    body.children((!crate::flavour::APP_STORE).then(|| repair_row(s, p)))
+    body.children((!crate::flavor::APP_STORE).then(|| repair_row(s, p)))
 }
 
 fn repair_row(s: &AppState, p: Palette) -> El {
@@ -272,9 +272,9 @@ fn offered(s: &AppState, id: &str) -> bool {
     id != "better_noise_removal" || super::onboarding::backend(s) != Some("cpu")
 }
 
-/// Why a part is greyed.
+/// Why a part is grayed.
 fn module_why(s: &AppState, id: &str) -> Option<String> {
-    licence::personal_only(s, Item::Module(id)).or_else(|| voicemodels::why_not_installed(s, id))
+    license::personal_only(s, Item::Module(id)).or_else(|| voicemodels::why_not_installed(s, id))
 }
 
 fn module_row(s: &AppState, p: Palette, c: &'static Component) -> El {
@@ -282,7 +282,7 @@ fn module_row(s: &AppState, p: Palette, c: &'static Component) -> El {
     let state = status(s, id);
     let blocked = busy_reason(s).is_some();
     let why = module_why(s, id);
-    let same_use = |m: &str| why.is_some() || licence::personal_only(s, Item::Module(m)).is_none();
+    let same_use = |m: &str| why.is_some() || license::personal_only(s, Item::Module(m)).is_none();
     let last_model = SPEECH_MODELS.contains(&id)
         && state == Status::On
         && SPEECH_MODELS.iter().filter(|m| same_use(m) && status(s, m) == Status::On).count() == 1;
@@ -316,7 +316,7 @@ fn module_row(s: &AppState, p: Palette, c: &'static Component) -> El {
         .children(last_model.then(|| text(last_said()).font(ty::CAPTION).color(p.text_faint).wrap()));
     if let Some(why) = &why {
         info = info
-            .key(format!("module-greyed-{id}"))
+            .key(format!("module-grayed-{id}"))
             .role("group")
             .label(c.label())
             .aria_disabled(true)
@@ -458,7 +458,7 @@ mod tests {
 
     #[cfg(not(feature = "appstore"))]
     #[test]
-    fn the_last_voice_model_goes_only_with_a_licence_for_the_cloud() {
+    fn the_last_voice_model_goes_only_with_a_license_for_the_cloud() {
         let last = |change: fn(&mut AppState)| {
             let mut s = AppState::default();
             super::super::settings::scene_modules(&mut s);
@@ -478,7 +478,7 @@ mod tests {
         };
         use super::super::cloud;
         assert!(last(cloud::demo));
-        assert!(!last(cloud::demo_open), "no licence");
+        assert!(!last(cloud::demo_open), "no license");
         assert!(!last(|s| {
             cloud::demo(s);
             cloud::demo_closed(s);
@@ -506,7 +506,7 @@ mod tests {
             let keys: Vec<_> = rt.elements().into_iter().filter_map(|e| e.key).collect();
             let has = |key: &str| keys.iter().any(|k| k == key);
             let why = module_why(&rt.state, "zonos_small");
-            assert_eq!(why.is_some(), has("module-greyed-zonos_small"));
+            assert_eq!(why.is_some(), has("module-grayed-zonos_small"));
             (has("module-install-zonos_small"), has("module-remove-zonos_small"), why)
         };
         let why = "Needs Linux and a very large graphics card.";

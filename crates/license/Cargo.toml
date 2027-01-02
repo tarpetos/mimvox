@@ -1,5 +1,5 @@
 [package]
-name = "mimvox-licence"
+name = "mimvox-license"
 version = "0.15.0"
 edition = "2024"
 license = "PolyForm-Noncommercial-1.0.0"
@@ -9,7 +9,7 @@ publish = false
 default = ["client"]
 client = ["dep:reqwest"]
 sign = []
-licence-dev = []
+license-dev = []
 
 [dependencies]
 serde.workspace = true
@@ -20,7 +20,7 @@ ed25519-dalek = "3.0.0"
 reqwest = { version = "0.12.28", optional = true, default-features = false, features = ["rustls-tls-native-roots", "blocking", "system-proxy"] }
 
 [dev-dependencies]
-mimvox-licence = { path = ".", default-features = false, features = ["sign"] }
+mimvox-license = { path = ".", default-features = false, features = ["sign"] }
 axum = "0.8.9"
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "time"] }
 tempfile = "3"
@@ -28,4 +28,4 @@ sha2 = "0.11"
 
 [[example]]
 name = "dev_server"
-required-features = ["sign", "licence-dev"]
+required-features = ["sign", "license-dev"]

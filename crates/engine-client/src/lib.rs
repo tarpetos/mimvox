@@ -405,7 +405,7 @@ fn wait_for_data_dir(data_dir: &FullPath) -> anyhow::Result<Option<File>> {
 pub struct SpawnOptions {
     /// Unix: a process group of its own, so a terminal's Ctrl+C reaches only the client, which then shuts it down.
     pub own_process_group: bool,
-    /// Commercial mode, with the number of its licence (1 to 1,048,575); None: Personal.
+    /// Commercial mode, with the number of its license (1 to 1,048,575); None: Personal.
     pub commercial: Option<u32>,
     /// Whoever installed the sources also compiled them in place: Python reads that bytecode and writes none.
     pub compiled_sources: bool,
@@ -422,7 +422,7 @@ pub struct EngineClient {
     child: Arc<Mutex<Child>>,
     stdin: Mutex<Option<ChildStdin>>,
     sink: EngineSink,
-    /// Signalled by the stdout reader once the process has exited (after stdout closed).
+    /// Signaled by the stdout reader once the process has exited (after stdout closed).
     exited: Mutex<Receiver<()>>,
     next_id: AtomicU64,
     stderr_tail: StderrTail,
@@ -1019,7 +1019,7 @@ while not (data / "release").exists():
     }
 
     #[test]
-    fn the_licence_number_is_an_argument_of_serve() {
+    fn the_license_number_is_an_argument_of_serve() {
         const TELLS_ITS_ARGUMENTS: &str = r#"import json, pathlib, sys
 data = pathlib.Path(sys.argv[sys.argv.index("--data-dir") + 1])
 (data / "args.part").write_text(json.dumps(sys.argv[1:]))

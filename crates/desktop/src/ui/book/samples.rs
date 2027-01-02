@@ -34,7 +34,7 @@ pub(super) struct Run {
     params: Value,
     pub tries: u8,
     started: f64,
-    cancelling: bool,
+    canceling: bool,
 }
 
 /// A take that is being added to Your voices.
@@ -50,7 +50,7 @@ pub(super) struct Adopting {
 #[cfg(test)]
 impl Run {
     pub fn demo(req: u64) -> Self {
-        Run { req, params: json!({}), tries: 1, started: 0.0, cancelling: false }
+        Run { req, params: json!({}), tries: 1, started: 0.0, canceling: false }
     }
 }
 
@@ -219,16 +219,16 @@ fn begin(s: &mut AppState, item: &queue::Item) -> bool {
         params["description"] = json!(description(found.as_ref(), role, notes.gender.as_deref()));
     }
     let Some(req) = shell::request(s, MAKE, params.clone()) else { return false };
-    s.book.sampling = Some(Run { req, params, tries: 1, started: shell::clock_now(s), cancelling: false });
+    s.book.sampling = Some(Run { req, params, tries: 1, started: shell::clock_now(s), canceling: false });
     true
 }
 
 fn cancel(s: &mut AppState) {
-    if s.book.sampling.as_ref().is_some_and(|run| !run.cancelling)
+    if s.book.sampling.as_ref().is_some_and(|run| !run.canceling)
         && shell::request(s, "voices.design_cancel", json!({})).is_some()
         && let Some(run) = &mut s.book.sampling
     {
-        run.cancelling = true;
+        run.canceling = true;
     }
 }
 
@@ -240,14 +240,14 @@ pub(super) fn answered(s: &mut AppState, result: &Result<Value, protocol::Engine
     let (Some(run), Some(item)) = (s.book.sampling.take(), running(s)) else { return };
     let take = match result {
         Ok(take) => take,
-        Err(_) if run.cancelling => return s.queue.stopped(item.id),
+        Err(_) if run.canceling => return s.queue.stopped(item.id),
         Err(e) => {
             jobs::not_made(s, item.id, e, friendly(e));
             return;
         }
     };
     if take["clear"] == false {
-        if run.cancelling {
+        if run.canceling {
             return s.queue.stopped(item.id);
         }
         if run.tries >= UNCLEAR_TRIES {
@@ -350,9 +350,9 @@ pub(super) fn engine_gone(s: &mut AppState) {
     for lost in std::mem::take(&mut s.book.adopting) {
         s.queue.job_lost(lost.item, lost.params, t("book.no_new_voice"));
     }
-    let cancelling = s.book.sampling.take().is_some_and(|run| run.cancelling);
+    let canceling = s.book.sampling.take().is_some_and(|run| run.canceling);
     if let Some(item) = running(s) {
-        if cancelling {
+        if canceling {
             s.queue.stopped(item.id);
         } else {
             s.queue.interrupted(item.id, t("queue.engine_stopped"));
@@ -365,9 +365,9 @@ fn left(s: &AppState, item: &queue::Item) -> (Option<Rate>, f32) {
 }
 
 fn queue_row(s: &AppState, p: Palette, item: &queue::Item) -> Row {
-    let cancelling = s.book.sampling.as_ref().is_some_and(|run| run.cancelling);
+    let canceling = s.book.sampling.as_ref().is_some_and(|run| run.canceling);
     let state = match item.status {
-        Status::Running if cancelling => Some(t("book.find_cancelling")),
+        Status::Running if canceling => Some(t("book.find_canceling")),
         Status::Running => Some(t("book.generating")),
         Status::Stopped => Some(t("queue.stopped")),
         Status::Done => made_in(item, fmt_len),

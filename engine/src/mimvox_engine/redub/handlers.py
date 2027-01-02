@@ -19,7 +19,7 @@ from .. import (
     backends,
     config,
     dubmix,
-    licence,
+    licensing,
     media,
     normox,
     pathcheck,
@@ -91,8 +91,8 @@ def _reg_job(
             if not speech_job:
                 await speech.yield_gpu()
             await fn(job, finish)
-        except (asyncio.CancelledError, transcribe.Cancelled):
-            finish(error_event, {"code": "cancelled", "message": t("redub.cancelled")})
+        except (asyncio.CancelledError, transcribe.Canceled):
+            finish(error_event, {"code": "cancelled", "message": t("redub.canceled")})
         except speech.SpeechError as exc:
             finish(error_event, exc.engine_error().payload())
         except Exception as exc:
@@ -228,7 +228,7 @@ async def _prepare(ctx: Context, data: config.DataDir, path: Path, separate: boo
             try:
                 stems = await video.separate(ctx, data, path, background=True)
                 out.update(separated=True, separation_s=stems.total_s, separation_device=stems.device)
-            except speech.Cancelled:
+            except speech.Canceled:
                 out.update(separated=False, separation_note=t("redub.separation_gave_way"))
             except speech.SpeechError as exc:
                 log.warning("preload separation failed: %s", exc.message)
@@ -238,7 +238,7 @@ async def _prepare(ctx: Context, data: config.DataDir, path: Path, separate: boo
             out.update(device=res.get("device"), model=res.get("model"))
         out["elapsed_s"] = round(time.time() - t0, 2)
         ctx.emit("redub.prepared", out)
-    except speech.Cancelled:
+    except speech.Canceled:
         ctx.emit("redub.prepared", {**out, "ok": False, "message": t("redub.prepare_gave_way")})
     except Exception as exc:
         log.warning("prepare failed: %s", exc)
@@ -619,7 +619,7 @@ async def _voice(ctx: Context, data: config.DataDir, params: dict[str, Any]) -> 
 @method("redub.dub")
 async def redub_dub(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     path = await aio.run_io(_path, params)
-    await aio.run_io(licence.check_file, path)
+    await aio.run_io(licensing.check_file, path)
     data = config.data_dir(ctx)
     lang = _language(params, "source_language")
     _check_card()
@@ -777,7 +777,7 @@ async def redub_dub(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
 @method("redub.render")
 async def redub_render(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     path = await aio.run_io(_path, params)
-    await aio.run_io(licence.check_file, path)
+    await aio.run_io(licensing.check_file, path)
     data = config.data_dir(ctx)
     mode = params.get("mode")
     if mode == "subtitles":
@@ -956,8 +956,8 @@ async def _subtitles_only(ctx: Context, data: config.DataDir, path: Path, params
     duration_s = float(info["duration_s"])
     spans = [] if is_video else videoexport.schedule(len(images), starts, duration_s)
     shown: list[Path | None] = [] if is_video else list(images)
-    tag = await aio.run_io(media.ai_comment, path)  # the source's own: its speech keeps the licence it was made under
-    made_under = au.tag_licences(tag)
+    tag = await aio.run_io(media.ai_comment, path)  # the source's own: its speech keeps the license it was made under
+    made_under = au.tag_licenses(tag)
 
     async def work(job: str, finish: Any) -> None:
         t0 = time.time()
@@ -1010,7 +1010,7 @@ async def _subtitles_only(ctx: Context, data: config.DataDir, path: Path, params
                 "video_path": dest,
                 "segments": results.segments(lines),
                 "ai_generated": tag is not None,
-                "licence": licence.read_label(made_under),
+                "licence": licensing.read_label(made_under),
             }
             await aio.finish_or_stop(aio.run_io(results.record, saved, about))
             done = {

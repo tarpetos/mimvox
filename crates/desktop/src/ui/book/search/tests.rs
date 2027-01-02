@@ -365,7 +365,7 @@ fn the_queue_starts_nothing_while_the_kept_speakers_are_fetched() {
 }
 
 #[test]
-fn a_search_cancelled_before_the_engine_refused_it_is_not_made_later() {
+fn a_search_canceled_before_the_engine_refused_it_is_not_made_later() {
     let not_ready =
         |reason: &str| EngineError { reason: Some(reason.into()), ..EngineError::new("not_ready", "Later.") };
     for e in [EngineError::new("busy", "x"), not_ready("loading"), not_ready("paused")] {

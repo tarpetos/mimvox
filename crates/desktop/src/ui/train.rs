@@ -18,7 +18,7 @@ use crate::ui::voices::{
     kit::{self, BtnKind},
 };
 use crate::ui::{cloud, errors, queue, shell, speed};
-use mimvox_licence::cloud::train_units;
+use mimvox_license::cloud::train_units;
 
 pub(in crate::ui) mod to_cloud;
 pub(in crate::ui) mod turn;
@@ -414,8 +414,8 @@ fn cloud_job(s: &AppState) -> Result<(Order, queue::New, pack::Draft), String> {
         return Err(t("cloud.training_module"));
     }
     let voice = voices::active_voice_info(s).ok_or_else(|| t("speak.add_voice_first"))?;
-    if super::speak::active_is_greyed(s) {
-        return Err(t("licence.choose_voice"));
+    if super::speak::active_is_grayed(s) {
+        return Err(t("license.choose_voice"));
     }
     if turn::paused_of(s, voice).is_some() {
         return Err(tf("cloud.training_paused", &[("button", &t("train.discard"))]));
@@ -496,7 +496,7 @@ pub fn where_overlay(s: &AppState, p: Palette) -> Option<El> {
     }
     let starts_here = super::setuprun::has(s, "training")
         && voices::active_voice_info(s)
-            .is_some_and(|voice| turn::paused_of(s, voice).is_none() && !super::speak::active_is_greyed(s));
+            .is_some_and(|voice| turn::paused_of(s, voice).is_none() && !super::speak::active_is_grayed(s));
     let here = epochs_shown(&s.train).filter(|_| starts_here).and_then(|epochs| here_s(s, epochs));
     let here = here.and_then(|seconds| speed::time_for(&[(Some(speed::Rate::Measured(1.0)), seconds)]));
     s.train.chooser.menu(s, p, order(s).as_ref(), here)
@@ -556,7 +556,7 @@ fn measured(s: &mut AppState, turn: u64, recordings: Recordings) {
 fn start(s: &mut AppState) {
     let is_making = matches!(shown_phase(s), Phase::Starting | Phase::Running);
     let Some(pressed) = chooser::pressed(s, chooser, is_making) else { return };
-    if super::licence::asks_origin_of_active(s) {
+    if super::license::asks_origin_of_active(s) {
         return;
     }
     let order = order(s);
@@ -594,7 +594,7 @@ fn discard(s: &mut AppState, voice: &str) {
 fn cancel(s: &mut AppState) {
     s.train.confirm_cancel = false;
     s.train.stopping = true;
-    s.train.note = Some(Said::key("train.cancelling"));
+    s.train.note = Some(Said::key("train.canceling"));
     if let Some(job) = s.train.job.clone() {
         send(s, Tag::Cancel, "train.cancel", json!({ "job": job }));
     }
@@ -766,7 +766,7 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
                     tr.close = CloseDialog::Hidden;
                     if code == "cancelled" {
                         finish_run(tr, Phase::Idle);
-                        tr.note = Some(Said::key("train.cancelled"));
+                        tr.note = Some(Said::key("train.canceled"));
                         turn::stopped(s);
                     } else {
                         finish_run(tr, Phase::Failed(message.clone()));
@@ -859,8 +859,8 @@ pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
         Phase::Idle => {
             if name.is_none() {
                 body = body.child(no_voice(&p)).children(place(s, &p));
-            } else if super::speak::active_is_greyed(s) {
-                let why = kit::notice(&p, Tone::Warning, &t("licence.choose_voice"));
+            } else if super::speak::active_is_grayed(s) {
+                let why = kit::notice(&p, Tone::Warning, &t("license.choose_voice"));
                 body = body.child(why).children(place(s, &p));
             } else if let Some(item) = waits {
                 body = body.child(turn::waiting_view(s, &p, item, name_or));
@@ -1684,7 +1684,7 @@ mod away_tests {
     use super::*;
     use crate::i18n::{Lang, set_for_thread};
     use crate::ui::cloud::chooser::tests::{ORDER_CHANGED, says_why};
-    use crate::ui::licence;
+    use crate::ui::license;
     use crate::ui::queue::store::Folder;
     use rune::runtime::{Env, Runtime};
 
@@ -1788,7 +1788,7 @@ mod away_tests {
         let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
         let before = shown(&window(today()));
         assert!(before.len() > 30);
-        for close in [cloud::demo_closed as fn(&mut AppState), licence::demo_none] {
+        for close in [cloud::demo_closed as fn(&mut AppState), license::demo_none] {
             let mut s = ready();
             close(&mut s);
             // The mode shows in the title bar.
@@ -1849,9 +1849,9 @@ mod away_tests {
         const MEASURING: &str = "The recordings are being measured…";
         let cases: [(Change, &str, Change); 13] = [
             (
-                |s| licence::demo(s, true, false),
+                |s| license::demo(s, true, false),
                 "The cloud works in Commercial mode only.",
-                |s| licence::demo(s, true, true),
+                |s| license::demo(s, true, true),
             ),
             (
                 |s| s.shell.components = Some(vec![]),
@@ -2269,10 +2269,10 @@ mod away_tests {
         let mut s = ready();
         s.shell.data_dir = folder.dir();
         s.train.recordings = None;
-        licence::demo(&mut s, true, false);
+        license::demo(&mut s, true, false);
         settle(&mut s);
         assert_eq!(s.train.recordings, None);
-        licence::demo(&mut s, true, true);
+        license::demo(&mut s, true, true);
         settle(&mut s);
         assert_eq!(s.train.recordings.unwrap().ms, 180_000, "Commercial mode came on after the summary");
     }

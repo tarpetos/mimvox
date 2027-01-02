@@ -4,6 +4,9 @@
 
 * **O tamanho certo no XFCE:** em uma área de trabalho XFCE com a escala das janelas em 2x, como em uma tela 4K, o
   Mimvox aparecia com metade do tamanho. Agora ele segue essa configuração.
+* **Ortografia americana:** os textos em inglês do aplicativo, dos guias e do site agora usam somente o inglês
+  americano. O comando que carrega uma licença em um servidor agora é `mimvox-server license`; a grafia antiga continua
+  funcionando.
 
 ## 0.15.0
 

@@ -3,7 +3,7 @@ use clap::Args;
 use mimvox_api::Hub;
 use mimvox_engine_client::EngineConfig;
 use mimvox_engine_client::path::FullPath;
-use mimvox_licence::Mode;
+use mimvox_license::Mode;
 use mimvox_receivers::firewall::{self, Firewall};
 use mimvox_receivers::receiver::{Failure, Listen, Receiver, Status, computer_name, own_addresses};
 use mimvox_receivers::through::{self, Standing};
@@ -36,7 +36,7 @@ pub async fn run(options: &Options, data_dir: FullPath) -> anyhow::Result<()> {
     }
     let (hub, exits) = Hub::new();
     // Before the code is touched: the engine's lock says whether another Mimvox uses this data folder. A computer that
-    // helps needs no licence: the host has it, and says of each block what it must obey.
+    // helps needs no license: the host has it, and says of each block what it must obey.
     let starting = engine::start(&cfg, &hub, Mode::Personal)?;
     tokio::spawn(log_engine(hub.clone(), data_dir.clone()));
     let stop = CancellationToken::new();

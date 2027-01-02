@@ -20,7 +20,7 @@ from . import (
     backends,
     components,
     config,
-    licence,
+    licensing,
     marks,
     media,
     normox,
@@ -308,7 +308,7 @@ def segment_text(
                 merged[-1] += " " + p
             else:
                 merged.append(p)
-        # stubs: join them to a neighbour when the pair still fits (a little over is fine), else re-cut the pair evenly
+        # stubs: join them to a neighbor when the pair still fits (a little over is fine), else re-cut the pair evenly
         i = 0
         while i < len(merged):
             if len(merged) > 1 and short(merged[i], limit):
@@ -528,7 +528,7 @@ def _no_model(lang: str) -> EngineError:
 
 def check_model_allowed(params: dict[str, Any]) -> None:
     """The models ``speech_language`` refuses in Commercial mode, for work that needs none loaded."""
-    if not licence.commercial():
+    if not licensing.commercial():
         return
     model, lang = params.get("model") or "auto", str(params.get("language") or "en").lower()
     if model != "auto":
@@ -945,7 +945,7 @@ async def _generate(
             first_chunk_at[0] if first_chunk_at else -1,
         )
     except asyncio.CancelledError:
-        finish("tts.error", {"code": "cancelled", "message": t("tts.cancelled")})
+        finish("tts.error", {"code": "cancelled", "message": t("tts.canceled")})
     except Exception as exc:
         finish("tts.error", failure(exc, t("tts.failed")))
     finally:
@@ -1154,7 +1154,7 @@ async def _warm(
             },
         )
     except asyncio.CancelledError:
-        ctx.emit("voice.warm", {"id": vid, "ok": False, "message": t("tts.warm_cancelled")})
+        ctx.emit("voice.warm", {"id": vid, "ok": False, "message": t("tts.warm_canceled")})
     except Exception as exc:
         log.warning("warm-up of voice %s failed: %s", vid, exc)
         ctx.emit("voice.warm", {"id": vid, "ok": False, **failure(exc, t("tts.warm_failed"))})

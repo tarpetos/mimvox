@@ -271,8 +271,8 @@ def notices(prefix: Path, name: str) -> None:
         target = OUT / "NOTICES" / name / f"{dist}-{version}"
         target.mkdir(parents=True, exist_ok=True)
         meta = (info / "METADATA").read_text(encoding="utf-8", errors="replace")
-        licence = re.findall(r"^(?:License(?:-Expression)?|Classifier: License ::.*): ?(.*)$", meta, re.MULTILINE)
-        (target / "METADATA-licence.txt").write_text("\n".join(licence) + "\n", encoding="utf-8")
+        terms = re.findall(r"^(?:License(?:-Expression)?|Classifier: License ::.*): ?(.*)$", meta, re.MULTILINE)
+        (target / "METADATA-license.txt").write_text("\n".join(terms) + "\n", encoding="utf-8")
         for f in files:
             shutil.copy2(f, target / f.name)
 

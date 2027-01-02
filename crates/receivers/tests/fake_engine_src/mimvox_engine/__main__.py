@@ -1,5 +1,5 @@
 """An engine that makes blocks without a model: the result is the reference clip and the text behind it. A text of
-``wait`` is answered only once it is cancelled, ``load`` too, with the model loaded, ``crash`` ends the engine.
+``wait`` is answered only once it is canceled, ``load`` too, with the model loaded, ``crash`` ends the engine.
 ``<data>/asked`` has every request."""
 
 import json

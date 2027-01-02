@@ -13,7 +13,7 @@ use super::cloud::chooser::Chooser;
 use super::components::Tone;
 use super::shell::{self, EngineStatus};
 use super::{
-    api, away, book, cloud, events, history, licence, modules, playbar, receiver, redub, setuprun, speak, train,
+    api, away, book, cloud, events, history, license, modules, playbar, receiver, redub, setuprun, speak, train,
     voicemodels,
 };
 use crate::engine::EngineMsg;
@@ -115,13 +115,13 @@ pub struct Away {
     /// The results the job makes, each a sound with its sidecar.
     #[serde(default)]
     pub parts: u32,
-    /// The id of the licence that pays for the job.
-    #[serde(default)]
-    pub licence: Option<String>,
-    /// The job is to be cancelled, until the server has taken that.
-    #[serde(default)]
-    pub cancelling: bool,
-    /// Why the app itself gives the job up: the item fails with it once the job is cancelled.
+    /// The id of the license that pays for the job.
+    #[serde(rename = "licence", default)]
+    pub license: Option<String>,
+    /// The job is to be canceled, until the server has taken that.
+    #[serde(rename = "cancelling", default)]
+    pub canceling: bool,
+    /// Why the app itself gives the job up: the item fails with it once the job is canceled.
     #[serde(default)]
     pub fault: Option<String>,
     /// The item has ended and the server does not know yet that its files can go.
@@ -783,7 +783,7 @@ impl QueueState {
         self.wait_at_the_end(id, |i| i.away.is_none());
     }
 
-    /// A cloud item that failed or was cancelled becomes a waiting item made here.
+    /// A cloud item that failed or was canceled becomes a waiting item made here.
     pub fn make_here(&mut self, id: u64) {
         self.wait_at_the_end(id, Item::may_be_made_here);
     }
@@ -820,7 +820,7 @@ impl QueueState {
 
     /// Nothing was made of the row that was sent. It is what it was, or a new row of a text that was sent from Speak,
     /// but does not wait: only a press starts it here.
-    /// `unsent` says why the cloud did not take it; without one the user cancelled it.
+    /// `unsent` says why the cloud did not take it; without one the user canceled it.
     pub(super) fn comes_back(&mut self, id: u64, unsent: Option<String>) {
         let mut paused_here = false;
         self.change(id, |i| {
@@ -1211,11 +1211,11 @@ pub(super) fn say_added(s: &mut AppState) {
     shell::toast(s, Tone::Neutral, said);
 }
 
-/// What was added in Commercial mode is not made as personal because the licence is gone: it waits for the licence.
-pub(super) fn waits_for_licence(s: &AppState, item: &Item) -> bool {
+/// What was added in Commercial mode is not made as personal because the license is gone: it waits for the license.
+pub(super) fn waits_for_license(s: &AppState, item: &Item) -> bool {
     let its_own = |i: &Item| {
         let method = i.job.as_ref().map_or("tts.generate", |job| job.method);
-        i.commercial && (i.kind == Kind::Book || mimvox_api::needs_licence(method, &i.params))
+        i.commercial && (i.kind == Kind::Book || mimvox_api::needs_license(method, &i.params))
     };
     // A book is not read before its voices are made.
     let voices = || item.book.iter().filter(|b| !b.begun).flat_map(|b| b.awaits.values());
@@ -1225,7 +1225,7 @@ pub(super) fn waits_for_licence(s: &AppState, item: &Item) -> bool {
             .filter_map(|v| s.queue.get(v.item))
             .any(|i| !i.status.finished() && its_own(i))
     };
-    item.status == Status::Waiting && licence::is_lost(s) && (its_own(item) || voice_waits())
+    item.status == Status::Waiting && license::is_lost(s) && (its_own(item) || voice_waits())
 }
 
 /// Why this computer cannot make the item: its model is not installed.
@@ -1238,12 +1238,12 @@ pub(super) fn lacks_model(s: &AppState, item: &Item) -> Option<String> {
 
 /// The item waits for something that no turn brings, and holds nothing up.
 fn is_held(s: &AppState, item: &Item) -> bool {
-    item.status == Status::Waiting && (waits_for_licence(s, item) || lacks_model(s, item).is_some())
+    item.status == Status::Waiting && (waits_for_license(s, item) || lacks_model(s, item).is_some())
 }
 
-/// Whether anything in the queue, of the app or of the API, waits for the licence.
-pub(super) fn has_licence_waits(s: &AppState) -> bool {
-    s.queue.items.iter().any(|i| waits_for_licence(s, i)) || s.api.line.iter().any(|i| i.waits_for_licence)
+/// Whether anything in the queue, of the app or of the API, waits for the license.
+pub(super) fn has_license_waits(s: &AppState) -> bool {
+    s.queue.items.iter().any(|i| waits_for_license(s, i)) || s.api.line.iter().any(|i| i.waits_for_license)
 }
 
 /// The app's item that is made next.
@@ -1374,7 +1374,7 @@ pub(super) fn open(s: &AppState) -> usize {
     s.queue.open() + line_running(s).count() + s.api.line.iter().filter(|i| i.state == LineState::Waiting).count()
 }
 
-/// As [`open`], without what the cloud makes and what waits for it, for the licence or for a model.
+/// As [`open`], without what the cloud makes and what waits for it, for the license or for a model.
 fn to_make(s: &AppState) -> usize {
     let own = s.queue.items.iter().filter(|i| is_held(s, i)).count();
     open(s) - s.queue.away_open().count() - own - s.api.line.iter().filter(|i| i.is_held()).count()
@@ -1440,7 +1440,7 @@ fn line_goes_first(s: &AppState) -> bool {
 /// The line starts nothing. It goes on by itself between two jobs, so what waits for a free engine would wait for all
 /// of them.
 pub(super) fn holds_line(s: &AppState) -> bool {
-    s.queue.paused || receiver::on(s) || licence::waits_for_the_engine(s) || setuprun::restart_waits(s)
+    s.queue.paused || receiver::on(s) || license::waits_for_the_engine(s) || setuprun::restart_waits(s)
 }
 
 pub fn pump(s: &mut AppState) -> bool {
@@ -1511,7 +1511,7 @@ pub fn settle(s: &mut AppState) -> bool {
     }
     let mut read = !s.shell.scripted() && s.queue.follow(&s.shell.data_dir, store::path);
     read |= train::turn::listed(s);
-    s.queue.commercial = !licence::makes_personal(s);
+    s.queue.commercial = !license::makes_personal(s);
     if s.queue.ask_at.is_some_and(|at| at <= s.shell.now) {
         s.queue.refused = false;
     }
@@ -1519,7 +1519,7 @@ pub fn settle(s: &mut AppState) -> bool {
     let books = s.queue.away_books();
     api::tell_line(
         s,
-        api::Told { waits_since: takes_turn_since(s), held: holds_line(s), mode: licence::for_line(s), books },
+        api::Told { waits_since: takes_turn_since(s), held: holds_line(s), mode: license::for_line(s), books },
     );
     // After it: a paused queue holds what was saved too.
     read |= api::keep_line(s);
@@ -1613,8 +1613,8 @@ pub(super) mod tests {
             model: "zonos".into(),
             rev: 1,
             parts: 1,
-            licence: None,
-            cancelling: false,
+            license: None,
+            canceling: false,
             fault: None,
             unreported: false,
             chapters: None,
@@ -1916,13 +1916,13 @@ pub(super) mod tests {
         let mut q = QueueState::default();
         let paid = q.add(self::away(Kind::Speak, "paid"), 0.0);
         q.failed(paid, "no".into());
-        let cancelled = q.add(self::away(Kind::Speak, "cancelled"), 0.0);
-        q.stopped(cancelled);
+        let canceled = q.add(self::away(Kind::Speak, "cancelled"), 0.0);
+        q.stopped(canceled);
         for n in 0..KEEP_FINISHED + 2 {
             let id = q.add(new("x"), n as f64);
             q.stopped(id);
         }
-        assert_eq!((q.items.len(), q.items[0].id, q.items[1].id), (KEEP_FINISHED, paid, cancelled));
+        assert_eq!((q.items.len(), q.items[0].id, q.items[1].id), (KEEP_FINISHED, paid, canceled));
     }
 
     #[test]
@@ -2339,25 +2339,25 @@ mod run_tests {
         assert_eq!(s.queue.running(), Some(ids[0]));
     }
 
-    /// Items added in Commercial mode, whose licence was lost since.
+    /// Items added in Commercial mode, whose license was lost since.
     fn lost(own: &[f64], line: &[f64]) -> (AppState, Vec<u64>) {
         let (mut s, _) = with_line(&[], line);
-        licence::demo(&mut s, true, true);
+        license::demo(&mut s, true, true);
         s.queue.paused = true;
         settle(&mut s);
         let ids = own.iter().map(|added| s.queue.add(new("paid"), *added)).collect();
-        licence::demo_lost(&mut s);
+        license::demo_lost(&mut s);
         settle(&mut s);
         s.queue.paused = false;
         (s, ids)
     }
 
     #[test]
-    fn what_waits_for_the_licence_holds_nothing_up() {
+    fn what_waits_for_the_license_holds_nothing_up() {
         crate::i18n::set_for_thread(crate::i18n::Lang::En);
         let (mut s, ids) = lost(&[1.0, 2.0], &[]);
         assert!(!pump(&mut s) && asked(&s).is_empty());
-        assert_eq!((open(&s), waits_turn(&s), waits_since(&s), has_licence_waits(&s)), (2, false, None, true));
+        assert_eq!((open(&s), waits_turn(&s), waits_since(&s), has_license_waits(&s)), (2, false, None, true));
         let own = add(&mut s, new("own"));
         assert!(s.shell.toasts.is_empty(), "it does not wait");
         s.api.line = vec![job(1, 3.0)];
@@ -2366,7 +2366,7 @@ mod run_tests {
         assert!(pump(&mut s) && s.queue.running() == Some(own));
         assert_eq!(asked(&s), [("tts.generate".to_owned(), json!({ "text": "own" }))]);
 
-        let why = t("queue.waits_licence");
+        let why = t("queue.waits_license");
         assert_eq!(view::where_it_waits(&s, ids[0]), format!("{} · {why}", t("book.in_queue")));
         s.queue.done(
             own,
@@ -2382,16 +2382,16 @@ mod run_tests {
         jobs::stop_or_remove(&mut s, ids[0]);
         assert!(s.queue.get(ids[0]).is_none());
         s.speak = Default::default();
-        licence::demo(&mut s, true, true);
-        assert!(pump(&mut s) && s.queue.running() == Some(ids[1]), "the licence is back");
+        license::demo(&mut s, true, true);
+        assert!(pump(&mut s) && s.queue.running() == Some(ids[1]), "the license is back");
     }
 
     #[test]
-    fn a_job_of_the_line_that_waits_for_the_licence_does_not_hold_the_app() {
+    fn a_job_of_the_line_that_waits_for_the_license_does_not_hold_the_app() {
         let (mut s, ids) = with_line(&[2.0], &[1.0]);
         assert!(!pump(&mut s));
-        s.api.line[0].waits_for_licence = true;
-        assert_eq!((api::line_waits_since(&s), has_licence_waits(&s)), (None, true));
+        s.api.line[0].waits_for_license = true;
+        assert_eq!((api::line_waits_since(&s), has_license_waits(&s)), (None, true));
         assert!(pump(&mut s) && s.queue.running() == Some(ids[0]));
     }
 
@@ -2402,7 +2402,7 @@ mod run_tests {
         s.api.line[0].method = "book.resume".into();
         assert!(!pump(&mut s));
         s.api.line[0].waits_for_cloud = true;
-        assert_eq!((to_make(&s), has_licence_waits(&s)), (1, false));
+        assert_eq!((to_make(&s), has_license_waits(&s)), (1, false));
         let said = view::api_row_says(&s, &s.api.line[0]);
         assert!(said.ends_with(&t("cloud.book_reads")), "{said}");
         assert!(pump(&mut s) && s.queue.running() == Some(ids[0]));
@@ -2421,7 +2421,7 @@ mod run_tests {
         assert!(commercial(&s, ids[0]) && !commercial(&s, personal));
         assert_eq!(next(&s), Some(personal));
         s.queue.failed(personal, "no".into());
-        licence::demo(&mut s, true, true);
+        license::demo(&mut s, true, true);
         s.queue.paused = true;
         settle(&mut s);
         retry(&mut s, personal);
@@ -2441,12 +2441,12 @@ mod run_tests {
     }
 
     #[test]
-    fn a_cloud_item_that_is_made_here_again_waits_for_the_licence() {
+    fn a_cloud_item_that_is_made_here_again_waits_for_the_license() {
         let (mut s, _) = lost(&[], &[]);
         for (kind, commercial) in [(Kind::Speak, true), (Kind::Speak, false)] {
             s.queue.commercial = commercial;
             let id = s.queue.add(away(kind, "cloud"), 1.0);
-            assert!(!waits_for_licence(&s, s.queue.get(id).unwrap()), "the server is making it");
+            assert!(!waits_for_license(&s, s.queue.get(id).unwrap()), "the server is making it");
             s.queue.commercial = false;
             s.queue.failed(id, "no".into());
             make_here(&mut s, id);
@@ -2456,7 +2456,7 @@ mod run_tests {
     }
 
     #[test]
-    fn work_that_makes_no_speech_goes_on_without_the_licence() {
+    fn work_that_makes_no_speech_goes_on_without_the_license() {
         let (mut s, _) = lost(&[], &[]);
         s.queue.commercial = true;
         let job = |kind, method, params| jobs::NewJob {
@@ -2483,7 +2483,7 @@ mod run_tests {
             (Kind::Role, "voices.design", json!({}), true),
         ] {
             let id = s.queue.add_job(job(kind, method, params), 1.0);
-            assert_eq!(waits_for_licence(&s, s.queue.get(id).unwrap()), waits, "{method}");
+            assert_eq!(waits_for_license(&s, s.queue.get(id).unwrap()), waits, "{method}");
         }
     }
 

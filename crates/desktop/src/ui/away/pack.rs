@@ -7,7 +7,7 @@ use crate::state::AppState;
 use crate::ui::errors;
 use crate::ui::queue::store::inside;
 use crate::ui::shell::{self, EngineStatus};
-use mimvox_licence::cloud::{Kind, Recipe, VoiceIn, media_units, text_units, train_units};
+use mimvox_license::cloud::{Kind, Recipe, VoiceIn, media_units, text_units, train_units};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::HashSet;

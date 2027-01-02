@@ -47,7 +47,7 @@ pub fn bring_in(
     then: impl FnOnce(&mut AppState, Vec<FullPath>) + Send + 'static,
 ) {
     let files = shell::openable(s, files);
-    if !crate::flavour::APP_STORE || files.is_empty() {
+    if !crate::flavor::APP_STORE || files.is_empty() {
         return then(s, files);
     }
     if s.handoff.copying.is_some() {
@@ -244,7 +244,7 @@ pub fn save(
     copy: impl FnOnce() -> io::Result<u64> + Send + 'static,
     then: impl FnOnce(&mut AppState, io::Result<u64>) + Send + 'static,
 ) {
-    if !crate::flavour::APP_STORE {
+    if !crate::flavor::APP_STORE {
         return then(s, copy());
     }
     save_beside(s, dest, copy, then);
@@ -307,7 +307,7 @@ pub struct Export {
 /// The App Store build's engine may write only in the data folder: it writes in `<data>/exports/<id>/`, and
 /// [`Export::finish`] copies the file to `dest`. The normal build writes at `dest` itself.
 pub fn export_to(data: &FullPath, dest: FullPath) -> io::Result<Export> {
-    if !crate::flavour::APP_STORE {
+    if !crate::flavor::APP_STORE {
         return Ok(Export { engine_path: dest.clone(), dest });
     }
     let name = dest.as_path().file_name().ok_or_else(|| io::Error::other("no file name"))?;
@@ -340,7 +340,7 @@ impl Export {
 /// The app's own copy of `from` to `dest`. In the App Store build straight into `dest`, without a `.part` beside it,
 /// and a copy that fails is removed. Without room for it nothing is written: `dest` may be a file of the user's.
 pub fn copy_out(from: &FullPath, dest: &FullPath) -> io::Result<u64> {
-    if !crate::flavour::APP_STORE {
+    if !crate::flavor::APP_STORE {
         return from.copy_whole(dest);
     }
     let size = from.metadata()?.len();
@@ -371,7 +371,7 @@ fn free(folder: &std::path::Path) -> Option<u64> {
 /// At start: nothing in `exports` is still wanted, and an import that no saved work names (a Redub session, a book
 /// draft, the queue, a photo list: the JSON files of the data folder and of `book-drafts`) is gone.
 pub fn clean_up(data: &FullPath) {
-    if !crate::flavour::APP_STORE {
+    if !crate::flavor::APP_STORE {
         return;
     }
     let _ = data.join(EXPORTS).remove_dir_all();
@@ -456,8 +456,8 @@ mod tests {
         let second = copy_in(std::slice::from_ref(&book), &inside, &AtomicBool::new(false), |_| {}).unwrap();
         assert_eq!(first, second, "its draft is kept under this path");
         assert_eq!(second[0].read_to_string().unwrap(), "one, corrected");
-        let cancelled = AtomicBool::new(true);
-        assert!(copy_in_by(&[book], &inside, &cancelled, |_| {}, |_, _| false).is_err());
+        let canceled = AtomicBool::new(true);
+        assert!(copy_in_by(&[book], &inside, &canceled, |_| {}, |_, _| false).is_err());
         assert!(second[0].is_file(), "a cancel leaves the copy that a draft uses");
     }
 
@@ -524,7 +524,7 @@ mod tests {
         let (data, out) = (folder("export-data"), folder("export-out"));
         let dest = out.child("take.mp3").unwrap();
         let export = export_to(&data, dest.clone()).unwrap();
-        if crate::flavour::APP_STORE {
+        if crate::flavor::APP_STORE {
             assert!(export.engine_path.as_path().starts_with(data.join(EXPORTS).as_path()));
             assert_eq!(export.engine_path.as_path().file_name(), dest.as_path().file_name());
         } else {
@@ -534,7 +534,7 @@ mod tests {
         assert_eq!(export.finish().unwrap(), 5);
         assert_eq!(names(&out), ["take.mp3"]);
         assert_eq!(dest.read_to_string().unwrap(), "sound");
-        if crate::flavour::APP_STORE {
+        if crate::flavor::APP_STORE {
             assert_eq!(names(&data.join(EXPORTS)), Vec::<String>::new());
         }
     }

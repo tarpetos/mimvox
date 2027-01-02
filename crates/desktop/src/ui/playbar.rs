@@ -538,7 +538,7 @@ fn begin_scrub(s: &mut AppState) {
     s.playbar.scrub = Some(was_playing);
 }
 
-/// `at` is `None` when the drag was cancelled.
+/// `at` is `None` when the drag was canceled.
 fn end_scrub(s: &mut AppState, at: Option<f32>) {
     let Some(was_playing) = s.playbar.scrub.take() else {
         if let Some(at) = at {
@@ -554,7 +554,7 @@ fn end_scrub(s: &mut AppState, at: Option<f32>) {
     }
 }
 
-/// The seek bar is dragged to `at` seconds (`None`: the drag was cancelled); the sound jumps once, to where it is let
+/// The seek bar is dragged to `at` seconds (`None`: the drag was canceled); the sound jumps once, to where it is let
 /// go (no "scrubbing" noise).
 pub(super) fn scrub(s: &mut AppState, at: Option<f32>, done: bool) {
     if done {
@@ -760,7 +760,7 @@ struct Heard {
     pos_s: f32,
     len_s: f32,
     at: std::time::Instant,
-    /// Changes when the position jumped (a seek, a start, a loop): the knob follows at once, backwards too.
+    /// Changes when the position jumped (a seek, a start, a loop): the knob follows at once, backward too.
     jump: u64,
 }
 
@@ -933,7 +933,7 @@ const BEHIND_S: f32 = 0.5;
 /// How fast the knob takes up the difference to the audio clock (time constant).
 const CATCH_S: f32 = 0.3;
 
-/// The knob's clock: it moves on by a monotonic clock, eases towards the audio clock and never goes back unless
+/// The knob's clock: it moves on by a monotonic clock, eases toward the audio clock and never goes back unless
 /// the position jumped, so late frames and uneven reports neither stop it nor make it hop.
 pub(super) struct Glide {
     shown_s: f32,
@@ -2024,7 +2024,7 @@ mod tests {
     }
 
     #[test]
-    fn a_seek_or_a_loop_moves_the_knob_at_once_backwards_too() {
+    fn a_seek_or_a_loop_moves_the_knob_at_once_backward_too() {
         let t0 = Instant::now();
         let mut glide = Glide::new();
         let now = t0 + secs(3.0);

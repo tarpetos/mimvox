@@ -202,11 +202,11 @@ fn every_page_of_a_failed_book_is_fetched() {
 }
 
 #[test]
-fn a_cancelled_book_keeps_what_was_made() {
+fn a_canceled_book_keeps_what_was_made() {
     let (mut t, id) = started("cancel", 5);
     hears(&mut t, with(State::Making, 2, &[0]));
     cancel(&mut t.s, id);
-    t.fake.views.borrow_mut().push_back(Ok(ended(State::Cancelled, 3, &[2])));
+    t.fake.views.borrow_mut().push_back(Ok(ended(State::Canceled, 3, &[2])));
     t.run(At::Word(id));
     t.steps();
     assert_eq!(t.error(id), (Status::Stopped, None));
@@ -264,7 +264,7 @@ fn one_damaged_chapter_neither_cancels_the_book_nor_holds_up_the_others() {
     t.fake.troubles.borrow_mut().push_back(Trouble::NotTheFile);
     t.run(At::Step(id));
     assert_eq!(t.away(id).held.as_deref(), Some("The result arrived damaged."));
-    assert_eq!((t.count("cancel"), t.away(id).cancelling, &t.away(id).fault), (0, false, &None));
+    assert_eq!((t.count("cancel"), t.away(id).canceling, &t.away(id).fault), (0, false, &None));
     t.later();
     ends_old_wait(&mut t);
     hears(&mut t, with(State::Making, 2, &[0, 2]));
@@ -291,7 +291,7 @@ fn a_chapter_that_the_store_does_not_give_never_cancels_the_book() {
                 ends_old_wait(&mut t);
             }
         }
-        assert_eq!((t.away(id).held.as_deref(), t.away(id).cancelling), (Some(said), false));
+        assert_eq!((t.away(id).held.as_deref(), t.away(id).canceling), (Some(said), false));
         t.later();
         if times > 1 {
             t.hears(Ok(vec![with(State::Making, 2, &[0])]));
@@ -366,7 +366,7 @@ fn one_bad_result_name_does_not_end_a_book() {
         view.results.insert(1, file("../out-0001.mp3", "elsewhere"));
         hears(&mut t, view);
         assert_eq!(chapters(&t), ["01 - Part 1.mp3", "02 - Part 2.mp3"]);
-        assert_eq!((t.count("cancel"), t.away(id).cancelling, &t.away(id).fault), (0, false, &None));
+        assert_eq!((t.count("cancel"), t.away(id).canceling, &t.away(id).fault), (0, false, &None));
         if state == State::Making {
             hears(&mut t, with(State::Done, 3, &[]));
         }
@@ -507,7 +507,7 @@ const ALL: [&str; 5] = ["01 - Part 1.mp3", "02 - Part 2.mp3", "03 - Part 3.mp3",
 
 #[test]
 fn a_rest_that_was_not_made_does_not_say_that_the_book_cost_nothing() {
-    for (at, state) in [State::Failed, State::Cancelled].into_iter().enumerate() {
+    for (at, state) in [State::Failed, State::Canceled].into_iter().enumerate() {
         let (mut t, id) = three_of_five(&format!("rest-free-{at}"));
         sends_rest(&mut t, id);
         takes_rest(&mut t, id);
@@ -589,7 +589,7 @@ fn a_rest_that_was_not_paid_can_be_sent_later() {
             t.steps();
         }),
         ("cancelled", |t, id| cancel(&mut t.s, id)),
-        ("cancelled-late", |t, id| {
+        ("canceled-late", |t, id| {
             cancel(&mut t.s, id);
             t.settle();
             t.pack(id);
@@ -656,7 +656,7 @@ fn a_book_has_a_rest_only_when_some_came_and_some_did_not() {
     is_told(&mut t, id);
     assert!(!has_rest(&t.s, t.item(id)), "nothing came: the Book tab sends it");
     let (mut t, id) = three_of_five("rest-closed");
-    licence::demo(&mut t.s, true, false);
+    license::demo(&mut t.s, true, false);
     assert!(!has_rest(&t.s, t.item(id)), "not in Personal mode");
 }
 
@@ -714,25 +714,25 @@ fn a_book_whose_chapters_all_arrived_is_done_wherever_the_user_put_them() {
     assert_eq!((t.error(id), t.away(id).unreported), ((Status::Done, None), true));
 }
 
-pub(super) fn licence_is(t: &mut Stage, id: &str) {
-    licence::demo_replaced(&mut t.s, id);
+pub(super) fn license_is(t: &mut Stage, id: &str) {
+    license::demo_replaced(&mut t.s, id);
     t.fake.disk.replace(id.into());
     t.settle();
 }
 
 #[test]
-fn a_book_of_another_licence_waits_for_it_and_then_fetches_its_chapters() {
+fn a_book_of_another_license_waits_for_it_and_then_fetches_its_chapters() {
     let (mut t, id) = started("foreign", 3);
     hears(&mut t, with(State::Making, 2, &[0]));
     ends_old_wait(&mut t);
     t.fake.waits.borrow_mut().push_back(Err(offline()));
     t.run(At::Wait);
     t.fake.log.borrow_mut().clear();
-    licence_is(&mut t, "another");
+    license_is(&mut t, "another");
     cancel(&mut t.s, id);
     t.later();
     assert_eq!((t.item(id).status, t.away(id).held.as_deref()), (Status::Running, Some(HERE_NO_MORE)));
-    assert_eq!((t.due(), t.log(), t.away(id).cancelling), (vec![], vec![], false));
+    assert_eq!((t.due(), t.log(), t.away(id).canceling), (vec![], vec![], false));
     assert!(!cancellable(&t.s, id) && super::super::super::can_discard(&t.s, id));
     assert!(!has_rest(&t.s, t.item(id)), "its job is paid and still makes the others");
 
@@ -740,17 +740,17 @@ fn a_book_of_another_licence_waits_for_it_and_then_fetches_its_chapters() {
     t.fake.waits.borrow_mut().push_back(Err(offline()));
     t.run(At::Wait);
     t.fake.log.borrow_mut().clear();
-    licence_is(&mut t, "another");
+    license_is(&mut t, "another");
     t.later();
     assert_eq!((t.item(id).status, t.due(), t.log()), (Status::Running, vec![], vec![]));
-    licence_is(&mut t, "demo");
+    license_is(&mut t, "demo");
     assert!(cancellable(&t.s, id) && !super::super::super::can_discard(&t.s, id));
     hears(&mut t, with(State::Done, 3, &[0, 2, 3]));
     assert_eq!((t.error(id), chapters(&t).len()), ((Status::Done, None), 3));
 }
 
 #[test]
-fn a_cancel_of_a_book_waits_for_the_licence_that_pays() {
+fn a_cancel_of_a_book_waits_for_the_license_that_pays() {
     let (mut t, id) = started("foreign-cancel", 3);
     hears(&mut t, with(State::Making, 2, &[0]));
     t.fake.disk.replace("another".into());
@@ -758,23 +758,23 @@ fn a_cancel_of_a_book_waits_for_the_licence_that_pays() {
     t.run(At::Word(id));
     assert_eq!((t.item(id).status, t.away(id).held.as_deref()), (Status::Running, Some(HERE_NO_MORE)));
     assert!(!t.due().contains(&At::Word(id)), "not at once");
-    licence_is(&mut t, "another");
+    license_is(&mut t, "another");
     t.later();
-    assert_eq!((t.count("cancel"), t.item(id).status, t.away(id).cancelling), (0, Status::Running, true));
+    assert_eq!((t.count("cancel"), t.item(id).status, t.away(id).canceling), (0, Status::Running, true));
     assert!(super::super::super::can_discard(&t.s, id));
-    licence_is(&mut t, "demo");
+    license_is(&mut t, "demo");
     t.later();
-    t.fake.views.borrow_mut().push_back(Ok(ended(State::Cancelled, 3, &[])));
+    t.fake.views.borrow_mut().push_back(Ok(ended(State::Canceled, 3, &[])));
     t.run(At::Word(id));
     t.steps();
     assert_eq!((t.item(id).status, t.away(id).returned), (Status::Stopped, 60));
 }
 
 #[test]
-fn a_book_of_another_licence_can_be_removed_and_keeps_its_chapters() {
+fn a_book_of_another_license_can_be_removed_and_keeps_its_chapters() {
     let (mut t, id) = started("foreign-removed", 3);
     hears(&mut t, with(State::Making, 2, &[0]));
-    licence_is(&mut t, "another");
+    license_is(&mut t, "another");
     queue::remove(&mut t.s, id);
     t.settle();
     assert!(t.s.queue.get(id).is_none() && !t.away_folder(id).exists());
@@ -852,7 +852,7 @@ fn the_chapters_that_came_before_the_server_deleted_them_are_kept() {
 
 #[cfg(unix)]
 #[test]
-fn the_last_copy_of_a_chapter_is_never_cancelled_away() {
+fn the_last_copy_of_a_chapter_is_never_canceled_away() {
     for answer in deleted() {
         let (mut t, id) = started("last-copy", 2);
         t.may_place(false);
@@ -904,7 +904,7 @@ fn a_whole_book_with_a_damaged_chapter_says_so_and_the_server_keeps_its_copy() {
 fn an_ended_book_with_a_damaged_chapter_says_so() {
     let (mut t, id) = with_a_damaged_chapter("damaged-ended");
     ends_old_wait(&mut t);
-    t.hears(Ok(vec![view(State::Cancelled, 9)]));
+    t.hears(Ok(vec![view(State::Canceled, 9)]));
     t.steps();
     assert_eq!(t.error(id), (Status::Stopped, Some(CUT_OFF)));
     assert!(says(&t, id).contains(&format!("{CUT_OFF} 2 of 2 chapters arrived.")), "{}", says(&t, id));

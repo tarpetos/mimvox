@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import soundfile as sf
-from mimvox_engine import accent, book, config, licence, loudmark, media, narration, watermark
+from mimvox_engine import accent, book, config, licensing, loudmark, media, narration, watermark
 from mimvox_engine import audio_util as au
 from mimvox_engine.backends import TtsBackend
 from mimvox_engine.registry import EngineError
@@ -272,12 +272,12 @@ def test_pause_while_the_chapter_file_is_written(data, monkeypatch):
     bid = make(data)
     real = book._finish_chapter
     holder, order = {}, []
-    cancelled = threading.Event()
+    canceled = threading.Event()
 
     def finish_with_pause(d, b, bk, st, k, fmt):
         if k == 0:
-            holder["loop"].call_soon_threadsafe(pause, holder["task"], b, cancelled)
-            assert cancelled.wait(10)
+            holder["loop"].call_soon_threadsafe(pause, holder["task"], b, canceled)
+            assert canceled.wait(10)
         out = real(d, b, bk, st, k, fmt)
         order.append("finished")
         return out
@@ -299,12 +299,12 @@ def test_pause_while_a_segment_is_committed(data, monkeypatch):
     bid = make(data)
     real = book._commit
     holder, order = {}, []
-    cancelled = threading.Event()
+    canceled = threading.Event()
 
     def commit_with_pause(d, b, st, k, i, *rest):
         if k == 0 and i == 1:
-            holder["loop"].call_soon_threadsafe(pause, holder["task"], b, cancelled)
-            assert cancelled.wait(10)
+            holder["loop"].call_soon_threadsafe(pause, holder["task"], b, canceled)
+            assert canceled.wait(10)
         out = real(d, b, st, k, i, *rest)
         if k == 0 and i == 1:
             order.append("committed")
@@ -351,7 +351,7 @@ def test_reread_and_cancel_remove_the_timing_file(data, readable):
     assert st["status"] == "cancelled" and st["chapters"][1]["status"] == "done"
 
 
-def test_audio_of_a_cancelled_read_does_not_count_in_the_next(data, monkeypatch, readable):
+def test_audio_of_a_canceled_read_does_not_count_in_the_next(data, monkeypatch, readable):
     bid = make(data)
     paused_after(data, monkeypatch, bid, 0, segment=2)
     b, st = book._load(data, bid)
@@ -713,20 +713,20 @@ def chapter_tags(data, bid):
 @pytest.mark.parametrize(
     ("before", "after"), [(None, 427193), (427193, None), (427193, 11), (427193, 427193), (None, None)]
 )
-def test_a_resumed_chapter_keeps_the_licence_its_speech_was_made_under(data, monkeypatch, before, after):
+def test_a_resumed_chapter_keeps_the_license_its_speech_was_made_under(data, monkeypatch, before, after):
     bid = make(data)
     real = book._finish_chapter
 
     def crash(*args):
         raise Crash
 
-    licence.load(before)
+    licensing.load(before)
     monkeypatch.setattr(book, "_finish_chapter", crash)
     assert run(data, bid).names("crash") == ["crash"]
     monkeypatch.setattr(book, "_finish_chapter", real)
-    licence.load(after)
+    licensing.load(after)
     run(data, bid)
-    assert chapter_tags(data, bid) == (au.ai_tag(before or 0), licence.read_label(before))
+    assert chapter_tags(data, bid) == (au.ai_tag(before or 0), licensing.read_label(before))
 
 
 PAIR = "MVX-0000011, MVX-0427193"
@@ -735,7 +735,7 @@ PAIR = "MVX-0000011, MVX-0427193"
 @pytest.mark.parametrize(
     ("first", "second", "label"), [(None, 427193, None), (427193, None, None), (427193, 11, PAIR), (11, 427193, PAIR)]
 )
-def test_a_chapter_made_under_two_licences_names_both_and_is_personal_with_a_personal_part(
+def test_a_chapter_made_under_two_licenses_names_both_and_is_personal_with_a_personal_part(
     data, monkeypatch, first, second, label
 ):
     bid = make(data)
@@ -743,17 +743,17 @@ def test_a_chapter_made_under_two_licences_names_both_and_is_personal_with_a_per
 
     def switch(d, b, st, k, i, *rest):
         out = real(d, b, st, k, i, *rest)
-        licence.load(second)
+        licensing.load(second)
         return out
 
-    licence.load(first)
+    licensing.load(first)
     monkeypatch.setattr(book, "_commit", switch)
     run(data, bid)
     tag = f"AI-generated with Mimvox, licences {label}" if label else au.AI_TAG
     assert chapter_tags(data, bid) == (tag, label)
 
 
-def test_a_book_finished_under_another_licence_is_licensed_and_exported(data, tmp_path, monkeypatch):
+def test_a_book_finished_under_another_license_is_licensed_and_exported(data, tmp_path, monkeypatch):
     if not (media.ffmpeg_path() and media.ffprobe_path()):
         pytest.skip("needs ffmpeg")
     monkeypatch.setattr(loudmark, "_TEMPOS", [])
@@ -762,10 +762,10 @@ def test_a_book_finished_under_another_licence_is_licensed_and_exported(data, tm
 
     def switch(d, b, st, k, i, *rest):
         out = real(d, b, st, k, i, *rest)
-        licence.load(12)
+        licensing.load(12)
         return out
 
-    licence.load(11)
+    licensing.load(11)
     monkeypatch.setattr(book, "_commit", switch)
     run(data, bid)
     b, st = book._load(data, bid)
@@ -784,13 +784,13 @@ def test_a_book_finished_under_another_licence_is_licensed_and_exported(data, tm
     assert media.joined_tag(cs["path"] for cs in st["chapters"]) == tag
 
 
-def test_a_book_from_before_the_licence_reads_as_personal(data):
+def test_a_book_from_before_the_license_reads_as_personal(data):
     bid = make(data)
     run(data, bid)
     st = book._load(data, bid)[1]
     for cs in st["chapters"]:
         cs.pop("licence")
-    assert book._chapters_licences(st) == ()
+    assert book._chapters_licenses(st) == ()
 
 
 def test_the_picked_readings_are_spoken_and_the_text_keeps_its_digits(data, monkeypatch):
@@ -1654,7 +1654,7 @@ def test_a_finished_book_goes_on_only_for_an_m4b_that_was_not_made(data, monkeyp
 def test_a_finished_book_of_the_other_mode_says_so(data):
     bid = make_texts(data, ("The first text.",))
     read_all(data, bid)
-    licence.load(11)
+    licensing.load(11)
     with pytest.raises(EngineError) as refused:
         asyncio.run(resumed(data, bid))
     assert refused.value.reason == "personal_book"
@@ -2145,10 +2145,10 @@ def test_a_reading_counts_who_made_it_also_after_a_pause(data, monkeypatch, read
     assert begun == [None, made] and "made_by" not in book._load(data, bid)[1]
 
 
-LICENCE = 427193
+LICENSE = 427193
 
 
-def cloud_file(folder, name="out-0000.wav", seconds=2.0, made_under=LICENCE, comment=None):
+def cloud_file(folder, name="out-0000.wav", seconds=2.0, made_under=LICENSE, comment=None):
     """A chapter as another engine made it under ``made_under``."""
     path = folder / name
     folder.mkdir(parents=True, exist_ok=True)
@@ -2166,7 +2166,7 @@ def take(data, bid, path, text, title="Named by the app", **more):
 
 @pytest.fixture
 def licensed(data):
-    licence.load(LICENCE)
+    licensing.load(LICENSE)
     return data
 
 
@@ -2282,12 +2282,12 @@ def test_the_m4b_of_taken_chapters_is_licensed(licensed, tmp_path):
         take(licensed, bid, cloud_file(tmp_path / "away", f"{n}.wav", 1.0 + n), text)
     b, st = book._load(licensed, bid)
     made = book._make_m4b(licensed, bid, b, st)
-    assert media.own_tag(made) == au.ai_tag(LICENCE)
+    assert media.own_tag(made) == au.ai_tag(LICENSE)
     assert media.probe(made)["duration_s"] == pytest.approx(3.0, abs=0.1)
 
 
 @pytest.mark.parametrize("comment", ["A song", au.AI_TAG], ids=["another tag", "personal"])
-def test_a_file_without_a_licence_is_not_taken(licensed, tmp_path, comment):
+def test_a_file_without_a_license_is_not_taken(licensed, tmp_path, comment):
     bid = make_texts(licensed)
     with pytest.raises(EngineError) as refused:
         take(licensed, bid, cloud_file(tmp_path / "away", comment=comment), "The first text.")
@@ -2297,7 +2297,7 @@ def test_a_file_without_a_licence_is_not_taken(licensed, tmp_path, comment):
 
 def test_a_personal_book_takes_no_chapter(data, tmp_path):
     bid = make_texts(data)
-    licence.load(LICENCE)
+    licensing.load(LICENSE)
     with pytest.raises(EngineError) as refused:
         take(data, bid, cloud_file(tmp_path / "away"), "The first text.")
     assert refused.value.reason == "personal_book"
@@ -2306,7 +2306,7 @@ def test_a_personal_book_takes_no_chapter(data, tmp_path):
 def test_a_commercial_book_takes_a_chapter_in_personal_mode(licensed, tmp_path):
     bid = make_texts(licensed)
     src = cloud_file(tmp_path / "away")
-    licence.load(None)
+    licensing.load(None)
     assert take(licensed, bid, src, "The first text.")["chapters_done"] == 1
     assert book._load(licensed, bid)[1]["chapters"][0]["licence"] == "MVX-0427193"
 

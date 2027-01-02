@@ -11,8 +11,8 @@ use crate::state::AppState;
 use crate::ui::away::shelf::{Count, Shelf, place_in_request};
 use crate::ui::away::{self};
 use crate::ui::queue::{Begun, Item};
-use crate::ui::{licence, modules, shell};
-use mimvox_licence::cloud::Recipe;
+use crate::ui::{license, modules, shell};
+use mimvox_license::cloud::Recipe;
 use serde_json::{Value, json};
 use std::io;
 
@@ -323,7 +323,7 @@ pub(super) fn make_files(s: &mut AppState) {
     let Some(item) = s.queue.items.iter().find(wants) else { return };
     let (Some(away), Some(begun)) = (&item.away, item.begun()) else { return };
     let (id, reference, book) = (item.id, away.reference.clone(), begun.id.clone());
-    let is_free = is_ready(s) && licence::commercial(s) && !s.relocate.busy() && modules::busy_job(s).is_none();
+    let is_free = is_ready(s) && license::commercial(s) && !s.relocate.busy() && modules::busy_job(s).is_none();
     let desk = &s.cloud.desk;
     if !is_free || desk.finishing.is_some() || shell::clock_now(s) < desk.finish_at {
         return;

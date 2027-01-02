@@ -85,7 +85,7 @@ def training(tmp_path, monkeypatch):
     (voice / "dataset").mkdir(parents=True)
     (voice / "voice.json").write_text(json.dumps({"id": "my-voice", "name": "My voice"}), encoding="utf-8")
     runtime = {"paths": {"applio": str(applio)}, "python": {"rvc": sys.executable}, "device": {"backend": "cpu"}}
-    ctx = SimpleNamespace(data_dir=data.root, runtime=runtime, emit=lambda *a, **k: None, cancelled=lambda job: False)
+    ctx = SimpleNamespace(data_dir=data.root, runtime=runtime, emit=lambda *a, **k: None, canceled=lambda job: False)
     monkeypatch.delenv(resume.TRAIN_DIR, raising=False)
 
     def train():

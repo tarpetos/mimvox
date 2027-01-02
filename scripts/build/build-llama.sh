@@ -45,7 +45,7 @@ if otool -L "$OUT/llama-server" | grep -v ':$' | grep -v -e '/usr/lib/' -e '/Sys
 fi
 "$OUT/llama-server" --version >/dev/null 2>&1 || { echo "build-llama: llama-server does not start" >&2; exit 1; }
 {
-    echo "# Sources of dist/mas-tools/llama-server: name, address, SHA-256, licence"
+    echo "# Sources of dist/mas-tools/llama-server: name, address, SHA-256, license"
     echo "llama.cpp-$RELEASE|$URL|$SUM|MIT"
 } >"$OUT/SOURCES.llama.txt"
 echo "build-llama: $OUT/llama-server"

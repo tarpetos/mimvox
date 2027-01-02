@@ -2,7 +2,7 @@
 
 Speak has two modes: **Text** ([`tts.generate`](05-speech.md#ttsgenerate)) and **Book**, which reads a whole document in the active voice
 with the same settings and writes one file per chapter. A book is one engine job that can be paused, resumed (also
-after the app or the engine closed in the middle) and cancelled. The engine owns the book's state on disk; the app
+after the app or the engine closed in the middle) and canceled. The engine owns the book's state on disk; the app
 only shows it.
 
 ## `text.import` (read a document)
@@ -103,7 +103,7 @@ only shows it.
   comes later. Until then `train.start` and a new search answer `not_ready` (`reason` `loading`, for an instant
   `paused`), and so do `tts.generate`, `book.start` and `book.resume` when the model that reads has not loaded.
 - The result is kept in `<data>/cast/<key>.json` (`key`: the chapters' texts, the language and the mode), and each
-  speech line's in `<data>/cast/lines-<language>-<mode>.json`, found again by its text and its neighbours, so chapters
+  speech line's in `<data>/cast/lines-<language>-<mode>.json`, found again by its text and its neighbors, so chapters
   joined or split differently keep it. Asking again about chapters whose lines were all searched before (a chapter
   without speech needs no search) answers at once with `job: null` and the summary, and `book.start` of them uses it;
   otherwise only the chapters with a line never searched are read, and the summary covers all asked (characters summed
@@ -172,7 +172,7 @@ only shows it.
   as for a reading. It also takes a `done` book whose `m4b` is set and `null` in its summary (the M4B could not be made).
   For a `done` book Commercial mode checks the model and voices the book has, before any the request names: another voice
   named in the same request does not stand in for a refused one, though one stored earlier with `book.settings` or
-  `book.reread` counts as the book's own. For a paused, failed or cancelled book the voices of the request count.
+  `book.reread` counts as the book's own. For a paused, failed or canceled book the voices of the request count.
 - A refused `book.resume` changes nothing: the settings it names are stored only when the reading starts.
 - An M4B made before is `null` again once `book.add` or `book.take` adds a chapter. Its file stays until the next one.
 - `book.pause`: the segment being made is made again on resume; a chapter file being written is finished first, with its
@@ -181,7 +181,7 @@ only shows it.
   before the field), see [Commercial mode](01-messages.md#commercial-mode). A copy for the other mode is a `book.start`
   with the chapters of `book.get` `{"text":true}`.
 - `book.cancel` drops the unfinished chapter's progress, so a resume starts that chapter again.
-- A reading cancelled by its job id through another method (`tts.cancel`, `redub.cancel`, ...) is paused: `book.paused`,
+- A reading canceled by its job id through another method (`tts.cancel`, `redub.cancel`, ...) is paused: `book.paused`,
   with everything read so far kept.
 
 ## `book.take`

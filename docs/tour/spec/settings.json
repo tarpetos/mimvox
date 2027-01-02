@@ -84,7 +84,7 @@
       },
       {
        "sel": "data-move",
-       "what": "Moves the whole data folder, for example to another drive. Pick an empty folder outside the current one. It is grey while the engine is not ready.",
+       "what": "Moves the whole data folder, for example to another drive. Pick an empty folder outside the current one. It is gray while the engine is not ready.",
        "go": "settings-move"
       }
      ]
@@ -105,10 +105,10 @@
        "go": "helpers"
       },
       {
-       "sel": "settings-licence-fold",
-       "name": "Commercial licence",
-       "what": "Your licence for paid work, and **Check a file**, which looks for the mark of Mimvox in a file.",
-       "go": "licence"
+       "sel": "settings-license-fold",
+       "name": "Commercial license",
+       "what": "Your license for paid work, and **Check a file**, which looks for the mark of Mimvox in a file.",
+       "go": "license"
       },
       {
        "sel": "settings-api-fold",
@@ -237,7 +237,7 @@
       {
        "sel": "n~.* to move\\. .*",
        "name": "How much moves",
-       "what": "The size of your data and the free space on the new drive. When there is too little space, **Move** stays grey.",
+       "what": "The size of your data and the free space on the new drive. When there is too little space, **Move** stays gray.",
        "more": "updates#move"
       },
       {
@@ -355,13 +355,13 @@
       {
        "sel": "~module-toggle-.*",
        "name": "Turn off",
-       "what": "Stops using the part but keeps its files. **Turn on** brings it back. The engine restarts, so the button is grey while a book is read, a voice trains or speech is made. It is also grey for the only voice-cloning model, as here.",
+       "what": "Stops using the part but keeps its files. **Turn on** brings it back. The engine restarts, so the button is gray while a book is read, a voice trains or speech is made. It is also gray for the only voice-cloning model, as here.",
        "more": "install#modules"
       },
       {
        "sel": "~module-remove-.*",
        "name": "Remove",
-       "what": "Deletes the part to free the disk, after a question. It is grey for the only voice-cloning model, as here, because one must always stay, and while Mimvox is working.",
+       "what": "Deletes the part to free the disk, after a question. It is gray for the only voice-cloning model, as here, because one must always stay, and while Mimvox is working.",
        "go": "settings-modules-remove"
       },
       {
@@ -594,7 +594,7 @@
         "module-remove-omnivoice"
        ],
        "name": "Turn off, Remove",
-       "what": "Grey while setup runs. So are the **Install** buttons of the other parts.",
+       "what": "Gray while setup runs. So are the **Install** buttons of the other parts.",
        "more": "install#modules"
       }
      ]
@@ -734,7 +734,7 @@
       {
        "sel": "runtime-setup",
        "name": "Repair again",
-       "what": "Starts the repair again. It needs the internet and takes a while. In the **Modules** list, the button is grey while a book, a training or a setup runs.",
+       "what": "Starts the repair again. It needs the internet and takes a while. In the **Modules** list, the button is gray while a book, a training or a setup runs.",
        "more": "updates#repair"
       }
      ]
@@ -785,7 +785,7 @@
       {
        "sel": "api-docs-link",
        "name": "API docs",
-       "what": "Opens the list of all requests in your browser, with examples to try. Grey until the API is on.",
+       "what": "Opens the list of all requests in your browser, with examples to try. Gray until the API is on.",
        "more": "api#docs"
       }
      ]
@@ -896,7 +896,7 @@
       {
        "sel": "n~What you make in Personal.*",
        "name": "Personal mode",
-       "what": "The API works in the mode that the app is in. For paid work you need the commercial licence, with Commercial mode on.",
+       "what": "The API works in the mode that the app is in. For paid work you need the commercial license, with Commercial mode on.",
        "more": "api#commercial"
       },
       {

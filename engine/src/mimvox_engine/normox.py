@@ -294,7 +294,7 @@ async def prepare(ctx: Context, lang: str) -> None:
                 return
             old.sort(key=lambda c: c != lang)
             _fetching[0] = aio.spawn(_update(ctx, old, not any(map(_there, MODELS))), name="normox-models")
-    failed = await asyncio.shield(_fetching[0])  # it goes on when this caller is cancelled
+    failed = await asyncio.shield(_fetching[0])  # it goes on when this caller is canceled
     if failed and not await aio.run_io(_there, lang):
         raise failed
 
@@ -372,7 +372,7 @@ def _changes(line: str, said: str) -> Iterator[_Change]:
                     _span(spans, line, old, [i - 1, i + 1, j - 1, j + 1])
             continue
         a, b, c, d = span
-        if a == b or c == d:  # nothing to show on one side: a neighbour comes along
+        if a == b or c == d:  # nothing to show on one side: a neighbor comes along
             if a and c:
                 a, c = a - 1, c - 1
             elif b < len(old) and d < len(new):

@@ -17,14 +17,14 @@ self-update = ["dep:cargo-packager-updater"]
 receivers = ["dep:mimvox-receivers"]
 # The Mac App Store build: `--no-default-features --features appstore`.
 appstore = ["mimvox-engine-client/appstore", "dep:mimvox-storekit", "mimvox-storekit/appstore"]
-licence-dev = ["mimvox-licence/licence-dev"]
+license-dev = ["mimvox-license/license-dev"]
 
 [dependencies]
 # Rune is pre-release: pinned to a dev revision. Bump deliberately.
 rune = { git = "https://github.com/anomalyco/rune", rev = "2c23e0a197e7024dfa247111e3a484e9d9e5d1bb", features = ["tooling"] }
 mimvox-engine-client.workspace = true
 mimvox-api.workspace = true
-mimvox-licence.workspace = true
+mimvox-license.workspace = true
 mimvox-receivers = { workspace = true, optional = true }
 # Serves the local HTTP API from inside the app (see src/ui/api.rs).
 tokio = { workspace = true, features = ["rt-multi-thread"] }
@@ -73,7 +73,7 @@ libc = "0.2"
 zbus = "5.19"
 
 [dev-dependencies]
-mimvox-licence = { workspace = true, features = ["sign"] }
+mimvox-license = { workspace = true, features = ["sign"] }
 axum = "0.8.9"
 tempfile = "3"
 tokio = { workspace = true, features = ["net", "time"] }

@@ -513,7 +513,7 @@ class Lanes:
         """As ``TtsBackend.synthesize``. ``turn``: the converter's lock, taken around a block on this computer's own
         models. ``urgent``: the work waits for this block, so it goes before those handed over. ``conversion``: what the
         block still needs; it is ``done`` when a receiver did it, and always with a model that takes several blocks at
-        once. Cancelling the caller's task cancels the block on every lane."""
+        once. Canceling the caller's task cancels the block on every lane."""
         if backend.asks_language:
             params = dataclasses.replace(params, same_language=await self._same_language(reference, lang, params, turn))
         together = backend.at_once > 1

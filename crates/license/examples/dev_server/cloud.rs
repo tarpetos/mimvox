@@ -6,7 +6,7 @@ use axum::extract::{DefaultBodyLimit, Path, State as Shared};
 use axum::http::{HeaderMap, Method, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{any, post};
-use mimvox_licence::cloud::{Created, JobRef, Link, Made, NewJob, State, Supply, View, WAIT_S, Wait};
+use mimvox_license::cloud::{Created, JobRef, Link, Made, NewJob, State, Supply, View, WAIT_S, Wait};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
@@ -98,9 +98,9 @@ impl Cloud {
             })
             .collect();
         let next = after + results.len() as u64;
-        let returned = if job.state == State::Cancelled { job.credits } else { 0 };
+        let returned = if job.state == State::Canceled { job.credits } else { 0 };
         let is_begun = !matches!(job.state, State::Uploading | State::Starting);
-        let ended = matches!(job.state, State::Done | State::Cancelled);
+        let ended = matches!(job.state, State::Done | State::Canceled);
         Some(View {
             job: id.to_owned(),
             seq: job.seq,
@@ -165,7 +165,7 @@ fn of_job(cloud: &mut Cloud, what: &str, id: &str) -> Response {
     let Some(job) = cloud.jobs.get_mut(id) else { return refused(StatusCode::NOT_FOUND, "not_found") };
     match what {
         "start" if job.state == State::Uploading => job.now(State::Starting, 0.0),
-        "cancel" if !matches!(job.state, State::Done | State::Cancelled) => job.now(State::Cancelled, job.pct),
+        "cancel" if !matches!(job.state, State::Done | State::Canceled) => job.now(State::Canceled, job.pct),
         "start" | "cancel" => {}
         "received" => {
             cloud.objects.retain(|key, _| !key.starts_with(&format!("{id}/")));

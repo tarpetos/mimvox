@@ -229,7 +229,7 @@ fn a_row_that_is_refused_has_failed_with_its_content_and_says_why() {
         (|| Refused::TooMany, ""),
         (|| Refused::Closed, ""),
         (|| Refused::NotActive, ""),
-        (|| Refused::NotALicence, ""),
+        (|| Refused::NotALicense, ""),
         (|| Refused::Revoked, ""),
     ];
     let ends: [fn(&mut Stage, u64); 3] = [
@@ -371,19 +371,19 @@ fn a_lost_answer_is_asked_for_again_with_the_same_reference_and_the_row_waits_no
 }
 
 #[test]
-fn a_row_cancelled_before_its_job_is_started_is_stopped_here_and_one_after_it_is_not() {
+fn a_row_canceled_before_its_job_is_started_is_stopped_here_and_one_after_it_is_not() {
     for (at, make) in KINDS.into_iter().enumerate() {
-        let (mut t, id, was) = sent(&format!("cancelled-{at}"), make);
+        let (mut t, id, was) = sent(&format!("canceled-{at}"), make);
         cancel(&mut t.s, id);
         t.settle();
         t.steps();
         is_back(&t, &was, None);
         assert!(t.log().is_empty());
 
-        let (mut t, id, _) = sent(&format!("cancelled-late-{at}"), make);
+        let (mut t, id, _) = sent(&format!("canceled-late-{at}"), make);
         start(&mut t, id);
         cancel(&mut t.s, id);
-        t.fake.views.borrow_mut().push_back(Ok(View { returned: 90, ..view(State::Cancelled, 2) }));
+        t.fake.views.borrow_mut().push_back(Ok(View { returned: 90, ..view(State::Canceled, 2) }));
         t.settle();
         t.run(At::Word(id));
         t.steps();
@@ -392,7 +392,7 @@ fn a_row_cancelled_before_its_job_is_started_is_stopped_here_and_one_after_it_is
 }
 
 #[test]
-fn a_job_cancelled_before_it_is_started_gives_the_row_back_only_with_all_its_credits() {
+fn a_job_canceled_before_it_is_started_gives_the_row_back_only_with_all_its_credits() {
     for (at, make) in KINDS.into_iter().enumerate() {
         for (returned, comes_back) in [(90, true), (89, false)] {
             let (mut t, id, _) = sent(&format!("unstarted-{at}-{returned}"), make);
@@ -403,7 +403,7 @@ fn a_job_cancelled_before_it_is_started_gives_the_row_back_only_with_all_its_cre
             t.run(At::Step(id));
             assert!(t.away(id).job.is_some() && t.away(id).phase == Phase::Sending);
             cancel(&mut t.s, id);
-            t.fake.views.borrow_mut().push_back(Ok(View { returned, ..view(State::Cancelled, 1) }));
+            t.fake.views.borrow_mut().push_back(Ok(View { returned, ..view(State::Canceled, 1) }));
             t.settle();
             t.run(At::Word(id));
             t.steps();
@@ -462,10 +462,10 @@ fn is_here_after_a_press(mut t: Stage, id: u64, was: &Item, ended: (Status, Opti
 }
 
 /// The start was not answered, and the server confirms the cancel.
-fn cancelled_unanswered(name: &str, make: Make, returned: u32) -> (Stage, u64, Item) {
+fn canceled_unanswered(name: &str, make: Make, returned: u32) -> (Stage, u64, Item) {
     let (mut t, id, was) = unanswered(name, make);
     cancel(&mut t.s, id);
-    t.fake.views.borrow_mut().push_back(Ok(View { returned, ..view(State::Cancelled, 2) }));
+    t.fake.views.borrow_mut().push_back(Ok(View { returned, ..view(State::Canceled, 2) }));
     t.settle();
     t.run(At::Word(id));
     t.steps();
@@ -480,12 +480,12 @@ fn cancelled_unanswered(name: &str, make: Make, returned: u32) -> (Stage, u64, I
 }
 
 #[test]
-fn a_row_cancelled_after_an_unanswered_start_is_made_here_by_a_press_when_all_its_credits_are_back() {
+fn a_row_canceled_after_an_unanswered_start_is_made_here_by_a_press_when_all_its_credits_are_back() {
     for (at, make) in KINDS.into_iter().enumerate() {
-        let (t, id, was) = cancelled_unanswered(&format!("cancelled-unanswered-{at}"), make, 90);
+        let (t, id, was) = canceled_unanswered(&format!("canceled-unanswered-{at}"), make, 90);
         is_here_after_a_press(t, id, &was, (Status::Stopped, None));
     }
-    let (mut t, id, _) = cancelled_unanswered("cancelled-unanswered-89", book, 89);
+    let (mut t, id, _) = canceled_unanswered("canceled-unanswered-89", book, 89);
     assert_eq!((t.error(id), t.away(id).was.is_none()), ((Status::Stopped, None), true));
     let keys = row_of(&mut t, id).0;
     assert!(!keys.contains(&format!("queue-cloud-here-{id}")), "{keys:?}");
@@ -495,10 +495,10 @@ fn a_row_cancelled_after_an_unanswered_start_is_made_here_by_a_press_when_all_it
 fn a_row_whose_start_was_not_answered_never_waits_here_by_itself() {
     for (at, make) in KINDS.into_iter().enumerate() {
         for is_restarted in [false, true] {
-            for is_cancelled in [false, true] {
+            for is_canceled in [false, true] {
                 for refusal in [Refused::NotFound, Refused::Revoked] {
-                    let what = format!("unanswered-{at}-{is_restarted}-{is_cancelled}-{refusal:?}");
-                    if refusal == Refused::Revoked && !is_cancelled {
+                    let what = format!("unanswered-{at}-{is_restarted}-{is_canceled}-{refusal:?}");
+                    if refusal == Refused::Revoked && !is_canceled {
                         continue;
                     }
                     let (mut t, id, was) = unanswered(&what, make);
@@ -507,7 +507,7 @@ fn a_row_whose_start_was_not_answered_never_waits_here_by_itself() {
                         let taken = Created { uploads: vec![], ..created(&t) };
                         t.fake.takes.borrow_mut().push_back(Ok(taken));
                     }
-                    if is_cancelled {
+                    if is_canceled {
                         cancel(&mut t.s, id);
                         t.fake.views.borrow_mut().push_back(Err(refusal));
                         t.settle();
@@ -657,7 +657,7 @@ fn the_pause_for_memory_ends_once_the_row_is_gone_or_back() {
     t.steps();
     assert_eq!((t.item(id).status, &t.item(id).error), (Status::Failed, &None));
     assert_eq!((t.s.queue.paused, t.s.queue.paused_why()), (false, None));
-    let (mut t, id) = paused("memory-cancelled");
+    let (mut t, id) = paused("memory-canceled");
     cancel(&mut t.s, id);
     t.pack(id);
     assert_eq!((t.item(id).status, t.s.queue.paused), (Status::Stopped, false));
@@ -750,7 +750,7 @@ fn a_row_that_comes_back_is_started_here_only_by_a_press_on_it() {
 
 #[test]
 fn a_training_is_not_made_here_beside_another_one_of_its_voice() {
-    let (mut t, id, _) = cancelled_unanswered("second-training", training, 90);
+    let (mut t, id, _) = canceled_unanswered("second-training", training, 90);
     let row = t.item(id).away.as_ref().and_then(|away| away.was.as_deref()).unwrap().clone();
     let other = t.s.queue.add_job(NewJob { kind: Kind::Train, method: "train.start", ..job_of("Anna") }, 0.0);
     queue::make_here(&mut t.s, id);
@@ -781,7 +781,7 @@ fn a_row_whose_file_changed_while_it_was_sent_is_here_again_with_all_its_credits
         t.fake.takes.borrow_mut().push_back(Ok(files));
         let file = t.folder.dir().join(path);
         t.fake.meanwhile = RefCell::new(Some((name, Box::new(move || file.write("another one").unwrap()))));
-        t.fake.views.borrow_mut().push_back(Ok(View { returned: 90, ..view(State::Cancelled, 2) }));
+        t.fake.views.borrow_mut().push_back(Ok(View { returned: 90, ..view(State::Canceled, 2) }));
         t.steps();
         assert_eq!((local(&t), t.count("start")), (vec![1, 3], 0), "{name}");
         t.s.shell.toasts.clear();

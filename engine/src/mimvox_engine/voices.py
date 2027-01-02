@@ -12,7 +12,7 @@ from typing import Any
 
 import soundfile as sf
 
-from . import aio, config, licence, media, pathcheck, paths, results, rvcfile
+from . import aio, config, licensing, media, pathcheck, paths, results, rvcfile
 from . import audio_util as au
 from .i18n import t
 from .registry import Context, EngineError, method
@@ -199,17 +199,17 @@ def origin(data: config.DataDir, path: str | Path) -> str | None:
     if (model := design.designer(data, path)) is not None:
         return model
     kept, known = _kept_origin(data, path)
-    if licence.not_commercial(known):
+    if licensing.not_commercial(known):
         return known
     comments = media._comments(path)
     tag = next((c for c in comments or [] if au.is_ai_tag(c)), None)
-    personal = not au.tag_licences(tag) if tag else results.made_personal(path)
+    personal = not au.tag_licenses(tag) if tag else results.made_personal(path)
     if personal:
-        return licence.UNKNOWN
+        return licensing.UNKNOWN
     if kept and not (known is None and tag):
         return known
     unread = not tag and (comments is None or personal is None or au.UNREAD_TAG in comments)
-    return None if unread else licence.RECORDED
+    return None if unread else licensing.RECORDED
 
 
 def _kept_origin(data: config.DataDir, path: Path) -> tuple[bool, str | None]:
@@ -244,7 +244,7 @@ def _kept_origin(data: config.DataDir, path: Path) -> tuple[bool, str | None]:
         from_media = isinstance(reference, dict) and reference.get("source") == "media"
         if from_media or origin_unknown(data, vid, meta):
             return True, None
-    return True, known or licence.RECORDED
+    return True, known or licensing.RECORDED
 
 
 def _text(value: Any) -> str | None:
@@ -260,16 +260,16 @@ def copy_tag(designed_by: str | None) -> str | None:
     """The comment of a file cut or copied from speech of this origin, so that it is still known after an upload."""
     if designed_by is None:
         return au.UNREAD_TAG
-    return au.AI_TAG if licence.not_commercial(designed_by) else None
+    return au.AI_TAG if licensing.not_commercial(designed_by) else None
 
 
 def shared_origin(origins: Iterable[str | None]) -> str | None:
     """The one that matters most: not commercial, not known, then any model."""
 
     def weight(o: str | None) -> int:
-        return 3 if licence.not_commercial(o) else 2 if o is None else int(o != licence.RECORDED)
+        return 3 if licensing.not_commercial(o) else 2 if o is None else int(o != licensing.RECORDED)
 
-    return max(origins, key=weight, default=licence.RECORDED)
+    return max(origins, key=weight, default=licensing.RECORDED)
 
 
 def _put_origin(meta: dict[str, Any], name: str, designed_by: str | None) -> None:
@@ -277,7 +277,7 @@ def _put_origin(meta: dict[str, Any], name: str, designed_by: str | None) -> Non
     where = _clip_origins(meta) if clip else meta
     key = clip[1] if clip else _ORIGIN_KEYS[name]
     where.pop(key, None)
-    if designed_by is not None and (clip or name == SAMPLE or designed_by != licence.RECORDED):
+    if designed_by is not None and (clip or name == SAMPLE or designed_by != licensing.RECORDED):
         where[key] = designed_by
     if clip:
         meta.pop("clips_designed_by", None)
@@ -318,14 +318,14 @@ def _clip_origins(meta: dict[str, Any]) -> dict[str, Any]:
 
 
 def part_origin(info: dict[str, Any]) -> str | None:
-    return None if info.get("origin_unread") else _text(info.get("designed_by")) or licence.RECORDED
+    return None if info.get("origin_unread") else _text(info.get("designed_by")) or licensing.RECORDED
 
 
 def part_fields(designed_by: str | None) -> dict[str, Any]:
     """:func:`part_origin` as a recording keeps it."""
     if designed_by is None:
         return {"origin_unread": True}
-    return {"designed_by": designed_by} if designed_by != licence.RECORDED else {}
+    return {"designed_by": designed_by} if designed_by != licensing.RECORDED else {}
 
 
 def part_origins(vdir: Path) -> list[str | None]:
@@ -343,7 +343,7 @@ def not_commercial(data: config.DataDir, voice_id: str, meta: dict[str, Any]) ->
         *_clip_origins(meta).values(),
         *part_origins(data.voice(voice_id)),
     ]
-    return any(licence.not_commercial(o) for o in made_by)
+    return any(licensing.not_commercial(o) for o in made_by)
 
 
 def origin_unknown(data: config.DataDir, voice_id: str, meta: dict[str, Any]) -> bool:
@@ -374,11 +374,11 @@ def exported_origin(data: config.DataDir, voice_id: str, meta: dict[str, Any]) -
     found = shared_origin(origins)
     if found is None:
         _list_name(meta, "origin_unread", RECORDINGS, True)
-    elif licence.not_commercial(found):
+    elif licensing.not_commercial(found):
         meta[_ORIGIN_KEYS[RECORDINGS]] = found
     if origins and "designed_by" not in meta and not _recorded(meta):
         kept = _kept_origin(data, data.reference(voice_id))[1]
-        if kept == licence.RECORDED:
+        if kept == licensing.RECORDED:
             meta["designed_by"] = kept
 
 
@@ -415,12 +415,12 @@ async def check_commercial(data: config.DataDir, voice_id: str) -> None:
     def check() -> None:
         meta = read_meta(data, voice_id)
         if not_commercial(data, voice_id, meta):
-            raise EngineError("bad_request", t("licence.voice"), reason="personal_voice")
+            raise EngineError("bad_request", t("license.voice"), reason="personal_voice")
         if origin_unknown(data, voice_id, meta):
             said = t("voices.origin_unknown", voice=meta.get("name") or voice_id)
             raise EngineError("bad_request", said, voice_id, reason="voice_origin_unknown")
 
-    if licence.commercial():
+    if licensing.commercial():
         await aio.run_io(check)
 
 
@@ -487,7 +487,7 @@ def describe(data: config.DataDir, voice_id: str) -> dict[str, Any]:
         "book_role": meta.get("book_role"),
         "not_commercial": not_commercial(data, voice_id, meta),
         "origin_unknown": origin_unknown(data, voice_id, meta),
-        "designed": _text(meta.get("designed_by")) not in (None, licence.RECORDED),
+        "designed": _text(meta.get("designed_by")) not in (None, licensing.RECORDED),
         **_reference_languages(vdir),
     }
 
@@ -589,7 +589,7 @@ def voices_rename(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     if role is not None and role not in ("narrator", "men", "women"):
         raise EngineError("bad_request", "'book_role' must be narrator, men or women")
     designed_by = params.get("designed_by")
-    if designed_by not in (None, licence.UNKNOWN, licence.RECORDED):
+    if designed_by not in (None, licensing.UNKNOWN, licensing.RECORDED):
         raise EngineError("bad_request", "'designed_by' must be unknown or none")
     other = "language" in params or role is not None or designed_by is not None
     name = _clean_name(params) if "name" in params or not other else None

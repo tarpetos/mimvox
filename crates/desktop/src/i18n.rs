@@ -191,7 +191,7 @@ impl Texts {
 
     /// The App Store build only downloads data, so a text may have a `store.` version for it.
     pub fn get(&self, key: &str) -> String {
-        if crate::flavour::APP_STORE
+        if crate::flavor::APP_STORE
             && let Some(text) = self.own.get(&format!("store.{key}"))
         {
             return text.clone();

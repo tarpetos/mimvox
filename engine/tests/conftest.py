@@ -2,7 +2,7 @@ import types
 from pathlib import Path
 
 import pytest
-from mimvox_engine import licence, textimport, watermark, workerproc
+from mimvox_engine import licensing, textimport, watermark, workerproc
 
 
 @pytest.hookimpl(wrapper=True)
@@ -33,7 +33,7 @@ def card(monkeypatch):
 @pytest.fixture(autouse=True)
 def personal():
     yield
-    licence.load(None)
+    licensing.load(None)
 
 
 @pytest.fixture

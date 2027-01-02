@@ -292,7 +292,7 @@ pub fn section(s: &AppState, p: &Palette) -> El {
         .px(6.0)
         .pb(6.0)
         .child(text(t("data.intro")).font(ty::CAPTION).color(p.text_dim).wrap())
-        .child(row().w_full().gap(16.0).center_y().child(place).children((!crate::flavour::APP_STORE).then(|| {
+        .child(row().w_full().gap(16.0).center_y().child(place).children((!crate::flavor::APP_STORE).then(|| {
             Button::new(t("data.move_button"))
                 .key("data-move")
                 .disabled(s.relocate.busy() || !shell::engine_ready(s))

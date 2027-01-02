@@ -55,7 +55,7 @@
           "title": "Right",
           "pins": [
             {
-              "sel": "licence-switch",
+              "sel": "license-switch",
               "name": "Commercial",
               "what": "Turns Commercial mode, for paid work, on and off. The briefcase and the switch are blue while it is on.",
               "more": "commercial-mode"

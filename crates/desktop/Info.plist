@@ -28,14 +28,14 @@
         <string>id</string>
         <string>cs</string>
     </array>
-    <!-- A double click on a licence file opens the app; main.rs takes the file in `on_open_files`. -->
+    <!-- A double click on a license file opens the app; main.rs takes the file in `on_open_files`. -->
     <key>CFBundleDocumentTypes</key>
     <array>
         <dict>
             <key>CFBundleTypeName</key>
-            <string>Mimvox licence</string>
+            <string>Mimvox license</string>
             <key>CFBundleTypeIconFile</key>
-            <string>licence.icns</string>
+            <string>license.icns</string>
             <key>CFBundleTypeRole</key>
             <string>Viewer</string>
             <key>LSHandlerRank</key>
@@ -52,9 +52,9 @@
             <key>UTTypeIdentifier</key>
             <string>io.github.tarpetos.mimvox.licence</string>
             <key>UTTypeDescription</key>
-            <string>Mimvox licence</string>
+            <string>Mimvox license</string>
             <key>UTTypeIconFile</key>
-            <string>licence.icns</string>
+            <string>license.icns</string>
             <key>UTTypeConformsTo</key>
             <array>
                 <string>public.json</string>

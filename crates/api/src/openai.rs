@@ -436,7 +436,7 @@ fn transcript_response(t: &Value, format: &str) -> Response {
 
 type JobResult = Result<(Vec<u8>, String), ApiError>;
 
-/// Goes on until the job has ended, also when the client left: a job given up on is cancelled and its output deleted.
+/// Goes on until the job has ended, also when the client left: a job given up on is canceled and its output deleted.
 async fn run_job(
     hub: Hub,
     params: Value,

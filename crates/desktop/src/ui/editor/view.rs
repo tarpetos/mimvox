@@ -344,7 +344,7 @@ fn name_font(lane: f32) -> TextStyle {
     TextStyle::new(size, 700.0).lh((size * 1.3).round())
 }
 
-/// The coloured edge of a track, which goes on along its rows.
+/// The colored edge of a track, which goes on along its rows.
 fn strip(ink: Color) -> El {
     el().pin(Some(0.0), Some(0.0), None, Some(0.0)).w(STRIP_W).fill(ink)
 }
@@ -600,7 +600,7 @@ fn ruler(s: &AppState, p: Palette, w: f32) -> El {
     let first = (from / step).ceil() as u64;
     let marks = (first..).map(|k| k as f64 * step).take_while(|at| *at < from + len - step * 0.02).flat_map(|at| {
         let x = ((at - from) / len) as f32 * w;
-        // Without a key each mark would take the place of its neighbour when a part is picked.
+        // Without a key each mark would take the place of its neighbor when a part is picked.
         let key = |of: &str| format!("ed-mark-{of}-{at}");
         let line = el().key(key("line")).pin(Some(x), None, None, Some(0.0)).size(1.0, 6.0).fill(p.text_faint);
         let fits = x + 40.0 < w;

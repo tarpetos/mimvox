@@ -18,12 +18,12 @@ pub enum Section {
     General,
     Modules,
     Receivers,
-    /// With "Check a file", which is all of it in a build that takes no licence.
-    Licence,
+    /// With "Check a file", which is all of it in a build that takes no license.
+    License,
     Api,
 }
 
-const ALL: [Section; 5] = [Section::General, Section::Modules, Section::Receivers, Section::Licence, Section::Api];
+const ALL: [Section; 5] = [Section::General, Section::Modules, Section::Receivers, Section::License, Section::Api];
 
 /// settings.json key of the section left open.
 const SAVED_KEY: &str = "settings_section";
@@ -38,7 +38,7 @@ impl Section {
             Section::General => "settings-general",
             Section::Modules => "settings-modules",
             Section::Receivers => "settings-receivers",
-            Section::Licence => "settings-licence",
+            Section::License => "settings-license",
             Section::Api => "settings-api",
         }
     }
@@ -48,7 +48,7 @@ impl Section {
             Section::General => "general",
             Section::Modules => "modules",
             Section::Receivers => "receivers",
-            Section::Licence => "licence",
+            Section::License => "licence",
             Section::Api => "api",
         }
     }
@@ -59,7 +59,7 @@ fn from_saved(v: Option<&Value>) -> Option<Section> {
     match v.and_then(Value::as_str) {
         Some("none") => None,
         // Saved by 0.13.3 and older, where these were sections.
-        Some("check") => Some(Section::Licence),
+        Some("check") => Some(Section::License),
         Some("data") => Some(Section::General),
         Some(name) => ALL.into_iter().find(|s| s.name() == name).or(Some(Section::Api)),
         None => Some(Section::Api),
@@ -146,14 +146,14 @@ pub fn open_from_bar(s: &mut AppState, tx: &mut Tx) {
 
 /// A check that runs or has ended is what the section is opened for.
 fn show_check(s: &AppState, tx: &mut Tx) {
-    if s.settings.fold == Some(Section::Licence) && super::check::news(s).is_some() {
+    if s.settings.fold == Some(Section::License) && super::check::news(s).is_some() {
         tx.scroll_key_to(CHECK_KEY, 0.0);
     }
 }
 
 /// Opens the section for a file given to check.
 pub(super) fn unfold_check(s: &mut AppState, tx: &mut Tx) {
-    unfold(s, Some(Section::Licence));
+    unfold(s, Some(Section::License));
     tx.scroll_key_to(CHECK_KEY, 0.0);
 }
 
@@ -164,8 +164,8 @@ pub fn open_modules(s: &mut AppState, tx: &mut Tx) {
 
 /// The section that has the credits with "Buy more".
 pub fn open_credits(s: &mut AppState, tx: &mut Tx) {
-    show(s, Some(Section::Licence));
-    tx.scroll_key_to(Section::Licence.key(), 0.0);
+    show(s, Some(Section::License));
+    tx.scroll_key_to(Section::License.key(), 0.0);
 }
 
 fn show(s: &mut AppState, which: Option<Section>) {
@@ -173,13 +173,13 @@ fn show(s: &mut AppState, which: Option<Section>) {
     s.settings.fold = which;
     super::modules::reset(s);
     super::receivers::reset(s);
-    super::licence::reset(s);
+    super::license::reset(s);
     super::relocate::measure_free(s);
     ask_credits(s);
 }
 
 fn ask_credits(s: &mut AppState) {
-    if s.settings.open && s.settings.fold == Some(Section::Licence) {
+    if s.settings.open && s.settings.fold == Some(Section::License) {
         super::cloud::refresh(s);
     }
 }
@@ -227,7 +227,7 @@ pub(super) fn close(s: &mut AppState) {
     s.settings.open = false;
     super::modules::reset(s);
     super::receivers::reset(s);
-    super::licence::reset(s);
+    super::license::reset(s);
     super::check::closed(s);
     s.api.confirm_new_token = false;
     s.api.token_shown = false;
@@ -264,12 +264,12 @@ pub fn overlay(s: &AppState, p: &Palette) -> Option<El> {
             .child(fold_row(p, title, &summary, open, which))
             .children(open.then(|| content(s, p)))
     };
-    let licence = if super::licence::available(s) {
-        let summary = [Some(super::licence::summary(s)), super::check::news(s)];
+    let license = if super::license::available(s) {
+        let summary = [Some(super::license::summary(s)), super::check::news(s)];
         let summary = summary.into_iter().flatten().collect::<Vec<_>>().join(" · ");
-        fold(Section::Licence, &t("licence.section"), summary, licence_section)
+        fold(Section::License, &t("license.section"), summary, license_section)
     } else {
-        fold(Section::Licence, &t("check.title"), super::check::summary(s), super::check::section)
+        fold(Section::License, &t("check.title"), super::check::summary(s), super::check::section)
     };
     let everything = !super::receiver::on(s);
     let receivers = super::receivers::offered(s).then(|| {
@@ -286,7 +286,7 @@ pub fn overlay(s: &AppState, p: &Palette) -> Option<El> {
         .child(fold(Section::General, &t("settings.general"), general_summary(s), general_section))
         .child(fold(Section::Modules, &t("settings.modules"), super::modules::summary(s), super::modules::section))
         .children(receivers)
-        .children(everything.then(|| super::check::drops(s, p, licence)))
+        .children(everything.then(|| super::check::drops(s, p, license)))
         .children(everything.then(|| fold(Section::Api, "API", api_summary(s), api_section)));
     #[cfg(feature = "appstore")]
     let body = body.child(super::legal::card(p));
@@ -370,9 +370,9 @@ fn part(p: Palette, key: &'static str, title: &str, content: El) -> El {
         .child(content)
 }
 
-fn licence_section(s: &AppState, p: Palette) -> El {
+fn license_section(s: &AppState, p: Palette) -> El {
     let check = part(p, CHECK_KEY, &t("check.title"), super::check::section(s, p));
-    col().w_full().gap(14.0).child(super::licence::section(s, p)).child(check)
+    col().w_full().gap(14.0).child(super::license::section(s, p)).child(check)
 }
 
 fn general_section(s: &AppState, p: Palette) -> El {
@@ -742,7 +742,7 @@ fn notice(p: Palette, s: &AppState) -> El {
         .on_press(|_: &mut AppState| {})
         .child(text(t("api.notice_title")).font(ty::TITLE).color(p.text))
         .child(point(p, &t("api.notice_own")))
-        .children(super::licence::makes_personal(s).then(|| point(p, &t("api.notice_license"))))
+        .children(super::license::makes_personal(s).then(|| point(p, &t("api.notice_license"))))
         .child(point(p, &t("api.notice_reach")))
         .child(
             row()
@@ -849,7 +849,7 @@ fn scene_notice(s: &mut AppState) {
 
 fn scene_notice_commercial(s: &mut AppState) {
     scene_notice(s);
-    super::licence::demo(s, true, true);
+    super::license::demo(s, true, true);
 }
 
 fn scene_new_token(s: &mut AppState) {
@@ -878,9 +878,9 @@ fn modules_demo(s: &mut AppState) {
     s.settings.fold = Some(Section::Modules);
 }
 
-pub(super) fn scene_licence(s: &mut AppState) {
+pub(super) fn scene_license(s: &mut AppState) {
     demo(s);
-    s.settings.fold = Some(Section::Licence);
+    s.settings.fold = Some(Section::License);
 }
 
 #[cfg(feature = "receivers")]
@@ -1070,7 +1070,7 @@ mod tests {
             shell::engine_details(s).1.contains(&said)
         };
         s.shell.components = Some(vec!["omnivoice".into()]);
-        assert!(speech(&s, "licence.personal_only"), "{:?}", shell::engine_details(&s));
+        assert!(speech(&s, "license.personal_only"), "{:?}", shell::engine_details(&s));
         s.shell.components = Some(vec!["training".into()]);
         assert!(speech(&s, "engine.model_missing"));
     }
@@ -1135,7 +1135,7 @@ mod tests {
             let read: Value = serde_json::from_str(&text).unwrap();
             assert_eq!(from_saved(read.get(SAVED_KEY)), fold);
         }
-        assert_eq!(from_saved(Some(&json!("check"))), Some(Section::Licence));
+        assert_eq!(from_saved(Some(&json!("check"))), Some(Section::License));
         assert_eq!(from_saved(Some(&json!("data"))), Some(Section::General));
         assert_eq!(from_saved(None), Some(Section::Api));
         assert_eq!(from_saved(Some(&json!("gone"))), Some(Section::Api));

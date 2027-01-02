@@ -2,7 +2,7 @@ use super::Where;
 use crate::i18n::t;
 use crate::state::AppState;
 use crate::ui::components::{dropdown, icon_el, icons, radio_line, radio_row, with_coin};
-use crate::ui::licence;
+use crate::ui::license;
 use crate::ui::shell;
 use crate::ui::speak;
 use crate::ui::theme::{Palette, ty};
@@ -28,7 +28,7 @@ pub struct Row {
     pub time: Option<String>,
     /// Where the time goes; empty when it all goes to one part.
     pub split: Vec<Part>,
-    /// `None` while the place does not take the job: it cannot be chosen, and is greyed if `off` does not say why.
+    /// `None` while the place does not take the job: it cannot be chosen, and is grayed if `off` does not say why.
     pub cost: Option<String>,
     /// Why the place cannot be chosen.
     pub off: Option<String>,
@@ -91,7 +91,7 @@ pub fn menu(
                 Where::Cloud { .. } => with_coin(cost, 14.0, p.text),
             }
         });
-        let dim = if row.cost.is_some() || row.off.is_some() { 1.0 } else { licence::GREYED };
+        let dim = if row.cost.is_some() || row.off.is_some() { 1.0 } else { license::GRAYED };
         let pick = pick.clone();
         let on_pick = (row.off.is_none() && row.cost.is_some()).then_some(move |s: &mut AppState| pick(s, place));
         radio_row(p, &key, Some(place) == chosen, row.title.clone(), cost, subs, on_pick)

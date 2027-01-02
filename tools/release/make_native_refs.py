@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild the native-accent reference clips in engine/src/mimvox_engine/assets/native/ from CMU ARCTIC.
 
-The clips are modifications of the CMU ARCTIC recordings (licence: CMU_ARCTIC_COPYING.txt next to them).
+The clips are modifications of the CMU ARCTIC recordings (license: CMU_ARCTIC_COPYING.txt next to them).
 
     uv run --no-project --python 3.14 --with numpy,scipy,soundfile,librosa python tools/release/make_native_refs.py
 """
@@ -87,7 +87,7 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest: dict = {
         "corpus": "CMU ARCTIC 0.95 (http://festvox.org/cmu_arctic/), Copyright (c) 2003 Carnegie Mellon "
-        "University; modified: four recordings trimmed, levelled and joined",
+        "University; modified: four recordings trimmed, leveled and joined",
         "sentences": SENTENCES,
         "voices": {},
     }

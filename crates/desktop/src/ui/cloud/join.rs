@@ -112,9 +112,9 @@ fn join_in(folder: &FullPath, parts: u32, text: &str, most: u64) -> io::Result<V
     delete_joined(folder);
     // `pieces` refuses parts whose comments differ.
     let (tag, first) = (fetch::comment(&sounds[0])?, fetch::read_sidecar(&sidecars[0])?);
-    let of_licence = first["licence"].as_str().map(|licence| format!("{}, licence {licence}", fetch::AI_TAG));
-    if tag.is_none() || tag != of_licence {
-        let why = format!("the sound's comment is {tag:?}, its sidecar's licence {}", first["licence"]);
+    let of_license = first["licence"].as_str().map(|license| format!("{}, licence {license}", fetch::AI_TAG));
+    if tag.is_none() || tag != of_license {
+        let why = format!("the sound's comment is {tag:?}, its sidecar's license {}", first["licence"]);
         return Err(io::Error::new(io::ErrorKind::InvalidData, why));
     }
     let pieces = fetch::pieces(&sounds, most)?;
@@ -131,7 +131,7 @@ fn join_in(folder: &FullPath, parts: u32, text: &str, most: u64) -> io::Result<V
         if let Some(created) = first["created"].as_f64() {
             about["created"] = json!(created - at as f64 / 1000.0);
         }
-        // Beside the sound: the engine takes the licence from it when it cannot read the sound's comment.
+        // Beside the sound: the engine takes the license from it when it cannot read the sound's comment.
         folder.child(&sidecar)?.write_whole(serde_json::to_vec(&about)?)?;
         joined.push((wav, sidecar));
     }

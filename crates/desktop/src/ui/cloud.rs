@@ -17,14 +17,14 @@ use super::components::{Button, icon_button_if, icon_el, icons, with_coin};
 use super::queue::view::{BOOK_ROW, FAILED_ROW, TEXT_ROW};
 use super::queue::{self, Away, Chapters, Phase, Status};
 use super::theme::{Palette, motion, ty};
-use super::{licence, redub, settings, shell, speak, speed, voicemodels};
+use super::{license, redub, settings, shell, speak, speed, voicemodels};
 use crate::engine::EngineMsg;
 use crate::i18n::{Said, grouped, t, tf, tn};
 use crate::state::{AppState, Screen};
 pub(super) use book::{CHARACTER_VOICES, MOST_CHAPTERS, longest_chapter_s, longest_m4b_s, longest_text};
-pub use mimvox_licence::cloud::Kind;
-use mimvox_licence::cloud::client::{self, Refused};
-use mimvox_licence::cloud::{Balance, Offer, Price, Prices, State, Supply, TIERS, Unit};
+pub use mimvox_license::cloud::Kind;
+use mimvox_license::cloud::client::{self, Refused};
+use mimvox_license::cloud::{Balance, Offer, Price, Prices, State, Supply, TIERS, Unit};
 pub(super) use run::{engine_wait, is_ready};
 pub use run::{with_media, with_recordings};
 use rune::{El, TextEdit, Tx, el, row, text};
@@ -34,7 +34,7 @@ pub(super) use wire::News;
 /// Launch day sets this to true.
 pub const OPEN: bool = true;
 
-/// The cloud's machines can keep the music under a dub. False until the licence of the model for it is checked.
+/// The cloud's machines can keep the music under a dub. False until the license of the model for it is checked.
 const KEEPS_MUSIC: bool = false;
 
 /// Seconds. A shorter wait is neither said nor counted.
@@ -61,7 +61,7 @@ pub struct CloudState {
     old_at: Option<f64>,
     /// The last question was not the user's own: a failure takes no number of credits away.
     is_quiet: bool,
-    /// Raised when the licence changes or is confirmed: an answer to an earlier question no longer counts.
+    /// Raised when the license changes or is confirmed: an answer to an earlier question no longer counts.
     turn: u64,
     said: Option<Said>,
     desk: desk::Desk,
@@ -123,17 +123,17 @@ impl Default for CloudState {
 
 /// The cloud is open, this is not the App Store build, and Commercial mode is on.
 pub fn usable(s: &AppState) -> bool {
-    s.cloud.open && !crate::flavour::APP_STORE && licence::commercial(s)
+    s.cloud.open && !crate::flavor::APP_STORE && license::commercial(s)
 }
 
-/// This build has the cloud, also for someone without a licence: elsewhere the app needs a voice model of its own.
+/// This build has the cloud, also for someone without a license: elsewhere the app needs a voice model of its own.
 pub(super) fn exists(s: &AppState) -> bool {
-    s.cloud.open && !crate::flavour::APP_STORE && licence::available(s)
+    s.cloud.open && !crate::flavor::APP_STORE && license::available(s)
 }
 
 /// The screens that can send a job show where it is made, and the credits show, also while the cloud cannot take it.
 pub(super) fn is_shown(s: &AppState) -> bool {
-    s.cloud.open && !crate::flavour::APP_STORE && licence::id(s).is_some()
+    s.cloud.open && !crate::flavor::APP_STORE && license::id(s).is_some()
 }
 
 /// Why the cloud does not take a job.
@@ -162,7 +162,7 @@ pub fn check_model(s: &AppState, model: &str) -> Result<(), String> {
 
 /// Else why this voice cannot be sent yet. Only a running engine takes the answer about its origin.
 pub fn check_origin(s: &AppState, voice: &str) -> Result<(), Lack> {
-    if !licence::origin_open(s, voice) {
+    if !license::origin_open(s, voice) {
         return Ok(());
     }
     if !run::is_ready(s) {
@@ -184,7 +184,7 @@ fn is_too_long(kind: Kind, parts: &[u64]) -> bool {
 
 /// Whether the cloud may read with this model at all; whether it does is in the prices.
 fn may_make(s: &AppState, model: &str) -> bool {
-    usable(s) && model != "auto" && licence::personal_only(s, licence::Item::Model(model)).is_none()
+    usable(s) && model != "auto" && license::personal_only(s, license::Item::Model(model)).is_none()
 }
 
 /// The speeds and prices for this job; empty when the cloud does not make it.
@@ -282,10 +282,10 @@ pub(super) fn may_sell(s: &AppState, kind: Kind, model: &str) -> bool {
 
 /// What a model that [`sells`] refuses says of the cloud; `None` in a build without it.
 pub(super) fn why_not_sold(s: &AppState) -> Option<String> {
-    if !s.cloud.open || crate::flavour::APP_STORE {
+    if !s.cloud.open || crate::flavor::APP_STORE {
         None
-    } else if licence::id(s).is_none() {
-        Some(t("speak.model_licence"))
+    } else if license::id(s).is_none() {
+        Some(t("speak.model_license"))
     } else if !usable(s) {
         Some(t("cloud.commercial_only"))
     } else if s.cloud.prices.is_none() {
@@ -390,8 +390,8 @@ fn away_for(s: &AppState, draft: &pack::Draft, offer: &Offer) -> Option<Away> {
         model: draft.model.clone(),
         rev,
         parts: draft.parts.len() as u32,
-        licence: licence::id(s).map(str::to_owned),
-        cancelling: false,
+        license: license::id(s).map(str::to_owned),
+        canceling: false,
         fault: None,
         unreported: false,
         chapters: None,
@@ -419,7 +419,7 @@ fn keeps_rest(s: &AppState, item: &queue::Item) -> bool {
 
 /// The job's name goes with the next one.
 fn is_untold(s: &AppState, item: &queue::Item) -> bool {
-    item.away.as_ref().is_some_and(|away| away.unreported && !run::is_of_another_licence(s, away))
+    item.away.as_ref().is_some_and(|away| away.unreported && !run::is_of_another_license(s, away))
 }
 
 /// What is left of the ended book `id`.
@@ -483,7 +483,7 @@ fn spans(s: &AppState, kind: Kind, model: &str, offer: &Offer) -> [f32; 3] {
 }
 
 /// The speeds while the cloud does not take the job.
-fn greyed_rows(s: &AppState) -> Vec<choose::Row> {
+fn grayed_rows(s: &AppState) -> Vec<choose::Row> {
     let tiers = s.cloud.prices.as_ref().map_or(TIERS, |prices| prices.workers.len().min(TIERS));
     let row = |at| choose::Row {
         place: Where::Cloud { tier: at as u8 },
@@ -637,16 +637,16 @@ pub fn overlay(s: &AppState, p: Palette) -> Option<El> {
         .child(button(t("cloud.consent_no"), "cloud-consent-no").on_press(|s| answer(s, false)).build(p))
         .child(button(t("cloud.consent_yes"), "cloud-consent-yes").primary().on_press(|s| answer(s, true)).build(p));
     let said = consent_text(question.kind, question.days);
-    let card = licence::dialog_card(p, t("cloud.consent_title"), |s: &mut AppState| answer(s, false))
+    let card = license::dialog_card(p, t("cloud.consent_title"), |s: &mut AppState| answer(s, false))
         .key("cloud-consent")
         .child(text(said).font(ty::BODY).color(p.text_dim).wrap())
         .child(with_coin(text(credits(question.credits.into())).font(ty::LABEL), 14.0, p.text))
         .child(buttons);
-    Some(licence::dialog_layer(card).key("cloud-consent-layer"))
+    Some(license::dialog_layer(card).key("cloud-consent-layer"))
 }
 
 /// Stops what is sent or fetched for the item and asks the server to cancel its job. The item ends once the server has
-/// taken that; until then `Away::cancelling` is set.
+/// taken that; until then `Away::canceling` is set.
 pub fn cancel(s: &mut AppState, id: u64) {
     run::cancel(s, id);
 }
@@ -758,7 +758,7 @@ fn follow_items(s: &mut AppState) {
     let is_open = |i: &queue::Item| i.status == Status::Running && i.away.is_some();
     let items: Vec<u64> = s.queue.items.iter().filter(|i| is_open(i) || is_unreported(i)).map(|i| i.id).collect();
     s.cloud.desk.keep(&s.shell.data_dir, &items);
-    if items.is_empty() || licence::reading(s) || !has_data(s) {
+    if items.is_empty() || license::reading(s) || !has_data(s) {
         return;
     }
     if s.relocate.busy() {
@@ -783,7 +783,7 @@ fn is_reached(s: &AppState) -> bool {
     let runs = !s.shell.scripted() || s.cloud.desk.due.is_some();
     #[cfg(not(test))]
     let runs = !s.shell.scripted();
-    runs && s.cloud.open && !crate::flavour::APP_STORE
+    runs && s.cloud.open && !crate::flavor::APP_STORE
 }
 
 fn has_data(s: &AppState) -> bool {
@@ -867,9 +867,9 @@ fn ask_server(s: &mut AppState, is_quiet: bool) {
     if s.shell.scripted() {
         return;
     }
-    let Some(link) = licence::link(s) else {
+    let Some(link) = license::link(s) else {
         s.cloud.balance = None;
-        s.cloud.pricing = Pricing::Failed(Said::key("cloud.no_licence"));
+        s.cloud.pricing = Pricing::Failed(Said::key("cloud.no_license"));
         return;
     };
     now_asking(s);
@@ -911,11 +911,11 @@ fn ask_prices_again(s: &mut AppState) {
 fn no_proof(s: &mut AppState, turn: u64) {
     if s.cloud.turn == turn {
         forget(s);
-        s.cloud.pricing = Pricing::Failed(Said::key("cloud.no_licence"));
+        s.cloud.pricing = Pricing::Failed(Said::key("cloud.no_license"));
     }
 }
 
-/// `turn` is the one the question was asked in, `id` the licence whose file was its proof.
+/// `turn` is the one the question was asked in, `id` the license whose file was its proof.
 pub(super) fn told(s: &mut AppState, turn: u64, id: &str, news: News) {
     let balance = match news {
         News::Prices(Ok(prices)) => {
@@ -945,8 +945,8 @@ pub(super) fn told(s: &mut AppState, turn: u64, id: &str, news: News) {
     {
         s.cloud.pricing = unpriced_for(why);
     }
-    // A new licence's file is saved before a running job lets the app go over to it.
-    if licence::id(s) != Some(id) {
+    // A new license's file is saved before a running job lets the app go over to it.
+    if license::id(s) != Some(id) {
         return;
     }
     let refused = match balance {
@@ -959,8 +959,8 @@ pub(super) fn told(s: &mut AppState, turn: u64, id: &str, news: News) {
     };
     eprintln!("mimvox: the cloud gave no balance: {refused:?}");
     if refused == Refused::Revoked {
-        // The licence server's signed receipt ends Commercial mode, not this answer.
-        licence::ask(s);
+        // The license server's signed receipt ends Commercial mode, not this answer.
+        license::ask(s);
     }
     s.cloud.waits = None;
     if s.cloud.is_quiet && s.cloud.balance.is_some() {
@@ -969,8 +969,8 @@ pub(super) fn told(s: &mut AppState, turn: u64, id: &str, news: News) {
     s.cloud.balance = None;
     s.cloud.said = match refused {
         Refused::NotActive => Some(Said::key("cloud.not_active")),
-        // Commercial mode is still on: the banner says that the licence has ended once the check has ended the mode.
-        Refused::Revoked | Refused::NotALicence => Some(Said::key("licence.not_accepted")),
+        // Commercial mode is still on: the banner says that the license has ended once the check has ended the mode.
+        Refused::Revoked | Refused::NotALicense => Some(Said::key("license.not_accepted")),
         Refused::Closed => Some(Said::key("cloud.closed")),
         Refused::Busy => Some(Said::key("cloud.balance_busy")),
         _ => Some(Said::key("cloud.balance_held")),
@@ -982,7 +982,7 @@ pub fn took(s: &mut AppState, balance: i64) {
     s.cloud.said = None;
 }
 
-/// The balance belongs to the licence, and to the data folder it is in.
+/// The balance belongs to the license, and to the data folder it is in.
 pub(super) fn forget(s: &mut AppState) {
     (s.cloud.balance, s.cloud.waits) = (None, None);
     next_turn(s);
@@ -993,7 +993,7 @@ fn next_turn(s: &mut AppState) {
     (s.cloud.asking, s.cloud.said, s.cloud.pricing) = (false, None, Pricing::NotAsked);
 }
 
-/// Commercial mode came on, or the licence was confirmed for this computer: an earlier refusal may no longer hold.
+/// Commercial mode came on, or the license was confirmed for this computer: an earlier refusal may no longer hold.
 pub(super) fn confirmed(s: &mut AppState) {
     forget(s);
     refresh(s);
@@ -1004,8 +1004,8 @@ fn page(server: &str, label: &str) -> String {
 }
 
 fn shop(s: &AppState) -> Option<String> {
-    let label = licence::label(s).filter(|_| usable(s))?;
-    Some(page(licence::server(s), &label))
+    let label = license::label(s).filter(|_| usable(s))?;
+    Some(page(license::server(s), &label))
 }
 
 pub fn buy(s: &mut AppState, tx: &mut Tx) {
@@ -1096,15 +1096,15 @@ pub fn balance_line(s: &AppState, p: Palette) -> El {
 }
 
 pub(super) fn scene_balance(s: &mut AppState) {
-    super::settings::scene_licence(s);
-    licence::demo(s, true, true);
+    super::settings::scene_license(s);
+    license::demo(s, true, true);
     s.cloud.open = true;
     s.cloud.balance = Some(5_300);
 }
 
 fn scene_tag(s: &mut AppState, credits: Option<i64>, commercial: bool) {
     speak::scene_models(s);
-    licence::demo(s, true, commercial);
+    license::demo(s, true, commercial);
     s.cloud.open = true;
     s.cloud.balance = credits;
 }
@@ -1125,8 +1125,8 @@ pub fn scenes() -> &'static [super::Scene] {
         ("speak-where-small", |s| speak::scene_where_small(s, 60_000)),
         ("speak-where-small-short", |s| speak::scene_where_small(s, 3_000)),
         ("speak-small-menu", |s| speak::scene_small_menu(s, |_| ())),
-        ("speak-small-menu-mode", |s| speak::scene_small_menu(s, |s| licence::demo(s, true, false))),
-        ("speak-small-menu-personal", |s| speak::scene_small_menu(s, licence::demo_none)),
+        ("speak-small-menu-mode", |s| speak::scene_small_menu(s, |s| license::demo(s, true, false))),
+        ("speak-small-menu-personal", |s| speak::scene_small_menu(s, license::demo_none)),
         ("speak-small-menu-closed", |s| speak::scene_small_menu(s, |s| s.cloud.open = false)),
         ("speak-small-chosen", speak::scene_small_chosen),
         ("book-where-small", super::book::scene_where_small),
@@ -1147,7 +1147,7 @@ pub fn scenes() -> &'static [super::Scene] {
         ("book-no-card", |s| scene_no_card(s, super::book::scene_for_cloud)),
         ("book-no-card-begun", |s| scene_no_card(s, super::book::scene_begun_for_cloud)),
         ("speak-where-text-short", |s| speak::scene_where_lacks(s, |s| s.speak.text = TextEdit::new("Hello there."))),
-        ("speak-where-personal", |s| speak::scene_where_lacks(s, |s| licence::demo(s, true, false))),
+        ("speak-where-personal", |s| speak::scene_where_lacks(s, |s| license::demo(s, true, false))),
         ("speak-where-origin", |s| speak::scene_where_lacks(s, |s| s.shell.voices[0].origin_unknown = true)),
         ("speak-where-no-voice", |s| speak::scene_where_lacks(s, |s| s.shell.active_voice = None)),
         ("book-where-origin", super::book::scene_where_origin),
@@ -1180,7 +1180,7 @@ pub fn scenes() -> &'static [super::Scene] {
         ("queue-where-book-poor", |s| scene_row(s, BOOK_ROW, |s| s.cloud.balance = Some(300))),
         ("queue-where-failed-poor", |s| scene_row(s, FAILED_ROW, |s| s.cloud.balance = Some(300))),
         ("queue-where-busy", |s| scene_row(s, TEXT_ROW, |s| demo_line(s, &[720, 60, 0]))),
-        ("queue-where-personal", |s| scene_row(s, TEXT_ROW, |s| licence::demo(s, true, false))),
+        ("queue-where-personal", |s| scene_row(s, TEXT_ROW, |s| license::demo(s, true, false))),
         ("queue-where-origin", |s| scene_row(s, TEXT_ROW, |s| s.shell.voices[0].origin_unknown = true)),
         ("cloud-consent", |s| scene_consent(s, Kind::Speak)),
         ("cloud-consent-book", |s| scene_consent(s, Kind::Book)),
@@ -1223,15 +1223,15 @@ fn demo_price(row: serde_json::Value) -> Price {
     serde_json::from_value(row).expect("it has the fields of a price")
 }
 
-/// The cloud is open to those who have no licence yet.
+/// The cloud is open to those who have no license yet.
 pub(super) fn demo_open(s: &mut AppState) {
-    licence::demo_none(s);
+    license::demo_none(s);
     s.cloud.open = true;
 }
 
 /// The cloud is open, with prices and a balance.
 pub(super) fn demo(s: &mut AppState) {
-    licence::demo(s, true, true);
+    license::demo(s, true, true);
     s.cloud.open = true;
     s.cloud.balance = Some(5_300);
     let speak = demo_price(serde_json::json!({
@@ -1375,7 +1375,7 @@ mod tests {
     use crate::i18n::{Lang, set_for_thread};
     use rune::runtime::{Env, Runtime};
 
-    /// The id of [`licence::demo`]'s licence.
+    /// The id of [`license::demo`]'s license.
     const DEMO: &str = "demo";
 
     #[cfg(not(feature = "appstore"))]
@@ -1424,17 +1424,17 @@ mod tests {
     }
 
     #[test]
-    fn the_credits_have_a_tag_with_a_licence_while_the_cloud_is_open() {
+    fn the_credits_have_a_tag_with_a_license_while_the_cloud_is_open() {
         let has_tag = |change: fn(&mut AppState)| {
             let mut s = with_balance(Some(168));
             change(&mut s);
             credits_tag(&s).is_some()
         };
-        for shows in [|_: &mut AppState| (), |s: &mut AppState| licence::demo(s, true, false)] {
-            assert_eq!(has_tag(shows), !crate::flavour::APP_STORE);
+        for shows in [|_: &mut AppState| (), |s: &mut AppState| license::demo(s, true, false)] {
+            assert_eq!(has_tag(shows), !crate::flavor::APP_STORE);
         }
         assert!(!has_tag(|s| s.cloud.open = false));
-        assert!(!has_tag(licence::demo_none));
+        assert!(!has_tag(license::demo_none));
         assert!(!has_tag(|s| s.screen = Screen::Receiver));
     }
 
@@ -1471,19 +1471,19 @@ mod tests {
         set_for_thread(Lang::En);
     }
 
-    /// `site/commercial.html` promises that the app does not contact the licence server in Personal mode.
+    /// `site/commercial.html` promises that the app does not contact the license server in Personal mode.
     #[test]
     #[cfg(not(feature = "appstore"))]
     fn in_personal_mode_the_credits_show_what_is_known_and_nothing_is_asked() {
         const WHY: &str = "The number of credits shows while Commercial mode is on.";
         let mut s = open();
-        licence::demo(&mut s, true, false);
+        license::demo(&mut s, true, false);
         assert_eq!(credits_tag(&s), Some((Some(5_300), "5,300 credits".to_owned())));
         refresh(&mut s);
         assert_eq!((s.cloud.asked, shown(s)), (0, vec!["5,300 credits".to_owned()]));
         let mut s = open();
         told(&mut s, 0, DEMO, News::Balance(Err(Refused::Busy)));
-        licence::demo(&mut s, true, false);
+        license::demo(&mut s, true, false);
         assert_eq!((credits_tag(&s), tag_width(&s, true)), (None, None), "there is nothing to say");
         assert_eq!(shown(s), [WHY]);
     }
@@ -1510,7 +1510,7 @@ mod tests {
         assert_eq!(tag(s), says(None, "The cloud is not open yet."), "the old balance is not said");
         let mut s = with_balance(Some(5_300));
         no_proof(&mut s, 0);
-        assert_eq!(tag(s), says(None, "This computer does not hold the licence now."));
+        assert_eq!(tag(s), says(None, "This computer does not hold the license now."));
         let mut s = with_balance(None);
         told(&mut s, 0, DEMO, News::Balance(Ok(has(7))));
         assert_eq!(tag(s), says(Some(7), "7 credits"));
@@ -1524,8 +1524,8 @@ mod tests {
             now_asking(s);
         };
         let mode_again = |s: &mut AppState| {
-            licence::demo(s, true, false);
-            licence::demo(s, true, true);
+            license::demo(s, true, false);
+            license::demo(s, true, true);
             confirmed(s);
             now_asking(s);
         };
@@ -1549,7 +1549,7 @@ mod tests {
 
     #[test]
     #[cfg(not(feature = "appstore"))]
-    fn the_credits_say_that_they_are_asked_for_after_the_licence_could_not_be_read() {
+    fn the_credits_say_that_they_are_asked_for_after_the_license_could_not_be_read() {
         let mut s = with_balance(Some(5_300));
         no_proof(&mut s, 0);
         now_asking(&mut s);
@@ -1559,8 +1559,8 @@ mod tests {
     #[test]
     fn nothing_of_the_cloud_shows_while_it_is_closed() {
         let s = open();
-        assert_eq!(usable(&s), !crate::flavour::APP_STORE);
-        assert_eq!(shown(s).is_empty(), crate::flavour::APP_STORE);
+        assert_eq!(usable(&s), !crate::flavor::APP_STORE);
+        assert_eq!(shown(s).is_empty(), crate::flavor::APP_STORE);
         let mut s = open();
         s.cloud.open = false;
         assert!(!usable(&s) && shown(s).is_empty());
@@ -1571,7 +1571,7 @@ mod tests {
         let mut s = open();
         refresh(&mut s);
         assert!(!s.cloud.asking);
-        assert_eq!(s.cloud.asked, usize::from(!crate::flavour::APP_STORE));
+        assert_eq!(s.cloud.asked, usize::from(!crate::flavor::APP_STORE));
         assert_eq!(s.cloud.balance, Some(5_300));
     }
 
@@ -1624,9 +1624,9 @@ mod tests {
         set_for_thread(Lang::En);
         let mut s = open();
         for (refused, said) in [
-            (Refused::NotActive, "The licence is in use on another computer."),
-            (Refused::Revoked, "The licence server did not accept this licence."),
-            (Refused::NotALicence, "The licence server did not accept this licence."),
+            (Refused::NotActive, "The license is in use on another computer."),
+            (Refused::Revoked, "The license server did not accept this license."),
+            (Refused::NotALicense, "The license server did not accept this license."),
             (Refused::Closed, "The cloud is not open yet."),
             (Refused::Busy, "The cloud is busy. Try again later."),
             (Refused::Unreachable("could not connect to the server".into()), HELD),
@@ -1666,7 +1666,7 @@ mod tests {
         }
         let mut s = asked();
         no_proof(&mut s, 0);
-        assert_eq!(unpriced(&s).as_deref(), Some("This computer does not hold the licence now."));
+        assert_eq!(unpriced(&s).as_deref(), Some("This computer does not hold the license now."));
         let mut s = asked();
         next_turn(&mut s);
         demo_asked(&mut s);
@@ -1742,17 +1742,17 @@ mod tests {
 
     #[test]
     #[cfg(not(feature = "appstore"))]
-    fn without_a_folder_for_the_licence_the_menu_says_so_and_no_server_is_asked() {
+    fn without_a_folder_for_the_license_the_menu_says_so_and_no_server_is_asked() {
         set_for_thread(Lang::En);
         let mut s = AppState::default();
         demo(&mut s);
         s.cloud.prices = None;
         s.shell.write_files();
-        assert!(licence::link(&s).is_none());
+        assert!(license::link(&s).is_none());
         refresh(&mut s);
         assert!(!s.cloud.asking);
         let note = note(&s, Kind::Speak, "zonos", &[56_000]);
-        assert_eq!(note.as_deref(), Some("This computer does not hold the licence now."));
+        assert_eq!(note.as_deref(), Some("This computer does not hold the license now."));
     }
 
     #[test]
@@ -1766,11 +1766,11 @@ mod tests {
     }
 
     #[test]
-    fn an_answer_from_before_the_licence_was_confirmed_is_dropped() {
+    fn an_answer_from_before_the_license_was_confirmed_is_dropped() {
         let mut s = open();
         s.cloud.asking = true;
         confirmed(&mut s);
-        assert_eq!(s.cloud.asked, usize::from(!crate::flavour::APP_STORE), "asked again although one was under way");
+        assert_eq!(s.cloud.asked, usize::from(!crate::flavor::APP_STORE), "asked again although one was under way");
         s.cloud.asking = true;
         told(&mut s, 0, DEMO, News::Balance(Err(Refused::NotActive)));
         assert!(s.cloud.said.is_none() && s.cloud.asking);
@@ -1817,12 +1817,12 @@ mod tests {
         s.book.shown = true;
         assert!(!is_asked(&s), "the book has a place of its own");
         s.book.shown = false;
-        licence::demo(&mut s, true, false);
+        license::demo(&mut s, true, false);
         assert!(!is_asked(&s), "Personal mode");
     }
 
     #[test]
-    fn a_balance_of_a_licence_that_still_waits_is_not_shown() {
+    fn a_balance_of_a_license_that_still_waits_is_not_shown() {
         let mut s = open();
         s.cloud.asking = true;
         told(&mut s, 0, "waiting", News::Balance(Ok(has(7))));
@@ -1830,11 +1830,11 @@ mod tests {
     }
 
     #[test]
-    fn an_answer_for_a_replaced_licence_is_dropped() {
+    fn an_answer_for_a_replaced_license_is_dropped() {
         let mut s = open();
-        let number = licence::number(&s);
-        licence::demo_replaced(&mut s, "another");
-        assert_eq!(licence::number(&s), number, "the number alone does not tell them apart");
+        let number = license::number(&s);
+        license::demo_replaced(&mut s, "another");
+        assert_eq!(license::number(&s), number, "the number alone does not tell them apart");
         assert_eq!((words(&s), s.cloud.asking), (None, false), "the old balance is gone");
         s.cloud.asking = true;
         told(&mut s, 0, DEMO, News::Balance(Ok(has(7))));
@@ -2044,26 +2044,26 @@ mod tests {
         demo(&mut s);
         assert!(!agreed(&mut s, Kind::Speak, 1_120, |_| panic!()));
         assert!(overlay(&s, Palette::new()).is_some());
-        licence::demo(&mut s, true, false);
+        license::demo(&mut s, true, false);
         assert!(overlay(&s, Palette::new()).is_none());
         settle(&mut s);
-        licence::demo(&mut s, true, true);
+        license::demo(&mut s, true, true);
         assert!(overlay(&s, Palette::new()).is_none());
     }
 
     #[test]
     fn credits_are_sold_only_while_the_cloud_is_usable() {
         let mut s = open();
-        assert_eq!(shop(&s).is_some(), !crate::flavour::APP_STORE);
+        assert_eq!(shop(&s).is_some(), !crate::flavor::APP_STORE);
         s.cloud.open = false;
         assert_eq!(shop(&s), None);
         let mut s = open();
-        licence::demo(&mut s, true, false);
+        license::demo(&mut s, true, false);
         assert_eq!(shop(&s), None);
     }
 
     #[test]
-    fn credits_are_sold_on_the_page_of_the_licence() {
+    fn credits_are_sold_on_the_page_of_the_license() {
         assert_eq!(
             page("https://hevlich.com/mimvox/licence/", "MVX-0427193"),
             "https://hevlich.com/mimvox/licence/credits/MVX-0427193"
