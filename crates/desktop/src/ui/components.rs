@@ -104,6 +104,11 @@ pub mod icons {
     stroke_icon!(CHEVRON_DOWN, "chevron-down", r#"<path d="M4.2 6.3L8 10L11.8 6.3"/>"#);
     stroke_icon!(ARROW_RIGHT, "arrow-right", r#"<path d="M3 8H13M9 4L13 8L9 12"/>"#);
     stroke_icon!(ARROW_LEFT, "arrow-left", r#"<path d="M13 8H3M7 4L3 8L7 12"/>"#);
+    stroke_icon!(
+        LOCK,
+        "lock",
+        r#"<rect x="3.4" y="7.2" width="9.2" height="6" rx="1.3"/><path d="M5.4 7.2V5.3A2.6 2.6 0 0 1 10.6 5.3V7.2"/>"#
+    );
     stroke_icon!(PLUS, "plus", r#"<path d="M8 3V13M3 8H13"/>"#);
     // The Cyrillic а with an acute.
     stroke_icon!(
@@ -126,6 +131,7 @@ pub mod icons {
         "shrink",
         r#"<path d="M13.5 6.5H9.5V2.5M2.5 9.5H6.5V13.5M9.5 6.5L13.7 2.3M6.5 9.5L2.3 13.7"/>"#
     );
+    stroke_icon!(PARTS, "parts", r#"<path d="M2.7 4H13.3M2.7 8H13.3M2.7 12H9.3"/>"#);
     stroke_icon!(GRIP, "grip", r#"<path d="M4 5H12M4 8H12M4 11H12"/>"#);
     stroke_icon!(
         USER,
@@ -676,7 +682,7 @@ pub fn dropdown(
         .child(icon_el(glyph, 13.0, p.accent))
         .child(label.font(ty::LABEL).color(p.text).a11y_hidden())
         .child(icon_el(&icons::CHEVRON_DOWN, 11.0, p.text_dim));
-    if enabled { b.hover(p.glass_hover).focusable(true).on_press(on_press) } else { b.opacity(0.5) }
+    if enabled { b.hover(p.glass_hover).focusable(true).on_press(on_press) } else { b.disabled(true).opacity(0.5) }
 }
 
 /// One of several choices; without `pick` it cannot be chosen.
@@ -876,6 +882,7 @@ pub struct TextArea<'a> {
     key: String,
     edit: &'a TextEdit,
     access: fn(&mut AppState) -> &mut TextEdit,
+    label: Option<String>,
     placeholder: String,
     font: TextStyle,
     min_h: f32,
@@ -888,6 +895,7 @@ pub struct TextArea<'a> {
     spans: Vec<rune::Span>,
     links: Vec<rune::Link>,
     on_link: Option<LinkHandler>,
+    read_only: bool,
 }
 
 impl<'a> TextArea<'a> {
@@ -896,6 +904,7 @@ impl<'a> TextArea<'a> {
             key: key.into(),
             edit,
             access,
+            label: None,
             placeholder: String::new(),
             font: ty::EDITOR,
             min_h: 120.0,
@@ -908,7 +917,13 @@ impl<'a> TextArea<'a> {
             spans: Vec::new(),
             links: Vec::new(),
             on_link: None,
+            read_only: false,
         }
+    }
+    /// The name for a screen reader; without one it reads the placeholder.
+    pub fn label(mut self, text: impl Into<String>) -> Self {
+        self.label = Some(text.into());
+        self
     }
     pub fn placeholder(mut self, text: impl Into<String>) -> Self {
         self.placeholder = text.into();
@@ -936,6 +951,11 @@ impl<'a> TextArea<'a> {
     pub fn links(mut self, links: Vec<rune::Link>, open: LinkHandler) -> Self {
         self.links = links;
         self.on_link = Some(open);
+        self
+    }
+    /// It shows its text, which can be selected and copied.
+    pub fn read_only(mut self, read_only: bool) -> Self {
+        self.read_only = read_only;
         self
     }
     /// Runs on Ctrl/Cmd+Enter, once however long it is held.
@@ -977,8 +997,11 @@ impl<'a> TextArea<'a> {
             .spans(self.spans)
             .placeholder(self.placeholder, p.text_faint)
             .caret(p.accent, p.accent.alpha(0.3))
-            .on_edit(edit_access(move |s: &mut AppState| access(s)))
-            .on_submit(move |s: &mut AppState, _| access(s).insert("\n"));
+            .on_edit(edit_access(move |s: &mut AppState| access(s)));
+        field = field.read_only(self.read_only).on_submit(move |s: &mut AppState, _| access(s).insert("\n"));
+        if let Some(label) = self.label {
+            field = field.label(label);
+        }
         if let Some(f) = self.on_physical {
             field = field.on_physical_input(move |s: &mut AppState, ev, _| f(s, ev));
         }
@@ -1010,7 +1033,8 @@ impl<'a> TextArea<'a> {
             });
         }
         if let Some((min, max)) = self.lines {
-            return well(p).w_full().padding(14.0).child(rune::auto_grow(field, min, max).scroll_edge_fade(14.0));
+            let viewport = rune::auto_grow(field, min, max).key(format!("{}-scroll", self.key)).scroll_edge_fade(14.0);
+            return well(p).w_full().padding(14.0).child(viewport);
         }
         let viewport = col()
             .key(format!("{}-scroll", self.key))

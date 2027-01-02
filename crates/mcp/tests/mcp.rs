@@ -516,6 +516,31 @@ async fn tools_files_and_resources() {
 }
 
 #[tokio::test]
+async fn the_fake_engine_names_no_file_after_an_unknown_method() {
+    let api = api(None).await;
+    let home = tempfile::tempdir().unwrap();
+    let mut mcp = Mcp::start(&api.url, home.path(), &[], &[]).await;
+    mcp.err("engine_call", json!({ "method": "../outside" })).await;
+    assert!(!api.data.join("../outside.json").exists());
+}
+
+#[tokio::test]
+async fn no_method_on_the_parts_of_a_result_reaches_the_engine() {
+    let api = api(None).await;
+    let home = tempfile::tempdir().unwrap();
+    let mut mcp = Mcp::start(&api.url, home.path(), &[], &[]).await;
+    mcp.err("engine_call", json!({ "method": "no.such.method" })).await;
+    for method in ["parts.open", "parts.make", "parts.note", "parts.delete_take", "parts.play", "parts.save"] {
+        for queue in [false, true] {
+            let params = json!({ "path": "/o/a.wav", "sha256": "a1" });
+            let res = mcp.err("engine_call", json!({ "method": method, "params": params, "queue": queue })).await;
+            assert_eq!(res["structuredContent"]["error"]["code"], "not_found", "{method}: {res}");
+        }
+        assert_eq!(sent(&api.data, "unknown")["method"], "no.such.method", "{method}");
+    }
+}
+
+#[tokio::test]
 async fn speaking_options_samples_and_books() {
     let api = api(None).await;
     let home = tempfile::tempdir().unwrap();

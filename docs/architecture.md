@@ -183,12 +183,12 @@ flowchart LR
 - **One engine per data folder.** Whoever starts an engine holds an OS lock on `<data>/engine.lock` (on Unix the
   engine inherits it; on Windows a job object ends the engine with its client), so the app and the server never
   drive two engines on the same voices.
-- **Endpoints.** `POST /rpc` runs any engine method, `GET /events` streams its events (Server-Sent Events, a
-  broadcast channel, no polling), `/files` uploads and downloads inside a few data folders only,
-  `POST /v1/audio/speech` and `POST /v1/audio/transcriptions` are OpenAI-compatible (they run `tts.generate` and
-  `redub.transcribe` and wait for the end event). `/openapi.json` is built from `crates/api/openapi/methods.json`,
-  which unit tests keep equal to the engine's methods and events; `/docs` serves a bundled interactive reference
-  (Scalar) from the binary.
+- **Endpoints.** `POST /rpc` runs any engine method but the `internal` ones (such as `parts.*`), `GET /events` streams
+  its events (Server-Sent Events, a broadcast channel, no polling), `/files` uploads and downloads inside a few data
+  folders only, `POST /v1/audio/speech` and `POST /v1/audio/transcriptions` are OpenAI-compatible (they run
+  `tts.generate` and `redub.transcribe` and wait for the end event). `/openapi.json` is built from
+  `crates/api/openapi/methods.json`, which unit tests keep equal to the engine's methods and events; `/docs` serves a
+  bundled interactive reference (Scalar) from the binary.
 - **Access.** Loopback by default; a token (`<data>/api/token`) is required off loopback, optional on it. Without a
   token, requests whose `Host`, `Origin` or `Sec-Fetch-Site` show a web page are refused.
 - **MCP.** `mimvox-mcp` keeps one `/events` stream open to follow jobs, turns their progress into MCP progress
@@ -338,15 +338,20 @@ what its screen notes on it (`about`), and its result. A kind of such jobs gives
 begin and cancel one, how much is left, and what its row shows. Its screen adds a job with `jobs::add` and reports the
 end with `jobs::end`, `jobs::fail` or `jobs::not_made`; the queue does the order, the file, restarts and the tab. The
 Edit tab's jobs (`redub/turn.rs`, kind `dub`) are made this way. A transcript waits for the user in its item's `about`.
-So are the takes of Design (`design/turn.rs`, kind `design`), the search for speakers (`book/search.rs`, kind `cast`)
-and the voices of a book's roles (`book/samples.rs`, kind `role`). The chapters of a search are in a file in
-`<data>/queue-books/`, as those of a book. What a search or a voice brings goes to its book's draft, open or not.
+So are the takes of Design (`design/turn.rs`, kind `design`), the search for speakers (`book/search.rs`, kind `cast`),
+the voices of a book's roles (`book/samples.rs`, kind `role`) and new takes of parts of a result (`parts/turn.rs`, kind
+`takes`). The chapters of a search are in a file in `<data>/queue-books/`, as those of a book. What a search or a voice
+brings goes to its book's draft, open or not.
 
 When the engine stops by itself, such a job goes back to its place and is made again. When the app was closed, or crashed,
 nothing begins unasked: reading the file (`queue/store.rs`) turns a job that was `running`, or waited to be made again,
 into a `paused` one. A paused job that has no checkpoint to go on from is an interrupted one (`Item::is_interrupted`):
 its row has Try again, and like a paused book it lets the next item start. Texts, and books that the engine had not taken
-yet, begin again by themselves in both cases.
+yet, begin again by themselves in both cases. So does a `takes` item (`by_itself` of its `Maker`), unless the user had
+pressed Stop: it sends the parts that the app has not heard of once more, with the same ids, and the engine answers
+those it already has instead of making them twice. When only the engine stopped, the app also asks for these answers
+(`parts.open`), without waiting for them. An item that began three times in a row without a part waits for them before
+it fails.
 
 A kind whose jobs can stop and go on gives its `Maker` a `Pauses`: how to pause, the method that goes on from the
 checkpoint, what forbids it now, and how to discard what is kept. `QueueState::job_paused` frees the slot, and
@@ -354,6 +359,31 @@ checkpoint, what forbids it now, and how to discard what is kept. `QueueState::j
 engine's stop cut off before it had a checkpoint begins again. Voice trainings (`train/turn.rs`, kind `train`) work this
 way. The engine's list of voices says which trainings are paused, so one that another program paused or discarded gets
 or loses its row there.
+
+## Parts of a saved result
+
+A part is one segment of a Speak result, with the text the user wrote for it. The user can change its text, have new
+takes of it made, choose one, and save the chosen takes of all parts as a new result. The first result never changes.
+
+- **The engine keeps what belongs to a result** in `<data>/takes/<result>/`: the edits, the new takes and the choice.
+  `parts.py` has the requests (`parts.*`, for the app only) and the job `parts.make`, which uses the one job slot and
+  speaks a part with the voice and the settings of the result. A request names the result by its path and SHA-256, so
+  nothing is done to another file that got the name.
+- **A new result** (`parts.save`) is cut and joined, not spoken: `joined.py` has its sound, its sidecar and which
+  license each part has. The state notes the new file before it gets its name, so a save that was cut off is ended or
+  undone later.
+- **`naming.py` gives every result its name**, those of Speak and Redub too: a file is made under a temporary name, and
+  the rename never replaces another result. One lock covers the names in `outputs/`; a request for parts takes the lock
+  of its result before it.
+- **The app** (`crates/desktop/src/ui/parts.rs`) shows the parts in the place of Speak's text; `textbox.rs` is the text
+  box of both. Under `parts/`, `view.rs` draws the list, `takes.rs` the takes of the open part, `again.rs` puts a task
+  into the queue and `turn.rs` runs it, `playing.rs` plays takes and `save.rs` saves. What a task has still to make is
+  locked (`lock.rs`), and when a result is gone, `lost.rs` drops all that the app has of it.
+- **A change shows at once and is sent after** (`parts/outbox.rs`): one request at a time for each result, in the order
+  of the user's actions, and again later when the engine could not store it. What has no answer when the app ends waits
+  in `<data>/parts-unsent.json` for its next start (`outbox/unsent.rs`).
+
+Details: [the engine protocol](protocol/06-results.md#partsopen-a-saved-speak-result-as-parts).
 
 ## Speech model: OmniVoice
 
@@ -446,14 +476,16 @@ The engine owns the data folder; the app reads only the files the engine names. 
 <data>/voices/<voice_id>/rvc/model.index
 <data>/outputs/<timestamp>.<ext>             generated speech and redubs, one file each in the chosen format
 <data>/outputs/books/<book>/<NN> - <title>.<ext>  audiobook chapters (+ <book>.m4b)
+<data>/takes/<result>/                       edits and new takes of a Speak result's parts: state.json, take-<id>.wav
 <data>/books/<id>/                           an audiobook's project: book.json, state.json, work/ (the chapter in progress), stats/,
                                              segments/<NNN>.json (each finished chapter's text and timing, for subtitles)
 <data>/queue.json                            the app's queue of texts, books and other jobs to make, written by the app
 <data>/queue-books/<id>-<time>.json          the chapters of a book or a search that waits in the queue, until it has them
+<data>/parts-unsent.json                     changes of parts that the engine has not answered, written by the app
 <data>/api/token, <data>/api/uploads/        the HTTP API's token and uploaded files
 <data>/engine.lock                           held by the app or mimvox-server while its engine runs
-<data>/tmp/                                  scratch (incl. tmp/play: playback WAVs of non-WAV results, tmp/separate-<job>:
-                                             the file being separated), safe to delete
+<data>/tmp/                                  scratch (incl. tmp/play: playback WAVs of non-WAV results and of parts,
+                                             tmp/separate-<job>: the file being separated), safe to delete
 ```
 
 The runtime (the two Python environments, the Applio checkout, the models) is created by setup under `runtime/` and

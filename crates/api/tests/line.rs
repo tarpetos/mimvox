@@ -325,6 +325,18 @@ async fn only_methods_that_start_a_job_wait() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn no_method_on_the_parts_of_a_result_reaches_the_engine() {
+    let rig = Rig::new().await;
+    for method in ["parts.open", "parts.make", "parts.note", "parts.delete_take", "parts.play", "parts.save"] {
+        let params = json!({ "path": "/o/a.wav", "sha256": "a1" });
+        for (status, said) in [rig.rpc(method, params.clone()).await, rig.queue(method, params).await] {
+            assert_eq!((status, &said["code"]), (StatusCode::NOT_FOUND, &json!("not_found")), "{method}: {said}");
+        }
+        assert_eq!(rig.asked(method).await, Vec::<Value>::new(), "{method}");
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn a_refusal_that_time_solves_is_waited_out_and_no_other() {
     let rig = Rig::new().await;
     let mut events = rig.hub.subscribe();
@@ -1409,6 +1421,8 @@ fn only_what_makes_speech_needs_the_license() {
         ("redub.render", json!({ "mode": "convert" }), true),
         ("redub.render", json!({ "mode": "subtitles" }), false),
         ("redub.tracks_voice", json!({}), true),
+        ("parts.make", json!({}), true),
+        ("parts.play", json!({}), false),
         ("redub.tracks", json!({}), false),
         ("redub.transcribe", json!({}), false),
         ("train.start", json!({}), false),

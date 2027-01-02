@@ -1221,7 +1221,7 @@ class Converter:
 
 @pytest.fixture
 def native(monkeypatch):
-    clip = types.SimpleNamespace(path="native.wav", text="Said.")
+    clip = types.SimpleNamespace(gender="male", path="native.wav", text="Said.")
     found = types.SimpleNamespace(ref=clip, index_rate=0.0, pitch=0, converter="zero-shot", fields=dict)
     monkeypatch.setattr(accent, "prepare", lambda *_: found)
     return accent.Choice("native-us", converter="zero-shot")

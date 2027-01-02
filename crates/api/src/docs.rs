@@ -197,9 +197,10 @@ pub(crate) fn starts_job(method: &str) -> bool {
     JOB_METHODS.contains(method)
 }
 
-/// A method for Mimvox's own programs, which `/rpc` refuses.
+/// A method for Mimvox's own programs, which `/rpc` refuses: one marked so in the table, or any of the app's `parts.*`,
+/// also one that the engine does not have yet.
 pub(crate) fn internal(method: &str) -> bool {
-    INTERNAL_METHODS.contains(method)
+    method.starts_with("parts.") || INTERNAL_METHODS.contains(method)
 }
 
 /// Setup's names of the voice models that the engine does not block in Commercial mode.
@@ -698,6 +699,14 @@ mod tests {
             missing.is_empty() && extra.is_empty(),
             "openapi/methods.json: missing {missing:?}, not in the engine {extra:?}"
         );
+    }
+
+    #[test]
+    fn a_method_that_rpc_refuses_is_marked_internal() {
+        for m in table()["methods"].as_array().unwrap() {
+            let name = m["name"].as_str().unwrap();
+            assert_eq!(m["internal"] == true, internal(name), "\"internal\" of {name} in openapi/methods.json");
+        }
     }
 
     #[test]

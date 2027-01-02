@@ -1,8 +1,10 @@
+import os
 import types
 from pathlib import Path
 
 import pytest
-from mimvox_engine import licensing, textimport, watermark, workerproc
+import soundfile
+from mimvox_engine import aio, licensing, textimport, watermark, workerproc
 
 
 @pytest.hookimpl(wrapper=True)
@@ -11,6 +13,15 @@ def pytest_runtest_makereport():
     report = yield
     report.sections = [(name, text.encode(errors="backslashreplace").decode()) for name, text in report.sections]
     return report
+
+
+@pytest.fixture(scope="session", autouse=True)
+def unsynced():
+    """No test cuts the power, and the whole suite would wait for the disk 80,000 times."""
+    with pytest.MonkeyPatch.context() as patched:
+        patched.setattr(os, "fsync", lambda _fd: None)
+        patched.setattr(soundfile.SoundFile, "flush", lambda _sound: None)  # `close` syncs by it
+        yield
 
 
 @pytest.fixture(autouse=True)
@@ -28,6 +39,13 @@ def marked(monkeypatch):
 @pytest.fixture(autouse=True)
 def card(monkeypatch):
     monkeypatch.setattr(workerproc, "_CARD_TAKEN", [False])
+
+
+@pytest.fixture(autouse=True)
+def engine_loop(monkeypatch):
+    """Each test starts without one, also after a test that bound its own."""
+    monkeypatch.setattr(aio, "_loop", None)
+    monkeypatch.setattr(aio, "_loop_thread", None)
 
 
 @pytest.fixture(autouse=True)

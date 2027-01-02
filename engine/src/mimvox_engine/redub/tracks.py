@@ -10,7 +10,6 @@ import json
 import logging
 import math
 import re
-import shutil
 import threading
 import time
 import uuid
@@ -21,7 +20,7 @@ from typing import Any, NamedTuple
 import numpy as np
 import soundfile as sf
 
-from .. import aio, components, config, dubmix, licensing, media, pathcheck, paths, results, speech
+from .. import aio, components, config, dubmix, licensing, media, naming, pathcheck, paths, results, speech
 from .. import audio_util as au
 from ..i18n import t
 from ..registry import Context, EngineError, method
@@ -369,12 +368,11 @@ async def redub_tracks_export(ctx: Context, params: dict[str, Any]) -> dict[str,
 
         # In one step at the end: a canceled export leaves nothing in the results.
         def save(mix: np.ndarray) -> tuple[dict[str, Any], dict[str, Any]]:
-            also = (out.container,) if out.video else ()
-            saved = media.save_result(data, mix, SR, media.EDIT_PREFIX, out_fmt, also, tag or False)
+            saved = media.save_result(data, mix, SR, media.EDIT_PREFIX, out_fmt, tag or False)
             video_path = None
             if out.video:
                 video_path = Path(saved["path"]).with_suffix("." + out.container)
-                shutil.move(made, video_path)
+                naming.bring(made, video_path)
             fields = {
                 "kind": "redub",
                 "mode": "tracks",

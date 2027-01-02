@@ -179,15 +179,43 @@ the quick check, and only then delete the old directory.
 <data>/voices/<voice_id>/rvc/model.index
 <data>/outputs/<YYYYMMDD_HHMMSS>.<ext>       # generated speech: ONE file per result in the job's `output_format` (default
                                              #  wav; 44.1 kHz mono, opus 48 kHz; a `_2`, `_3` suffix on a name clash)
+<data>/outputs/<name>.<ext>.part-<16 hex>.<ext>  # a result or its video while it is made; deleted at the next engine start
 <data>/outputs/edit_<YYYYMMDD_HHMMSS>.<ext>  # Redub results (same rules); a video output adds
                                              #  edit_<same stamp>.<mp4|mov|m4v|mkv|webm|avi> next to it
 <data>/outputs/<same stem>.result.json       # the sidecar of every Speak / Redub result (what made it), see Saved results
+<data>/takes/<result's stem>/state.json      # what the engine keeps for the parts of a Speak result: {"sha256","parts"?:{"2":{"edit"?:
+                                             #  {"text","pieces"?},"takes"?:[...],"chosen"?:2}},"answers"?:{"<id>":{"part","take"} or {"part","code"}},
+                                             #  "saving"?:{"file","sha256","size","time","record"}},
+                                             #  "parts" by the number of the part; "edit" is the text of the part that is not made yet (see parts.note),
+                                             #  "chosen" the number of its chosen take when it is not the original one, "answers" what
+                                             #  parts.make made of each id, with "part" 0 when that was damaged, so that no new take
+                                             #  gets the number, or the "code" that says why it made no take. "saving" is there only
+                                             #  when parts.save was cut off at its end: name and "sha256" of the new result, the
+                                             #  size and the time (ns) that its file had when it was read for that, and the SHA-256
+                                             #  of its sidecar, by which the next start, or the next request for the parts, ends or
+                                             #  undoes the save. "sha256" is that of the result: a folder with another one is of an
+                                             #  older result of the name and is deleted. A result that the user renamed has
+                                             #  <stem>.takes/. No folder when there is nothing to keep. The folder goes with
+                                             #  outputs.delete, or at the next engine start when the result's file or sidecar is not in
+                                             #  outputs/ anymore; while outputs/ cannot be listed or holds no file at all, as when its
+                                             #  drive is not there, nothing is deleted. The engine deletes only the files
+                                             #  that it wrote, and the folder when nothing else is in it. A link, a junction
+                                             #  or a pipe in the place of the folder or of the file is left alone, and nothing is
+                                             #  kept there; takes/ itself may be a link to another drive
+<data>/takes/<result's stem>/take-<16 hex>.wav  # the sound of one take (44.1 kHz mono, 16 bit, tagged), without a pause at its ends. The state has it
+                                             #  as {"take","file","sha256","text","pieces"?,"segments","licence","played"}: "take" is its number in the
+                                             #  part, from 2 and never given again, "sha256" that of the WAV, "segments" the pieces it was spoken
+                                             #  in, as the sidecar holds those of a result ("samples" count from the start of the take), "licence"
+                                             #  null for Personal. It is written before the state; one that the state does not name goes with the
+                                             #  next change of it
 <data>/tracks/<id>/                          # a recording split into tracks (redub.tracks); the 5 used last are kept
 <data>/tmp/redub_sep_<key>/                  # Redub's voice / background stems of one source (vocals.npy, background.npy:
                                              #  float32 (channels, n) at 44.1 kHz); only the latest file is kept
 <data>/tmp/play/<name>.wav                   # playback WAV of a result saved in another format than wav (the app plays WAV
                                              #  only; same name as the saved file; written with the result or by
                                              #  outputs.play; gone at the next engine start)
+<data>/tmp/play/parts-<16 hex>.wav           # what parts.play joined: the last two
+<data>/tmp/save-<16 hex>/                    # parts.save: its copy of the first result, and its WAV; gone after the save
 <data>/tmp/covers/<hash>.<ext>               # cover images of imported documents (text.import meta.cover)
 <data>/runtime/models/whisper/               # Whisper turbo (large-v3-turbo.pt, 1.6 GB), fetched by setup (else on the first Redub)
 <data>/runtime/models/hy-mt3/Hy-MT3-1.8B-Q4_K_M.gguf  # translation (Tencent, Apache-2.0; 1.35 GB), fetched by setup over
@@ -245,16 +273,21 @@ the quick check, and only then delete the old directory.
                                              #  "train.resume" once it goes on from a checkpoint, and "about" holds its
                                              #  "epochs", the "epoch" of the checkpoint, "interrupted" and the
                                              #  "trained_at" its voice had when it was added.
-                                             #  Three more kinds have this shape. "design", a take of Design: "about" holds
+                                             #  Four more kinds have this shape. "design", a take of Design: "about" holds
                                              #  "audio_s" (the length of its text, spoken) and the id of the "take" once made.
                                              #  "cast", the search for who speaks in the book "source": "text" names its chapters
                                              #  as for a book, "about" holds "audio_s" and "theirs" (another program started it).
                                              #  "role", a new voice for a role of that book: "about" holds the "role", the
                                              #  "gender" picked for it, "after_search" (its description comes from the search
                                              #  before it) and "audio_s".
-                                             #  In these five kinds the "status" "paused" without a checkpoint ("method" is not
-                                             #  "train.resume") is a job interrupted when the app closed. A "running" one, or a
-                                             #  "waiting" one with "starts" above 0, is read as that when the app starts.
+                                             #  "takes", new takes of parts of the result "source": "params" lose each part that is
+                                             #  made or skipped, "about" holds the "name" of the file, its "sha256", the numbers of all
+                                             #  "parts" that were sent, "skipped": [{"part","text","pieces"?,"why"}] and "stopping" (Stop was
+                                             #  pressed). Its request goes out only once this file holds the item as "running" with it.
+                                             #  In these six kinds a "running" item, or a "waiting" one with "starts" above 0, was
+                                             #  interrupted when the app closed. "takes" goes on by itself, but for one with "stopping",
+                                             #  which is stopped. The others are read as "paused", which without a checkpoint ("method"
+                                             #  is not "train.resume") says the same.
                                              #  Two more kinds have the fields of "book"; an app that knows only "book" would
                                              #  treat them wrongly. "book_more" is every item made by book.add or book.reread,
                                              #  whatever its status; "numbers" are its chapters' numbers in the app's list.
@@ -273,6 +306,21 @@ the quick check, and only then delete the old directory.
                                              #  (placed.json: which files of a book are in outputs/ already)
 <data>/queue.unreadable.json                 # a queue.json the app could not read (damaged, or of a newer version), set aside;
                                              #  the app then starts with an empty queue
+<data>/parts-unsent.json                     # what the user changed in the parts of results and the engine has not
+                                             #  answered (see parts.note), written by the app, not the engine:
+                                             #  {"version":1,"results":[{"path","sha256","changes"}]}. "path" is saved
+                                             #  as in queue.json. A change is {"part"} with "edit" (null when there is
+                                             #  none anymore), "choose", "delete" or "played", the last three with the
+                                             #  number of the take; they are in the order of the user's actions. The app
+                                             #  writes the file while no engine is ready, before it quits and before the
+                                             #  data folder is moved, keeps it up to date from then on, and deletes it
+                                             #  once the engine has answered them all. It reads it when it starts and
+                                             #  sends the changes, but for damaged ones, to the first engine that is
+                                             #  ready. A file that the system does not let it read is tried again every
+                                             #  10 s, until the user or a task does something with parts: the changes in
+                                             #  it would come too late then, and it is written anew
+<data>/parts-unsent.unreadable.json          # a parts-unsent.json that is damaged as a whole or of another version,
+                                             #  set aside when the app has changes to write
 <data>/api-queue.json                        # the queue of the HTTP API (see The queue), written by the app or mimvox-server only
                                              #  under engine.lock (taken for the write while no engine runs), and read again at
                                              #  every engine start:

@@ -4,7 +4,7 @@ use super::setuprun::{self, SPEECH_MODELS};
 use super::shell::{self, EngineStatus, VoiceInfo};
 use super::theme::{Palette, motion, radius, ty};
 use super::voices::{self, kit};
-use super::{book, cloud, errors, events, onboarding, queue, settings};
+use super::{book, cloud, errors, events, onboarding, parts, queue, settings};
 use crate::engine::EngineMsg;
 use crate::engine::protocol::{BookSummary, Hello};
 use crate::i18n::{Said, t, tf};
@@ -57,10 +57,12 @@ enum Notice {
 }
 
 /// What goes on once the user said that the voice is their own.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Pick {
     Active,
     Role(book::Role),
+    /// The parts of a result are made again.
+    Again(parts::origin::Press),
     /// It was chosen before Commercial mode was on.
     Nothing,
 }
@@ -112,11 +114,13 @@ pub struct LicenseState {
     confirm_remove: bool,
     rules_seen: bool,
     said: Option<Said>,
-    /// These three wait for the end of what runs; [`settle`] applies each once.
+    /// These four wait for the end of what runs; [`settle`] applies each once.
     arrived: Option<License>,
     lost: Option<Notice>,
     /// The mode to change to, true for Commercial.
     turning: Option<bool>,
+    /// The license goes: whether it then counts as lost, by the mode when the user pressed.
+    removing: Option<bool>,
     /// Commercial was on and comes back, unasked, once the license is confirmed.
     wished: bool,
     /// Commercial mode ended without the user switching it off, and does not come back unasked.
@@ -151,6 +155,7 @@ impl Default for LicenseState {
             arrived: None,
             lost: None,
             turning: None,
+            removing: None,
             wished: false,
             fell_back: false,
             notice: None,
@@ -365,6 +370,12 @@ pub fn asks_origin_of_active(s: &mut AppState) -> bool {
     asks_origin(s, &id, Pick::Nothing)
 }
 
+/// The question goes with its voice, whose id the engine can give to a new one.
+pub fn voices_listed(s: &mut AppState) {
+    let voices = &s.shell.voices;
+    s.license.origin.take_if(|open| voices.iter().all(|v| v.id != open.voice));
+}
+
 /// Another client can change a voice that the app has already asked about.
 pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
     let EngineMsg::Response { result: Err(e), .. } = msg else { return };
@@ -375,20 +386,26 @@ pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
     if let Some(v) = s.shell.voices.iter_mut().find(|v| v.id == id) {
         v.origin_unknown = true;
     }
-    asks_origin(s, id, Pick::Nothing);
+    // What the user picked goes on once the open question is answered; another voice is asked about at its next use.
+    if s.license.origin.is_none() {
+        asks_origin(s, id, Pick::Nothing);
+    }
     shell::refresh_voices(s);
 }
 
-fn answer_origin(s: &mut AppState, designed: bool) {
-    let Some(Origin { voice, pick }) = s.license.origin.take() else { return };
+/// Returns what takes the focus when the user pressed Make again before the question.
+fn answer_origin(s: &mut AppState, designed: bool) -> Option<String> {
+    let Origin { voice, pick } = s.license.origin.take()?;
     if !voices::set_origin(s, &voice, designed) || designed {
-        return;
+        return None;
     }
     match pick {
         Pick::Active => voices::select(s, &voice),
         Pick::Role(role) => book::pick_role_voice(s, role, &voice),
+        Pick::Again(press) => return parts::origin::goes_on(s, press),
         Pick::Nothing => {}
     }
+    None
 }
 
 /// The list of a running engine: an older one misses what was installed, removed or turned off since.
@@ -413,7 +430,10 @@ fn after_item(s: &AppState) -> bool {
 
 /// What to say about the switch: what it waits for, or why it refuses.
 fn waiting(s: &AppState) -> Option<String> {
-    if after_item(s) { s.license.turning.map(|_| t("license.after_item")) } else { waits(s) }
+    if after_item(s) {
+        return s.license.turning.map(|_| t("license.after_item"));
+    }
+    waits(s).or_else(|| (waits_for_the_engine(s) && !parts::all_stored(s)).then(|| t("modules.busy_saving")))
 }
 
 /// Nothing runs in an engine that stopped, so only one that starts or works holds the mode.
@@ -442,8 +462,10 @@ pub fn choose(s: &mut AppState, on: bool) {
         if after_item(s) {
             s.license.turning = Some(false);
             say_wait(s, t("license.after_item"));
-        } else {
+        } else if parts::store(s) {
             set_mode(s, false);
+        } else {
+            s.license.turning = Some(false);
         }
         return;
     }
@@ -452,7 +474,7 @@ pub fn choose(s: &mut AppState, on: bool) {
     match &s.license.license {
         _ if usable(s) => {
             enter(s);
-            if s.license.turning.is_some() {
+            if s.license.turning.is_some() && after_item(s) {
                 say_wait(s, t("license.after_item"));
             }
         }
@@ -502,6 +524,8 @@ fn enter(s: &mut AppState) {
         s.license.dialog = Some(Dialog::First);
     } else if after_item(s) {
         enter_later(s, t("license.after_item"));
+    } else if !parts::store(s) {
+        s.license.turning = Some(true);
     } else if set_mode(s, true) {
         // Beside the switch, not before it: switching works without the internet.
         ask(s);
@@ -773,7 +797,8 @@ fn loaded(s: &mut AppState, result: Result<(License, Outcome), Said>) {
     match result {
         Err(said) => s.license.said = Some(said),
         Ok((license, Outcome::Active)) => {
-            s.license.arrived = Some(license);
+            // A removal that still waits was of the license before this one.
+            (s.license.arrived, s.license.removing) = (Some(license), None);
             if !commercial(s) || waits(s).is_none() {
                 arrive(s);
             }
@@ -808,16 +833,26 @@ fn remove(s: &mut AppState) {
     if waits(s).is_some() || s.license.checking {
         return;
     }
+    // A switch that waits too was the user's choice.
+    let lost = s.license.turning.unwrap_or(s.license.commercial) || is_lost(s);
+    let lost = *s.license.removing.get_or_insert(lost);
+    if !parts::store(s) {
+        return;
+    }
+    s.license.removing = None;
     if let Some(Err(e)) = link(s).map(|link| link.store().forget()) {
         shell::toast(s, Tone::Warning, errors::logged(&onboarding::settings_not_saved(&e), e));
         return;
     }
-    let lost = s.license.commercial || is_lost(s);
-    let goes_on = commercial(s) && store::held(s).is_some();
+    let held = store::held(s).is_some();
+    // With a purchase a switch that waits still comes.
+    let turning = s.license.turning.filter(|_| held);
+    let goes_on = lost && commercial(s) && held;
     store::stands_alone(s);
     if !goes_on || !set_mode(s, true) {
         change_mode(s, false, lost);
     }
+    s.license.turning = turning;
     let l = &mut s.license;
     (l.license, l.arrived, l.active, l.lost, l.notice, l.said) = (None, None, false, None, None, None);
     cloud::forget(s);
@@ -836,8 +871,11 @@ pub fn settle(s: &mut AppState) -> bool {
     let opened = take_opened(s);
     #[cfg(feature = "appstore")]
     let opened = false;
-    if !waits_for_the_engine(s) || waits(s).is_some() {
+    if !waits_for_the_engine(s) || waits(s).is_some() || !parts::store(s) {
         return opened;
+    }
+    if s.license.removing.is_some() {
+        remove(s);
     }
     if s.license.turning == Some(false) {
         set_mode(s, false);
@@ -864,7 +902,7 @@ pub fn settle(s: &mut AppState) -> bool {
 /// A change of the mode or of the license comes once nothing runs.
 pub(super) fn waits_for_the_engine(s: &AppState) -> bool {
     let l = &s.license;
-    l.arrived.is_some() || l.lost.is_some() || l.turning.is_some() || store::has_next(s)
+    l.arrived.is_some() || l.lost.is_some() || l.turning.is_some() || l.removing.is_some() || store::has_next(s)
 }
 
 fn follow(s: &mut AppState, link: &Link) {
@@ -1289,7 +1327,12 @@ pub fn origin_overlay(s: &AppState, p: Palette) -> Option<El> {
     let name = asked_origin(s)?;
     let cancel = |s: &mut AppState| s.license.origin = None;
     let answer = |label: String, key: &str, designed: bool| {
-        Button::new(label).key(key).on_press(move |s| answer_origin(s, designed)).build(p)
+        let pressed = move |s: &mut AppState, tx: &mut Tx| {
+            if let Some(next) = answer_origin(s, designed) {
+                tx.focus_when_shown(next, tx.by_keys());
+            }
+        };
+        Button::new(label).key(key).on_press_tx(pressed).build(p)
     };
     let buttons = row()
         .w_full()
@@ -1910,7 +1953,7 @@ mod tests {
             s.shell.engine_mode = Some(before);
             s.shell.engine_starts.clear();
             s.shell.asked = Some(Vec::new());
-            s.speak.text = rune::TextEdit::new("Hello.");
+            s.speak.text.edit = rune::TextEdit::new("Hello.");
             speak::generate(&mut s);
             speak::generate(&mut s);
             let settle = |s: &mut AppState| shell::settle(s, &mut rune::Tx::default());
@@ -1947,7 +1990,7 @@ mod tests {
         s.shell.engine_starts.clear();
         s.shell.asked = Some(Vec::new());
         settle_all(&mut s);
-        s.speak.text = rune::TextEdit::new("Hello.");
+        s.speak.text.edit = rune::TextEdit::new("Hello.");
         speak::generate(&mut s);
         speak::generate(&mut s);
         settle_all(&mut s);
@@ -2073,6 +2116,60 @@ mod tests {
     }
 
     #[test]
+    fn the_mode_changes_once_the_engine_has_what_was_typed_in_a_part() {
+        type Change = fn(&mut AppState);
+        let changes: [(&str, bool, Change); 4] = [
+            ("to Commercial", false, |s| choose(s, true)),
+            ("to Personal", true, |s| choose(s, false)),
+            ("the license is lost", true, |s| answered(s, ID, false, Outcome::Moved)),
+            ("the license is removed", true, remove),
+        ];
+        for (what, from_commercial, change) in changes {
+            let mut s = if from_commercial { commercial() } else { running() };
+            parts::typed(&mut s);
+            let before = mode(&s);
+            change(&mut s);
+            for _ in 0..2 {
+                settle(&mut s);
+                assert_eq!(mode(&s), before, "{what}");
+            }
+            assert!(s.shell.toasts.is_empty(), "{what}");
+            parts::answer_note(&mut s, Ok(serde_json::json!({})));
+            settle(&mut s);
+            assert_eq!(mode(&s), if from_commercial { Mode::Personal } else { ON }, "{what}");
+        }
+    }
+
+    #[test]
+    fn the_switch_says_that_a_change_of_a_part_is_being_saved() {
+        let mut s = running();
+        parts::typed(&mut s);
+        assert_eq!(waiting(&s), None);
+        choose(&mut s, true);
+        assert_eq!(waiting(&s), Some(t("modules.busy_saving")));
+        parts::answer_note(&mut s, Ok(serde_json::json!({})));
+        settle(&mut s);
+        shell::engine_says(&mut s, &hello(true, Some("MVX-0427193")));
+        assert_eq!(waiting(&s), None);
+    }
+
+    #[test]
+    fn the_mode_does_not_wait_for_a_change_of_a_part_that_no_engine_can_store_now() {
+        let mut s = running();
+        parts::typed(&mut s);
+        s.shell.set_engine(EngineStatus::Stopped { code: None, detail: Said::default() });
+        choose(&mut s, true);
+        assert_eq!(mode(&s), ON, "no engine");
+
+        let mut s = running();
+        parts::typed(&mut s);
+        choose(&mut s, true);
+        parts::answer_note(&mut s, Err(crate::engine::protocol::EngineError::new("internal", "The disk is full.")));
+        settle(&mut s);
+        assert_eq!(mode(&s), ON, "refused");
+    }
+
+    #[test]
     fn a_change_to_personal_and_a_lost_license_end_in_personal_mode() {
         let mut s = making_the_first_of_two(true);
         answered(&mut s, ID, false, Outcome::Moved);
@@ -2109,7 +2206,7 @@ mod tests {
         s.shell.asked = Some(Vec::new());
         s.queue.paused = true;
         settle_all(&mut s);
-        s.speak.text = rune::TextEdit::new("Hello.");
+        s.speak.text.edit = rune::TextEdit::new("Hello.");
         super::super::speak::generate(&mut s);
         engine_refused(&mut s);
         s.queue.paused = false;
@@ -2806,6 +2903,33 @@ mod tests {
         }
     }
 
+    /// The user removes the license right after typing in a part and loads another one before the engine has the edit.
+    fn loading_while_a_removal_waits(disk: &Disk) -> AppState {
+        let mut s = disk.started();
+        parts::typed(&mut s);
+        remove(&mut s);
+        let result = take_file(&disk.link, disk.file("lic-2", 7));
+        loaded(&mut s, result);
+        parts::answer_note(&mut s, Ok(serde_json::json!({})));
+        settle(&mut s);
+        s
+    }
+
+    #[test]
+    fn a_license_loaded_while_the_removal_of_another_waits_stays() {
+        let disk = Disk::new("loaded-while-removing").saved(State::Active).serve("lic-2", State::Active);
+        let s = loading_while_a_removal_waits(&disk);
+        let second = Mode::Commercial { number: 7 };
+        assert_eq!((mode(&s), disk.on_disk()), (second, second));
+    }
+
+    #[test]
+    fn a_license_goes_although_another_one_could_not_be_loaded_while_its_removal_waited() {
+        let disk = Disk::new("not-loaded-while-removing").saved(State::Active);
+        let s = loading_while_a_removal_waits(&disk);
+        assert_eq!((mode(&s), disk.on_disk(), number(&s)), (Mode::Personal, Mode::Personal, None));
+    }
+
     #[test]
     fn a_confirmed_second_license_takes_over_when_the_book_ends() {
         let disk = Disk::new("second").saved(State::Active).serve("lic-2", State::Active);
@@ -3126,6 +3250,42 @@ mod tests {
         }
     }
 
+    /// The mode after these presses and whether it is a lost license, in the app and at its next start. `typed`: they
+    /// came right after typing in a part, and the engine stored it later.
+    fn after_presses(commercial: bool, presses: &[fn(&mut AppState)], typed: bool) -> (Mode, bool, bool) {
+        let disk = Disk::new("removed-later").saved(State::Active);
+        let mut s = disk.started();
+        if !commercial {
+            choose(&mut s, false);
+        }
+        if typed {
+            parts::typed(&mut s);
+        }
+        presses.iter().for_each(|press| press(&mut s));
+        if typed {
+            parts::answer_note(&mut s, Ok(serde_json::json!({})));
+            settle(&mut s);
+        }
+        (mode(&s), is_lost(&s), is_lost(&disk.started()))
+    }
+
+    #[test]
+    fn a_removal_that_waits_for_the_edit_of_a_part_ends_as_one_that_does_not() {
+        type Press = fn(&mut AppState);
+        let [to_commercial, to_personal, removal]: [Press; 3] = [|s| choose(s, true), |s| choose(s, false), remove];
+        let cases: [(&str, bool, &[Press], bool); 5] = [
+            ("in Commercial mode", true, &[removal], true),
+            ("in Personal mode", false, &[removal], false),
+            ("after the switch to Personal", true, &[to_personal, removal], false),
+            ("before the switch to Personal", true, &[removal, to_personal], true),
+            ("after the switch to Commercial", false, &[to_commercial, removal], true),
+        ];
+        for (what, commercial, presses, lost) in cases {
+            let ends = [false, true].map(|typed| after_presses(commercial, presses, typed));
+            assert_eq!(ends, [(Mode::Personal, lost, lost); 2], "{what}");
+        }
+    }
+
     #[test]
     fn a_license_removed_in_commercial_mode_is_a_lost_one() {
         let disk = Disk::new("removed").saved(State::Active);
@@ -3434,7 +3594,7 @@ mod tests {
         choose(&mut s, false);
         s.shell.voices[0].not_commercial = true;
         s.shell.asked = Some(Vec::new());
-        s.speak.text = rune::TextEdit::new("Hello.");
+        s.speak.text.edit = rune::TextEdit::new("Hello.");
         let id = s.shell.active_voice.clone();
         assert!(id.is_some() && !speak::active_is_grayed(&s));
         choose(&mut s, true);
@@ -3863,7 +4023,7 @@ mod tests {
         voices::select(&mut s, "old");
         assert_eq!((s.shell.active_voice.as_deref(), &s.license.origin), (Some("old"), &None));
         choose(&mut s, true);
-        s.speak.text = rune::TextEdit::new("Hello.");
+        s.speak.text.edit = rune::TextEdit::new("Hello.");
         super::super::speak::generate(&mut s);
         assert_eq!(s.queue.open(), 0);
         assert_eq!(s.license.origin, Some(Origin { voice: "old".into(), pick: Pick::Nothing }));
@@ -3897,6 +4057,31 @@ mod tests {
         assert_eq!(mode(&s), Mode::Personal);
         shell::engine_says(&mut s, &refused_origin(99, "old"));
         assert_eq!(s.license.origin, None, "Personal mode asks nothing");
+    }
+
+    /// The question about "old" is open, with this pick, when the engine refuses "other".
+    fn refused_beside_a_question(pick: Pick) -> AppState {
+        let mut s = with_old_voice();
+        s.shell.voices.push(VoiceInfo { id: "other".into(), name: "Other".into(), ..Default::default() });
+        assert!(asks_origin(&mut s, "old", pick));
+        shell::engine_says(&mut s, &refused_origin(99, "other"));
+        s
+    }
+
+    #[test]
+    fn a_refusal_of_another_voice_leaves_the_open_question() {
+        for pick in [Pick::Active, Pick::Role(book::Role::Men), Pick::Nothing] {
+            let s = refused_beside_a_question(pick.clone());
+            assert_eq!(s.license.origin, Some(Origin { voice: "old".into(), pick }));
+        }
+    }
+
+    #[test]
+    fn a_voice_that_was_refused_beside_an_open_question_is_asked_about_at_its_next_use() {
+        let mut s = refused_beside_a_question(Pick::Nothing);
+        answer_origin(&mut s, false);
+        voices::select(&mut s, "other");
+        assert_eq!(s.license.origin, Some(Origin { voice: "other".into(), pick: Pick::Active }));
     }
 
     #[test]

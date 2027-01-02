@@ -148,7 +148,7 @@ yardım eder.
 | **Birden çok ses** | Birden fazla ses tutun (örneğin "Stüdyo" ve "Günlük"), yeniden adlandırın ya da silin ve her birinin ne kadar verisi olduğunu görün. |
 | **RVC modeli içe aktarma** | Kendi sesinizin ya da izin vermiş birinin sesinin RVC veya Applio modeli (`.pth`, isteğe bağlı `.index`) elinizde mi? **Ses modeli içe aktar…** onu ve kısa, temiz bir klibi eğitim yapmadan eğitilmiş bir sese dönüştürür. |
 | **İki kaydırıcı** | **İfade gücü** ve **Ses eşleşmesi**. Doğrulanmış varsayılanlar zaten ayarlıdır; başka hiçbir şeye dokunmanız gerekmez. |
-| **Yerel API ve MCP** | **Ayarlar** > **API** bölümünden açın; diğer programlar Mimvox'u HTTP üzerinden kullanır: OpenAI uyumlu konuşma ve yazıya dökme uç noktaları, her motor metodu, canlı ilerleme ve `/docs` adresinde etkileşimli bir başvuru belgesi. `mimvox-mcp`, Claude ve diğer yapay zekâ asistanlarının sizin sesinizle konuşmasını ve kitap okumasını sağlar. `mimvox-server` hepsini pencere olmadan çalıştırır. Bkz. [Yerel API ve MCP](#yerel-api-ve-mcp). |
+| **Yerel API ve MCP** | **Ayarlar** > **API** bölümünden açın; diğer programlar Mimvox'u HTTP üzerinden kullanır: OpenAI uyumlu konuşma ve yazıya dökme uç noktaları, neredeyse her motor metodu, canlı ilerleme ve `/docs` adresinde etkileşimli bir başvuru belgesi. `mimvox-mcp`, Claude ve diğer yapay zekâ asistanlarının sizin sesinizle konuşmasını ve kitap okumasını sağlar. `mimvox-server` hepsini pencere olmadan çalıştırır. Bkz. [Yerel API ve MCP](#yerel-api-ve-mcp). |
 | **Tasarımı gereği gizli** | Hesap yok, telemetri yok ve buluta bir iş göndermediğiniz sürece her şey kendi bilgisayarınızda yapılır. Kurulum modelleri bir kez indirir; sonrasında uygulama çevrimdışı çalışır. Normox'un ilk kullanımı, modellerini (27 MB) Hugging Face'ten indirir; uygulamanın yeni bir sürümü açılışta daha yenilerini indirebilir. Bunun dışında uygulamanın kendi yaptığı tek istek, açılışta yeni sürüm denetimidir (kapatılabilir). Tek istisna: ticari lisansla uygulama, Ticari mod açıldığında, bir lisans yüklendiğinde veya taşındığında ve bu modda başladığında lisans sunucusuna sorar. Lisans dosyasını (adınız ve lisans numaranızla), rastgele bir bilgisayar kimliğini, uygulamanın sürümünü ve lisansı taşımak isteyip istemediğinizi gönderir. Yardım etmesi için başka bir bilgisayar eklerseniz (ticari lisans gerekir), seslendirilecek metinler, ses klibi ve siz kapatmadıkça eğitilmiş ses, kayıtları olmadan, ona şifreli bir bağlantıyla gönderilir. Sunucumuz iki bilgisayara yalnızca birbirinin adresini söyler; ne metin ne de konuşma ondan geçer. Mimvox bulutuna bir iş gönderirseniz (web sitemizden alınan ticari lisans ve ön ödemeli kredi gerekir), o işin metni, dosyası veya kayıtları ve sesi kiraladığımız sunuculara, lisans dosyası ve bilgisayar kimliği ise lisans sunucumuza gider. Gönderilenler iş bitince silinir ([gizlilik](https://hevlich.com/mimvox/privacy)). |
 | **Yapay zekâ üretimi olarak işaretli** | Mimvox'un ürettiği her ses, sesin içinde bir işaret, dosyaları da bir "AI-generated with Mimvox" etiketi taşır; böylece onunla yapılan konuşma gerçek bir kayıttan ayırt edilebilir. **Ayarlar** > **Dosya denetle**, bu işareti bir ses ya da video dosyasında arar. |
 | **Kesin Ukraynaca vurgu** | İsteğe bağlı bir bileşen (1,9 GB), Ukraynacayı vurgusu işaretlenmiş fonemlerden okur: bir sözlük ve cümlenin dil bilgisi her kelimeye karar verir ve seslendirilen de odur (HolosTTS). Bu bileşen olmadan Ukraynaca eskisi gibi OmniVoice ile seslendirilir. |
@@ -312,11 +312,12 @@ Diğer programlar ve yapay zekâ asistanları da Mimvox'u bu bilgisayarda ya da 
 açana kadar kapalıdır ve her şey yine bilgisayarınızda çalışır.
 
 - **Yerel HTTP API:** OpenAI uyumlu konuşma ve yazıya dökme uç noktaları (`POST /v1/audio/speech`,
-  `POST /v1/audio/transcriptions`), `POST /rpc` üzerinden her motor metodu (sesler, konuşma, sesli kitaplar, Düzenleme,
-  eğitim), `GET /events` üzerinden canlı ilerleme (Server-Sent Events) ve `/files` üzerinden dosya yükleme ve indirme.
+  `POST /v1/audio/transcriptions`), `POST /rpc` üzerinden neredeyse her motor metodu (sesler, konuşma, sesli kitaplar,
+  Düzenleme, eğitim), `GET /events` üzerinden canlı ilerleme (Server-Sent Events) ve `/files` üzerinden dosya yükleme ve
+  indirme.
 - **MCP sunucusu:** `mimvox-mcp`; Claude Desktop, Claude Code ve diğer Model Context Protocol istemcilerinin
   seslerinizi listelemesini, metni seslendirip sesi geri almasını, bir belgeyi sesli kitap olarak okutmasını, bunu
-  duraklatıp devam ettirmesini, uzun işleri takip etmesini, API'ye dosya gönderip almasını ve herhangi bir motor
+  duraklatıp devam ettirmesini, uzun işleri takip etmesini, API'ye dosya gönderip almasını ve neredeyse her motor
   metodunu çağırmasını sağlar.
 
 **Açın.** **Ayarlar**'ı açmak için sağ üstteki durum düğmesine (*Hazır*) basın, **API** bölümünü genişletin ve **API'yi

@@ -1507,6 +1507,28 @@ mod tests {
     }
 
     #[test]
+    fn the_button_of_a_take_plays_pauses_and_goes_on_and_its_deletion_stops_it() {
+        use playbar::Status::{Paused, Playing};
+        let mut s = state(&["omnivoice"]);
+        s.design.takes = [1, 2].map(|n| demo_take(n, "omnivoice", "en", "", false)).into();
+        s.playbar.opened = Some(Vec::new());
+        let heard = |s: &AppState| s.playbar.now.as_ref().map(|n| (n.path.clone(), n.status, n.pos_s));
+        let [first, second] = [1, 2].map(|n| s.design.takes[n - 1].path.clone());
+        play(&mut s, "take-1");
+        assert_eq!(heard(&s), Some((first.clone(), Playing, 0.0)));
+        playbar::seek(&mut s, 1.5);
+        for status in [Paused, Playing] {
+            play(&mut s, "take-1");
+            assert_eq!(heard(&s), Some((first.clone(), status, 1.5)));
+        }
+        play(&mut s, "take-2");
+        assert_eq!(heard(&s), Some((second, Playing, 0.0)));
+        assert_eq!(s.playbar.opened.as_ref().unwrap().len(), 2);
+        forget(&mut s, json!({ "id": "take-2" }));
+        assert_eq!(heard(&s), None);
+    }
+
+    #[test]
     fn omnivoice_is_the_default_and_voxcpm_the_next() {
         let s = state(&["omnivoice", "voxcpm", "chatterbox"]);
         assert_eq!(model(&s).map(|m| m.id.as_str()), Some("omnivoice"));

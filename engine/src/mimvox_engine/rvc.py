@@ -11,7 +11,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-from . import aio, components, config, gpu_fallback, worker_kit
+from . import aio, components, config, gpu_fallback, pathcheck, worker_kit
 from .timing import TIMING
 from .workerproc import WorkerCanceled, WorkerClient, WorkerDied, WorkerError, child_env, for_want_of_memory, isolated
 
@@ -237,8 +237,15 @@ _WORKER: RvcWorker | None = None
 def available(runtime: dict[str, Any], honor_off: bool = True) -> bool:
     if honor_off and components.off("training"):
         return False
+    with contextlib.suppress(OSError):
+        return there(runtime)
+    return False
+
+
+def there(runtime: dict[str, Any]) -> bool:
+    """Turned off or not. Raises when the system does not let the engine look."""
     py, applio = config.rvc_python(runtime), config.applio_dir(runtime)
-    return bool(py and applio and py.is_file() and applio.is_dir())
+    return bool(py and applio and pathcheck.is_file(py) and pathcheck.is_folder(applio))
 
 
 def get(runtime: dict[str, Any]) -> RvcWorker | None:

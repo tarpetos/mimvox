@@ -86,25 +86,33 @@ def concat(parts: list[np.ndarray], gap_ms: float = 0.0, sr: int = OUT_SR) -> np
 
 
 def write_wav(
-    path: str | Path, data: np.ndarray, sr: int = OUT_SR, ai_generated: bool | str = False, subtype: str = "PCM_16"
+    path: str | Path,
+    data: np.ndarray | Iterable[np.ndarray],
+    sr: int = OUT_SR,
+    ai_generated: bool | str = False,
+    subtype: str = "PCM_16",
 ) -> None:
-    """``ai_generated``: the file carries a tag as its comment (:func:`tag_text`). A write that fails leaves no file at
-    ``path``."""
+    """``data``: a whole sound, or a mono one stretch by stretch. ``ai_generated``: the file carries a tag as its
+    comment (:func:`tag_text`). A write that fails leaves no file at ``path``. Samples of 16 bit are written as they
+    are."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    frames = data.T if data.ndim == 2 else data
-    channels = 1 if frames.ndim == 1 else frames.shape[1]
+    stretches = [data.T if data.ndim == 2 else data] if isinstance(data, np.ndarray) else data
+    channels = data.shape[0] if isinstance(data, np.ndarray) and data.ndim == 2 else 1
     part = path.with_name(f"{path.name}.part-{os.getpid()}")
     # libsndfile names no cause: Python's own open tells a refused folder, the free space a full disk.
     part.open("wb").close()
+    size = 0
     try:
         with sf.SoundFile(part, "w", sr, channels, subtype, format="WAV") as out:
             if tag := tag_text(ai_generated):
                 out.comment = tag
-            out.write(np.clip(frames, -1.0, 1.0))
+            for frames in stretches:
+                size = frames.size * 2
+                out.write(frames if frames.dtype == np.int16 else np.clip(frames, -1.0, 1.0))
         part.replace(path)
     except sf.LibsndfileError as exc:
-        no_room(path, frames.size * 2, exc)
+        no_room(path, size, exc)
         raise
     finally:
         part.unlink(missing_ok=True)

@@ -14,7 +14,7 @@ from typing import Any
 
 import numpy as np
 
-from .. import aio, components, config, media, pathcheck, speech
+from .. import aio, components, config, media, naming, pathcheck, speech
 from ..i18n import t
 from ..registry import Context, EngineError
 from . import langs, subtitles
@@ -626,7 +626,7 @@ def mux(
         room = (max_bytes, max(media.probe(p)["duration_s"] for p in (source, audio))) if max_bytes else None
         files, fields = _subtitle_setup(source, container, encoders, subs, start, room)
     dest = Path(dest)
-    part = dest.with_name(f"{dest.name}.part.{container}")
+    part = naming.temporary(dest)
     last = ""
     for attempt in _attempts(files):
         try:
@@ -639,7 +639,8 @@ def mux(
             part.unlink(missing_ok=True)
             raise
         if res.returncode == 0 and part.is_file():
-            part.replace(dest)
+            with naming.LOCK:
+                naming.give(part, dest)
             if files is not None:
                 fields["subtitles_burned"] = attempt.picture is not None
                 note = _subtitle_note(container, files, attempt, last)

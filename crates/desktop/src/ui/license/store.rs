@@ -1254,4 +1254,46 @@ mod tests {
         remove(&mut s);
         assert_eq!((mode(&s), disk.link.store().wants_commercial()), (Mode::Personal, false));
     }
+
+    /// The mode after these presses with a purchase beside the website license. `typed`: they came right after typing
+    /// in a part, and the engine stored it later.
+    fn after_presses(commercial: bool, presses: &[fn(&mut AppState)], typed: bool) -> (Mode, bool, bool) {
+        let disk = Disk::new("sign-out-later").website(State::Active).wished();
+        let mut s = disk.started();
+        changed(&mut s, owned(ID));
+        if !commercial {
+            choose(&mut s, false);
+        }
+        if typed {
+            parts::typed(&mut s);
+        }
+        presses.iter().for_each(|press| press(&mut s));
+        if typed {
+            assert!(s.license.license.is_some(), "it waits");
+            parts::answer_note(&mut s, Ok(serde_json::json!({})));
+            settle(&mut s);
+        }
+        assert!(s.license.license.is_none() && !waits_for_the_engine(&s));
+        (mode(&s), is_lost(&s), disk.link.store().wants_commercial())
+    }
+
+    #[test]
+    fn signing_out_while_the_edit_of_a_part_waits_leaves_the_purchase_too() {
+        type Press = fn(&mut AppState);
+        let [to_commercial, to_personal, removal]: [Press; 3] = [|s| choose(s, true), |s| choose(s, false), remove];
+        let cases: [(&str, bool, &[Press], Mode); 6] = [
+            ("in Commercial mode", true, &[removal], SHARED),
+            ("in Personal mode", false, &[removal], Mode::Personal),
+            ("after the switch to Personal", true, &[to_personal, removal], Mode::Personal),
+            ("before the switch to Personal", true, &[removal, to_personal], Mode::Personal),
+            ("after the switch to Commercial", false, &[to_commercial, removal], SHARED),
+            ("before the switch to Commercial", false, &[removal, to_commercial], SHARED),
+        ];
+        for (what, commercial, presses, mode) in cases {
+            for typed in [false, true] {
+                let ends = after_presses(commercial, presses, typed);
+                assert_eq!(ends, (mode, false, mode == SHARED), "{what}, typed: {typed}");
+            }
+        }
+    }
 }

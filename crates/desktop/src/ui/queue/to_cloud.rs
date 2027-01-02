@@ -37,7 +37,7 @@ fn of(kind: Kind) -> Option<&'static Job> {
         Kind::Book => Some(&BOOK),
         Kind::Dub => Some(&redub::to_cloud::ROW),
         Kind::Train => Some(&train::to_cloud::ROW),
-        Kind::Design | Kind::Cast | Kind::Role => None,
+        Kind::Design | Kind::Cast | Kind::Role | Kind::Takes => None,
     }
 }
 

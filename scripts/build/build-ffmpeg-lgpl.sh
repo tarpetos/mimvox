@@ -34,7 +34,7 @@ libvpx-1.17.0|https://github.com/webmproject/libvpx/archive/refs/tags/v1.17.0.ta
 # What the engine asks of ffmpeg; rubberband and libx264 are left out on purpose (GPL), the engine has fallbacks.
 ENCODERS="aac alac flac libmp3lame libopus libvorbis libvpx libvpx-vp9 pcm_s16le pcm_s16be pcm_s24le h264_videotoolbox mpeg4 mjpeg png"
 FILTERS="aformat apad aresample asetpts ass atempo atrim color concat format fps gblur loop overlay pan scale setsar split subtitles volume"
-MUXERS="mp4 mov ipod matroska webm mp3 ogg opus flac wav adts f32le null image2 yuv4mpegpipe srt webvtt ass"
+MUXERS="mp4 mov ipod matroska webm mp3 ogg opus flac wav aiff adts f32le s16le null image2 yuv4mpegpipe srt webvtt ass"
 
 source_line() {
     echo "$SOURCES" | grep "^$1|"

@@ -434,6 +434,8 @@ pub fn joined_sidecar(first: &Path, duration_s: f32, text: &str) -> io::Result<V
     let mut about = read_sidecar(first)?;
     about["duration_s"] = json!(thousandths(duration_s.into()));
     about["text"] = json!(text);
+    // It names the first part's own file.
+    about.as_object_mut().map(|about| about.remove("sha256"));
     Ok(about)
 }
 
@@ -543,8 +545,8 @@ mod tests {
 
     #[test]
     fn the_engine_never_picks_the_name_of_a_cloud_result() {
-        let engine = include_str!("../../../../../engine/src/mimvox_engine/media.py");
-        for names in ["time.strftime(\"%Y%m%d_%H%M%S\")", "f\"{prefix}{stamp}\", 1", "f\"{prefix}{stamp}_{n}\""] {
+        let engine = include_str!("../../../../../engine/src/mimvox_engine/naming.py");
+        for names in ["stem = prefix + time.strftime(\"%Y%m%d_%H%M%S\")", "chain([stem], (f\"{stem}_{n}\" for"] {
             assert!(engine.contains(names), "{names}");
         }
         let folder = Folder::new("speak-engine");
@@ -955,6 +957,14 @@ mod tests {
         (whole["duration_s"], whole["text"]) = (json!(12.345), json!("One.\nTwo."));
         assert_eq!(joined_sidecar(&first, 12.345, "One.\nTwo.").unwrap(), whole);
         assert!(joined_sidecar(&sidecar(&data, "b.json", json!([1])), 1.0, "").is_err());
+    }
+
+    #[test]
+    fn the_joined_sidecar_does_not_say_that_it_is_of_the_first_parts_file() {
+        let folder = Folder::new("join-digest");
+        let first = sidecar(&folder.dir(), "a.json", json!({ "kind": "speak", "sha256": "ab".repeat(32) }));
+        let whole = json!({ "kind": "speak", "duration_s": 1.0, "text": "One." });
+        assert_eq!(joined_sidecar(&first, 1.0, "One.").unwrap(), whole);
     }
 
     #[test]

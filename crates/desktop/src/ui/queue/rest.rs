@@ -681,7 +681,7 @@ mod tests {
             s.settings.cloud_consent.insert(kind, 1);
         }
         s.shell.asked = Some(Vec::new());
-        s.speak.text = rune::TextEdit::new("Another text. ".repeat(4_000));
+        s.speak.text.edit = rune::TextEdit::new("Another text. ".repeat(4_000));
         (s, folder)
     }
 
@@ -740,7 +740,7 @@ mod tests {
         assert_eq!([1, 2, 3, 4].map(|id| shown(&s, id)), [false, true, false, false]);
         s.queue.stopped(TEXT_ROW);
         assert!(shown(&s, TEXT_ROW));
-        for kind in [Kind::Design, Kind::Cast, Kind::Role] {
+        for kind in [Kind::Design, Kind::Cast, Kind::Role, Kind::Takes] {
             s.queue.change(TEXT_ROW, |i| i.kind = kind);
             assert!(!shown(&s, TEXT_ROW));
         }

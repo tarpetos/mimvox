@@ -1,7 +1,7 @@
 use super::*;
 use crate::ui::components::Button;
 use crate::ui::license::{self, Item};
-use crate::ui::queue::jobs::{self, Maker, NewJob, Pauses, Question, Row};
+use crate::ui::queue::jobs::{self, Again, Maker, NewJob, Pauses, Question, Row};
 use crate::ui::queue::{self, Kind, Status};
 use crate::ui::speed::Rate;
 use crate::ui::{book, history};
@@ -28,7 +28,8 @@ pub(in crate::ui) static MAKER: Maker = Maker {
         blocked,
         discard: |s, item| super::discard(s, &item.voice_id),
     }),
-    not_again,
+    by_itself: false,
+    again,
 };
 
 /// What the tab notes on its item.
@@ -84,14 +85,14 @@ fn trained_since(s: &AppState, item: &queue::Item) -> bool {
     voice_of(s, item).is_some_and(|v| v.trained && v.trained_at != notes(item).trained_at)
 }
 
-fn not_again(s: &AppState, item: &queue::Item) -> Option<String> {
+fn again(s: &AppState, item: &queue::Item) -> Again {
     if !shell::voices_listed(s) {
-        return Some(t("train.voices_not_listed"));
+        return Again::Refused(t("train.voices_not_listed"));
     }
     if of_voice(s, &item.voice_id).is_some() {
-        return Some(t("train.again_open"));
+        return Again::Refused(t("train.again_open"));
     }
-    voice_of(s, item).filter(|v| v.trained).map(|_| t("train.again_trained"))
+    Again::unless(voice_of(s, item).filter(|v| v.trained).map(|_| t("train.again_trained")))
 }
 
 /// The epoch and the total of a training that goes on at its turn, of any voice without `voice`.

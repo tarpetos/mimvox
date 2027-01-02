@@ -148,11 +148,12 @@ def test_deleting_a_result_never_follows_a_link_out_of_the_outputs(tmp_path):
     (tmp_path / "mine.wav").write_bytes(b"m")
     (data.outputs / "link.wav").symlink_to(tmp_path / "mine.wav")
     (data.outputs / "take.wav").write_bytes(b"t")
+    ctx = SimpleNamespace(data_dir=str(data.root), emit=lambda *_event: None)
     with pytest.raises(EngineError):
-        media.delete_outputs(data, [str(data.outputs / "link.wav")])
+        media.delete_outputs(ctx, [str(data.outputs / "link.wav")])
     with pytest.raises(EngineError):
-        media.delete_outputs(data, [f"{data.outputs}/../../mine.wav"])
-    assert media.delete_outputs(data, [str(data.outputs / "take.wav")])["deleted"] == [data.outputs / "take.wav"]
+        media.delete_outputs(ctx, [f"{data.outputs}/../../mine.wav"])
+    assert media.delete_outputs(ctx, [str(data.outputs / "take.wav")])["deleted"] == [data.outputs / "take.wav"]
     assert (tmp_path / "mine.wav").read_bytes() == b"m"
 
 
@@ -213,9 +214,11 @@ def test_a_data_folder_reached_through_a_link(tmp_path, monkeypatch):
     monkeypatch.setattr(textlang, "_model", [False])
     textlang.configure(runtime)
     assert textlang.detect("A sentence long enough to be looked at.") is None
-    ctx = SimpleNamespace(data_dir=str(link), runtime={})
-    deleted = media.outputs_delete(ctx, {"path": str(link / "outputs" / "take.wav")})["deleted"]
+    told = []
+    ctx = SimpleNamespace(data_dir=str(link), runtime={}, emit=lambda *event: told.append(event))
+    deleted = media.outputs_delete(ctx, {"path": str(real / "outputs" / "take.wav")})["deleted"]
     assert len(deleted) == 1 and not (real / "outputs" / "take.wav").exists()
+    assert told == [("outputs.deleted", {"paths": [link / "outputs" / "take.wav"]})]
 
 
 @pytest.mark.parametrize("name", ["..", "a/b", "a\\b", "/etc", "C:", "a:b", ""])

@@ -7,6 +7,27 @@
 * **Amerikan yazımı:** uygulamanın, kılavuzların ve web sitesinin İngilizce metinleri artık yalnızca Amerikan
   İngilizcesi kullanıyor. Sunucuda lisans yükleyen komut artık `mimvox-server license`; eski yazım da çalışmaya devam
   ediyor.
+* **Sonucun tek bir parçasını yeniden oluşturma:** bir cümle kötü çıktığında Konuşma'daki sonuçta **Parçalar**
+  düğmesine basın, yanlış duyulanı işaretleyin veya metnini değiştirin ve **Yeniden oluştur** düğmesine basın.
+  Yalnızca o kısım, sonucun sesi, modeli ve ayarlarıyla yeniden yapılır. Yeni denemeleri dinleyin, en iyilerini seçin
+  ve **Yeni sonuç olarak kaydet** düğmesine basın; ilk sonuç olduğu gibi kalır. Henüz kaydetmediğiniz denemeler
+  yeniden başlatmadan sonra da durur. Bu sürümden itibaren bilgisayarınızda yapılan sonuçlarla çalışır.
+* **Normox okurken yazdıklarınızı da okur:** **Yazarken** açıkken, Normox metni hâlâ okurken yazdığınız bir sayı olduğu
+  gibi kalıyordu. Artık o da okunuyor.
+* **Dosyası yapılamayan konuşma kaybolmuyor:** FFmpeg olmayan bir bilgisayarda, MP3 olarak veya başka bir biçimde
+  kaydedilecek bir sonuç, kayıt başarısız olunca kayboluyordu. Artık WAV olarak saklanıyor.
+* **Başka bir programın sildiği Konuşma sonucu listeden hemen kalkar:** API veya MCP üzerinden silinen sonucun kartı,
+  siz Konuşma'yı yeniden açana kadar kalıyordu. Artık hemen kalkıyor.
+* **Programlar ve yapay zekâ asistanları için:** yeni `outputs.deleted` olayı uygulamada veya API üzerinden az önce
+  silinen sonuçları bildirir, böylece listeniz güncel kalır; `voices.changed` artık bir sesin kayıtları veya referans
+  klibi değiştikten sonra da gelir. `outputs.list` ve `tts.done` içindeki yeni `sha256`, bir Konuşma sonucunun
+  dosyasının oluşturulduktan sonra değişip değişmediğini, `outputs.list` içindeki `takes` ise kaç parçasında, sonuçla
+  birlikte silinen yeni denemeler olduğunu gösterir. `tts.generate`, `spoken` yanında `spoken_pieces` de kabul eder; bu,
+  `text.normox` yanıtındaki `pieces` listesidir: sonucun parçaları metni o zaman söylendiği gibi değil, yazıldığı gibi
+  gösterir.
+* **“AI-generated” etiketi ve Ticari mod:** Mimvox'un yeniden başlatmadan sonra, MP3 olarak veya başka bir biçimde
+  kaydedilmiş bir sonucu çalmak için yaptığı WAV'da bu etiket eksik olabiliyordu, artık her zaman var; Ticari mod da bir
+  sesin kayıtlarının listesi okunamadığında, onları sizin saymak yerine sesin nereden geldiğini soruyor.
 
 ## 0.15.0
 

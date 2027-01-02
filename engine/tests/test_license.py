@@ -121,6 +121,16 @@ def test_an_old_sidecar_reads_as_personal(tmp_path):
     assert media.ai_comment(src) == au.AI_TAG
 
 
+@pytest.mark.parametrize("damaged", [{}, [[]]], ids=["an object", "a list in a list"])
+def test_a_damaged_license_in_a_sidecar_reads_as_personal(data, damaged):
+    path = result_made_under(data, NUMBER)
+    side = results.sidecar_path(path)
+    record = json.loads(side.read_text(encoding="utf-8"))
+    side.write_text(json.dumps({**record, "licence": damaged}), encoding="utf-8")
+    (row,) = ask(results.outputs_list, data)["results"]
+    assert (row["licence"], row["ai_generated"]) == (None, True)
+
+
 def test_a_join_names_the_licenses_of_its_parts_unless_one_has_none(tmp_path):
     a, b = made(tmp_path / "a.wav", 427193), made(tmp_path / "b.wav", 427193)
     other, personal = made(tmp_path / "c.wav", 11), made(tmp_path / "d.wav", None)
@@ -201,7 +211,7 @@ CHAPTERS = [{"title": "One", "text": "The first chapter. " * 9}, {"title": "Two"
 
 def ask(handler, data, **params):
     async def call():
-        out = handler(types.SimpleNamespace(data_dir=data.root, runtime={}), params)
+        out = handler(types.SimpleNamespace(data_dir=data.root, runtime={}, emit=lambda *_event: None), params)
         return await out if asyncio.iscoroutine(out) else out
 
     return asyncio.run(call())
@@ -404,6 +414,77 @@ def test_a_personal_result_is_still_shown_played_and_deleted_in_commercial(data)
     assert list(data.outputs.iterdir()) == []
 
 
+@pytest.mark.parametrize("number", [NUMBER, None], ids=["licensed", "personal"])
+@pytest.mark.parametrize("fmt", ["flac", "ogg"])
+def test_a_wav_that_is_made_again_to_play_a_result_has_its_tag(data, fmt, number):
+    licensing.load(number)
+    saved = media.save_result(data, TONE, 24000, "", fmt)
+    licensing.load(None if number else 11)
+    saved["path_play"].unlink()  # as every start of the engine does
+    again = ask(results.outputs_play, data, path=str(saved["path"]))["path_play"]
+    assert comment(again) == au.ai_tag(number or ())
+
+
+def test_a_wav_to_play_has_the_tag_that_only_the_sidecar_knows(data):
+    path = data.outputs / "a.flac"
+    sf.write(path, TONE, 24000)
+    side = {"kind": "speak", "ai_generated": True, "licence": "MVX-0427193"}
+    results.sidecar_path(path).write_text(json.dumps(side), encoding="utf-8")
+    assert comment(ask(results.outputs_play, data, path=str(path))["path_play"]) == LABEL
+
+
+def test_the_preview_of_a_result_in_edit_has_its_tag(data, tmp_path):
+    path = made(tmp_path / "a.wav", NUMBER)
+    assert comment(ask(handlers.redub_probe, data, path=str(path))["preview_path"]) == LABEL
+
+
+def test_a_wav_to_play_the_users_own_recording_has_no_tag(data):
+    path = data.outputs / "own.flac"
+    sf.write(path, TONE, 24000)
+    assert comment(ask(results.outputs_play, data, path=str(path))["path_play"]) == ""
+
+
+@pytest.fixture
+def untagged(data):
+    """`untagged(side)`: a result without a tag, whose sidecar says this of it."""
+
+    def result(side):
+        path = data.outputs / "old.flac"
+        sf.write(path, TONE, 24000)
+        results.sidecar_path(path).write_text(json.dumps(side), encoding="utf-8")
+        return path
+
+    return result
+
+
+@pytest.mark.parametrize(
+    ("side", "tag"),
+    [
+        ({"kind": "speak"}, au.AI_TAG),
+        ({"kind": "redub", "mode": "dub"}, au.AI_TAG),
+        ({"kind": "redub", "mode": "subtitles"}, None),
+        ({"kind": "speak", "ai_generated": False}, None),
+        ({}, None),
+    ],
+    ids=["speech", "a dub", "subtitles", "not generated", "damaged"],
+)
+def test_a_result_from_before_the_sidecar_said_so_is_generated_as_on_its_card(data, untagged, side, tag):
+    path = untagged(side)
+    (row,) = ask(results.outputs_list, data)["results"]
+    assert (media.ai_comment(path), bool(row["ai_generated"])) == (tag, tag is not None)
+
+
+def test_old_speech_makes_a_join_personal(data, untagged, tmp_path):
+    assert media.joined_tag([untagged({"kind": "speak"}), made(tmp_path / "a.wav", 11)]) == au.AI_TAG
+
+
+def test_the_wav_to_play_and_the_export_of_old_speech_are_tagged_as_personal(data, untagged, tmp_path):
+    path = untagged({"kind": "speak"})
+    played = ask(results.outputs_play, data, path=str(path))["path_play"]
+    exported = media.export(path, "wav", tmp_path / "a.wav")["path"]
+    assert [comment(played), comment(exported)] == [au.AI_TAG] * 2
+
+
 def test_exporting_the_users_own_recording_is_allowed(data, tmp_path):
     own = tmp_path / "own.wav"
     sf.write(own, TONE, 24000)
@@ -430,7 +511,7 @@ def test_only_the_sidecar_tells_where_a_file_without_a_tag_came_from(data):
     licensing.load(NUMBER)
     with pytest.raises(EngineError):
         licensing.check_file(path)
-    result_made_under(data, 11)
+    path = result_made_under(data, 11, "licensed.wav")
     sf.write(path, TONE, 24000)
     licensing.check_file(path)
 

@@ -7,6 +7,30 @@
 * **Amerikanische Schreibweise:** Die englischen Texte der App, der Anleitungen und der Website verwenden jetzt nur noch
   amerikanisches Englisch. Der Befehl, der auf einem Server eine Lizenz lädt, heißt jetzt `mimvox-server license`; die
   alte Schreibweise funktioniert weiterhin.
+* **Einen Teil eines Ergebnisses erneut erzeugen:** Ist ein Satz misslungen, klicken Sie beim Ergebnis in Sprechen auf
+  **Teile**, haken Sie an, was falsch klingt, oder ändern Sie den Text, und klicken Sie auf **Erneut erzeugen**. Nur
+  das wird neu erzeugt, mit der Stimme, dem Modell und den Einstellungen des Ergebnisses. Hören Sie sich die neuen
+  Takes an, wählen Sie die besten und klicken Sie auf **Als neues Ergebnis speichern**; das erste Ergebnis bleibt, wie
+  es war. Takes, die Sie noch nicht gespeichert haben, sind auch nach einem Neustart noch da. Das geht mit
+  Ergebnissen, die ab dieser Version auf Ihrem Computer erstellt wurden.
+* **Normox liest auch, was Sie tippen, während es liest:** War **Beim Tippen** an, blieb eine Zahl unverändert, die Sie
+  tippten, während Normox den Text noch las. Jetzt wird auch sie gelesen.
+* **Sprache bleibt erhalten, wenn sich ihre Datei nicht erstellen lässt:** Auf einem Computer ohne FFmpeg ging ein
+  Ergebnis verloren, wenn es als MP3 oder in einem anderen Format gespeichert werden sollte und das misslang. Jetzt
+  bleibt es als WAV erhalten.
+* **Ein Ergebnis von Sprechen, das ein anderes Programm löscht, verschwindet sofort:** Nach dem Löschen über API oder
+  MCP blieb seine Karte stehen, bis Sie Sprechen wieder öffneten. Jetzt verschwindet sie sofort.
+* **Für Programme und KI-Assistenten:** Das neue Ereignis `outputs.deleted` nennt Ergebnisse, die gerade in der App oder
+  über die API gelöscht wurden, damit Ihre Liste mitziehen kann, und `voices.changed` kommt jetzt auch nach einer
+  Änderung an den Aufnahmen oder am Referenzclip einer Stimme. Das neue `sha256` in `outputs.list` und `tts.done` zeigt,
+  ob die Datei eines Ergebnisses von Sprechen nach dem Erstellen geändert wurde, und `takes` in `outputs.list`, wie
+  viele seiner Teile neue Takes haben, die mit ihm gelöscht werden. `tts.generate` nimmt neben `spoken` auch
+  `spoken_pieces` an, die `pieces` aus der Antwort von `text.normox`: Die Teile des Ergebnisses zeigen den Text dann so,
+  wie er geschrieben ist, nicht wie er gesprochen wird.
+* **Der Tag „AI-generated“ und der kommerzielle Modus:** Dem WAV, das Mimvox nach einem Neustart erstellt, um ein als
+  MP3 oder in einem anderen Format gespeichertes Ergebnis abzuspielen, konnte dieser Tag fehlen, jetzt trägt es ihn
+  immer; der kommerzielle Modus fragt nach der Herkunft einer Stimme, wenn sich die Liste ihrer Aufnahmen nicht lesen
+  lässt, statt sie für Ihre eigenen zu halten.
 
 ## 0.15.0
 

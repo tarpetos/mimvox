@@ -80,7 +80,7 @@
       </ol>
 
       <h3 id="other-files">Back up your results</h3>
-      <p>Finished speech, dubs and audiobooks are in <code>outputs</code>. Copy that folder too if you want to keep them.</p>
+      <p>Finished speech, dubs and audiobooks are in <code>outputs</code>. Copy that folder too if you want to keep them. New takes of <a href="results#parts">parts</a> that you have not saved as a result yet are in <code>takes</code>.</p>
 
       <h2 id="restore">Restore a voice</h2>
       <ul>
@@ -105,6 +105,7 @@
           <tr><td><code>voices/</code></td><td>One folder for each voice: recordings, reference clips, trained model</td></tr>
           <tr><td><code>outputs/</code></td><td>Every result of Speak and Edit, one file each, in the format you chose</td></tr>
           <tr><td><code>outputs/books/</code></td><td>Audiobooks: one folder for each book, one file for each chapter, and the M4B if you asked for it</td></tr>
+          <tr><td><code>takes/</code></td><td>New takes and changed texts of the <a href="results#parts">parts of a result</a>, until you save or delete the result</td></tr>
           <tr><td><code>books/</code></td><td>The progress of each audiobook, so that it can be paused and resumed</td></tr>
           <tr><td><code>tracks/</code></td><td>The tracks of your Studio projects in Edit</td></tr>
           <tr><td><code>queue.json</code>, <code>queue-books/</code></td><td>The queue: its texts and settings, the lines of Edit jobs, and the books that wait</td></tr>
@@ -136,6 +137,7 @@
           <li><code>api-queue.json</code>: jobs that other programs put in the queue.</li>
           <li><code>cards/</code>: working files of a second graphics card.</li>
           <li><code>engine.lock</code>: held while the engine runs, so that the app and <code>mimvox-server</code> do not use the folder at the same time.</li>
+          <li><code>parts-unsent.json</code>: changes to the parts of a result that the engine has not saved yet, for example because it was not running. The file goes when it has. <code>parts-unsent.unreadable.json</code>: such a file that could not be read, kept aside.</li>
           <li><code>queue.unreadable.json</code>, <code>api-queue.unreadable.json</code>: a queue that could not be read, kept aside. This happens when the file is damaged or a newer version of Mimvox wrote it. The app then starts with an empty queue; the speech already made is still in <strong>Results</strong>.</li>
         </ul>
       </details>

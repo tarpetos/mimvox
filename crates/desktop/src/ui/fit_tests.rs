@@ -36,7 +36,7 @@ fn misfits(scene: &str, apply: impl Fn(&mut AppState), size: (f32, f32)) -> Vec<
         let h = f.inner[3] - f.inner[1];
         let mut why = Vec::new();
         // Only user-given names and texts may be cut, and their texts' keys say so.
-        let name = f.path.rsplit('/').next().is_some_and(|k| k.contains("-name"));
+        let name = f.path.rsplit('/').next().is_some_and(|k| k.contains("-name") || k.starts_with("part-take-text"));
         if f.elided {
             if !name {
                 why.push("cut with an ellipsis".to_owned());

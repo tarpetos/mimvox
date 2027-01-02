@@ -36,6 +36,7 @@ pub mod normox;
 #[cfg_attr(feature = "appstore", path = "offer_none.rs")]
 pub mod offer;
 pub mod onboarding;
+pub mod parts;
 pub mod photos;
 pub mod playbar;
 pub mod queue;
@@ -58,6 +59,7 @@ pub mod speak;
 pub mod speed;
 pub mod stats;
 pub mod stress;
+pub mod textbox;
 pub mod theme;
 pub mod train;
 pub mod trash;
@@ -150,6 +152,25 @@ pub const SCENES: &[Scene] = &[
     ("speak_preparing_volume", speak::scene_preparing_volume),
     ("speak_done", speak::scene_done),
     ("speak_history", speak::scene_history),
+    ("speak_parts", parts::scene),
+    ("speak_parts_making", parts::scene_making),
+    ("speak_parts_takes", parts::scene_takes),
+    ("speak_parts_take_delete", parts::scene_take_delete),
+    ("speak_parts_playing", parts::scene_playing),
+    ("speak_parts_paused", parts::scene_paused),
+    ("speak_parts_long", parts::scene_long),
+    ("speak_parts_new_takes", parts::scene_new_takes),
+    ("speak_parts_closed_making", parts::scene_closed_making),
+    ("speak_parts_personal_takes", parts::scene_personal_takes),
+    ("speak_parts_voice_changed", parts::scene_voice_changed),
+    ("speak_parts_cannot_make", parts::scene_cannot_make),
+    ("speak_parts_unsaid", parts::scene_unsaid),
+    ("speak_parts_origin", parts::scene_origin),
+    ("speak_parts_saving", parts::scene_saving),
+    ("speak_parts_save_question", parts::scene_save_question),
+    ("speak_parts_saved", parts::scene_saved),
+    ("queue_parts", parts::scene_queue),
+    ("queue_parts_waits", parts::scene_queue_waits),
     ("speak_trash_confirm", speak::scene_trash_confirm),
     ("speak_toast_long", speak::scene_toast_long),
     ("speak_error", speak::scene_error),

@@ -29,6 +29,7 @@ impl Work {
                 | "train.start"
                 | "train.resume"
                 | "tts.generate"
+                | "parts.make"
                 | "voices.design"
                 | "redub.dub"
                 | "redub.render"
@@ -68,6 +69,8 @@ impl Work {
                             | "train.error"
                             | "tts.done"
                             | "tts.error"
+                            | "parts.done"
+                            | "parts.error"
                             | "redub.done"
                             | "redub.transcript"
                             | "redub.review"
@@ -242,13 +245,18 @@ mod tests {
 
     #[test]
     fn speech_counts_until_it_is_done_or_stopped() {
-        for end in ["tts.done", "tts.error", "job.error"] {
+        let takes = ["parts.done", "parts.error", "job.error"].map(|end| ("parts.make", end));
+        for (method, end) in
+            ["tts.done", "tts.error", "job.error"].map(|end| ("tts.generate", end)).into_iter().chain(takes)
+        {
             let mut work = Work::default();
-            work.requested("tts.generate", 1);
+            work.requested(method, 1);
             let (held, released) = mpsc::channel();
             work.update(true, || held);
             work.on_engine(&answer(1, "speech"));
-            work.on_engine(&event("tts.chunk", "speech"));
+            for part in ["tts.chunk", "parts.made", "parts.skipped"] {
+                work.on_engine(&event(part, "speech"));
+            }
             work.update(true, || panic!("already held"));
             assert_eq!(released.try_recv(), Err(Empty));
             work.on_engine(&event(end, "speech"));

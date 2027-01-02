@@ -95,6 +95,7 @@ fn working(s: &AppState) -> bool {
         || s.redub.busy()
         || s.formats.exporting()
         || s.handoff.saving()
+        || super::parts::saving(s)
         || s.record.recording()
         || s.relocate.busy()
         || playbar::sounding(s)
@@ -291,6 +292,14 @@ mod tests {
         assert!(card(&s, p).is_some());
 
         super::super::speak::scene_generating(&mut s);
+        assert!(put_away(&mut s) && !s.offer.open);
+    }
+
+    #[test]
+    fn a_save_of_parts_puts_it_away() {
+        let mut s = state();
+        assert!(come(&mut s, 400.0, UNIX));
+        super::super::parts::scene_saving(&mut s);
         assert!(put_away(&mut s) && !s.offer.open);
     }
 

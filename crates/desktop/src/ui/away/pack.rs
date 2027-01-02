@@ -160,6 +160,8 @@ pub fn speak(params: Value, model: &str) -> Draft {
             all.insert("text".into(), spoken);
             all.remove("normox");
         }
+        // They are pieces of the whole text, which the engine refuses beside one part of it.
+        all.remove("spoken_pieces");
     }
     let text = |key: &str| params[key].as_str().unwrap_or_default();
     let texts = split_text(text("text"));
@@ -578,7 +580,9 @@ pub(in crate::ui) mod tests {
     #[test]
     fn the_parts_are_what_normox_wrote_in_words() {
         let words = lines(40, 100) + "ж";
-        let draft = speak(json!({ "text": "5", "spoken": words, "voice_id": "v", "normox": true }), "omnivoice");
+        let pieces = json!([{ "text": words, "was": "5" }]);
+        let params = json!({ "text": "5", "spoken": words, "spoken_pieces": pieces, "voice_id": "v", "normox": true });
+        let draft = speak(params, "omnivoice");
         assert_eq!((draft.recipe.texts.concat(), &draft.parts), (words.clone(), &vec![2_000, 2_001]));
         assert_eq!(
             draft.recipe.params,

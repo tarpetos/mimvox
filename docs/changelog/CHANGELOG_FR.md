@@ -7,6 +7,30 @@
 * **Orthographe américaine :** les textes anglais de l'application, des guides et du site n'utilisent plus que l'anglais
   américain. La commande qui charge une licence sur un serveur est maintenant `mimvox-server license` ; l'ancienne forme
   fonctionne toujours.
+* **Générer à nouveau une partie d’un résultat :** quand une phrase est ratée, cliquez sur **Parties** sur le résultat
+  dans Parler, cochez ce qui sonne faux ou modifiez le texte, puis cliquez sur **Générer à nouveau**. Seul cela est
+  refait, avec la voix, le modèle et les réglages du résultat. Écoutez les nouvelles prises, choisissez les meilleures
+  et cliquez sur **Enregistrer comme nouveau résultat** ; le premier résultat reste tel quel. Les prises que vous
+  n’avez pas encore enregistrées sont toujours là après un redémarrage. Cela fonctionne avec les résultats créés sur
+  votre ordinateur à partir de cette version.
+* **Normox lit aussi ce que vous saisissez pendant qu’il lit :** avec **Pendant la saisie** activé, un nombre saisi
+  alors que Normox lisait encore le texte restait tel quel. Il est désormais lu aussi.
+* **La parole est conservée quand son fichier ne peut pas être créé :** sur un ordinateur sans FFmpeg, un résultat était
+  perdu quand il devait être enregistré en MP3 ou dans un autre format et que cela échouait. Il est désormais conservé
+  en WAV.
+* **Un résultat de Parler supprimé par un autre programme disparaît aussitôt :** après une suppression par l’API ou MCP,
+  sa carte restait affichée jusqu’à ce que vous rouvriez Parler. Elle disparaît désormais aussitôt.
+* **Pour les programmes et les assistants IA :** le nouvel événement `outputs.deleted` nomme les résultats qui viennent
+  d’être supprimés dans l’application ou par l’API, pour que votre liste reste à jour, et `voices.changed` arrive
+  désormais aussi après une modification des enregistrements ou de l’extrait de référence d’une voix. Le nouveau
+  `sha256` de `outputs.list` et `tts.done` indique si le fichier d’un résultat de Parler a changé depuis sa création, et
+  `takes` de `outputs.list`, combien de ses parties ont de nouvelles prises, supprimées avec lui. `tts.generate`
+  accepte, à côté de `spoken`, `spoken_pieces`, les `pieces` que renvoie `text.normox` : les parties du résultat
+  montrent alors le texte tel qu’il est écrit, et non tel qu’il est dit.
+* **L’étiquette « AI-generated » et le mode commercial :** cette étiquette pouvait manquer dans le WAV que Mimvox crée
+  après un redémarrage pour lire un résultat enregistré en MP3 ou dans un autre format et elle y est désormais toujours,
+  et le mode commercial demande d’où vient une voix quand la liste de ses enregistrements est illisible, au lieu de les
+  considérer comme les vôtres.
 
 ## 0.15.0
 

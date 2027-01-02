@@ -781,6 +781,18 @@ pub(crate) mod kit {
         checkbox_if(p, checked, true, label, on_toggle)
     }
 
+    /// `None` is half selected.
+    pub fn check_mark(p: &Palette, checked: Option<bool>) -> El {
+        let mark = el().size(20.0, 20.0).radius(radius::CONTROL * 0.4);
+        let line = match checked {
+            Some(false) => return mark.fill(p.well).border(1.0, p.rim_top),
+            Some(true) => vec![[5.0, 10.5], [8.5, 14.0], [15.0, 6.5]],
+            None => vec![[5.5, 10.0], [14.5, 10.0]],
+        };
+        let line = Shape::new().stroke(line, 2.2, p.on_accent).view_box(20.0, 20.0);
+        mark.fill(p.accent).child(rune::canvas(line).size(20.0, 20.0))
+    }
+
     /// A disabled one keeps its look, dimmed.
     pub fn checkbox_if(
         p: &Palette,
@@ -789,18 +801,6 @@ pub(crate) mod kit {
         label: &str,
         on_toggle: impl Fn(&mut AppState) + 'static,
     ) -> El {
-        let mark = if checked {
-            el().size(20.0, 20.0).radius(radius::CONTROL * 0.4).fill(p.accent).child(
-                rune::canvas(
-                    Shape::new()
-                        .stroke(vec![[5.0, 10.5], [8.5, 14.0], [15.0, 6.5]], 2.2, p.on_accent)
-                        .view_box(20.0, 20.0),
-                )
-                .size(20.0, 20.0),
-            )
-        } else {
-            el().size(20.0, 20.0).radius(radius::CONTROL * 0.4).fill(p.well).border(1.0, p.rim_top)
-        };
         let b = row()
             .key("checkbox")
             .role("checkbox")
@@ -809,7 +809,7 @@ pub(crate) mod kit {
             .gap(12.0)
             .w_full()
             .items_start()
-            .child(mark.mt(1.0))
+            .child(check_mark(p, Some(checked)).mt(1.0))
             .child(text(label.to_string()).font(ty::BODY).color(p.text).wrap().grow(1.0).min_w(0.0));
         if enabled { b.focusable(true).on_press(on_toggle) } else { b.disabled(true).opacity(0.5) }
     }
@@ -855,6 +855,7 @@ mod tests {
     use super::*;
     use crate::engine::path::FullPath;
     use crate::ui::shell::EngineStatus;
+    use rune::runtime::{Env, Runtime};
 
     fn folder(name: &str) -> FullPath {
         let dir = FullPath::full(std::env::temp_dir()).unwrap().child(format!("mimvox-voices-{name}")).unwrap();
@@ -891,20 +892,90 @@ mod tests {
         }
     }
 
+    /// The id of the request for the list that follows.
+    fn voices_change(s: &mut AppState) -> u64 {
+        let event = crate::engine::protocol::Event { event: "voices.changed".into(), job: None, data: json!({}) };
+        shell::engine_says(s, &EngineMsg::Event(event));
+        let asked = s.shell.asked.as_ref().unwrap();
+        assert_eq!(asked.last().map(|(method, _)| method.as_str()), Some("voices.list"));
+        asked.len() as u64
+    }
+
+    fn lists(s: &mut AppState, id: u64, voices: &[VoiceInfo]) {
+        let voice = |v: &VoiceInfo| {
+            json!({
+                "id": v.id, "name": v.name, "dataset_minutes": v.dataset_minutes, "parts": v.parts,
+                "trained": v.trained, "trained_epochs": v.trained_epochs, "reference_language": v.reference_language,
+                "references": v.references,
+            })
+        };
+        let voices: Vec<_> = voices.iter().map(voice).collect();
+        shell::engine_says(s, &EngineMsg::Response { id, result: Ok(json!({ "voices": voices })) });
+    }
+
     #[test]
     fn a_change_by_another_program_shows_in_the_list() {
         let mut s = AppState::default();
         s.shell.set_engine(EngineStatus::Ready { device: None, tts: None, rvc: None });
         s.shell.asked = Some(Vec::new());
         for names in [&["Anna", "Ben"][..], &["Anna", "Benjamin"], &["Anna"]] {
-            let event = crate::engine::protocol::Event { event: "voices.changed".into(), job: None, data: json!({}) };
-            shell::engine_says(&mut s, &EngineMsg::Event(event));
-            let asked = s.shell.asked.as_ref().unwrap();
-            assert_eq!(asked.last().map(|(method, _)| method.as_str()), Some("voices.list"));
-            let id = asked.len() as u64;
+            let id = voices_change(&mut s);
             let voices: Vec<_> = names.iter().map(|name| json!({ "id": name, "name": name })).collect();
             shell::engine_says(&mut s, &EngineMsg::Response { id, result: Ok(json!({ "voices": voices })) });
             assert_eq!(s.shell.voices.iter().map(|v| v.name.as_str()).collect::<Vec<_>>(), names);
+        }
+    }
+
+    #[test]
+    fn a_list_of_voices_that_was_asked_for_again_does_not_count() {
+        let mut s = AppState::default();
+        s.shell.set_engine(EngineStatus::Ready { device: None, tts: None, rvc: None });
+        s.shell.asked = Some(Vec::new());
+        let [first, second] = [(); 2].map(|()| voices_change(&mut s));
+        let named = |name: &str| VoiceInfo { id: "v1".into(), name: name.into(), ..Default::default() };
+        lists(&mut s, first, &[named("Before")]);
+        assert!(s.shell.voices.is_empty() && shell::voices_loading(&s));
+        lists(&mut s, second, &[named("After")]);
+        assert_eq!((s.shell.voices[0].name.as_str(), shell::voices_loading(&s)), ("After", false));
+    }
+
+    #[test]
+    fn a_new_list_of_voices_leaves_all_on_the_screen_as_it_is() {
+        use crate::ui::playbar::{Source, Status, scene_now};
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        type Opens = fn(&mut AppState);
+        let opens: [(&str, Opens); 3] = [
+            ("a new name", |s| {
+                start_rename(s, "narrator");
+                s.voices.renaming.as_mut().unwrap().edit.text.insert(0, 'X');
+            }),
+            ("a question", |s| s.voices.confirm_delete = Some("narrator".into())),
+            ("a clip in another language", crate::ui::refclip::scene_langs),
+        ];
+        for (what, opens) in opens {
+            let mut s = AppState::default();
+            crate::ui::refclip::scene_demo(&mut s);
+            s.voices.refclip.open = true;
+            scene_now(&mut s, "/tmp/demo/part3.wav", "a", "b", Source::Voices, Status::Playing, 6.0, 19.0);
+            s.shell.asked = Some(Vec::new());
+            opens(&mut s);
+            let text =
+                rune::text::TextSystem::new(&[crate::NOTO_REGULAR, crate::NOTO_BOLD], ("Noto Sans", "Noto Sans"));
+            let mut rt = Runtime::with_text(s, crate::ui::view, (1040.0, 820.0), Env::new(true, 1.0), text);
+            rt.frame(0.1);
+            rt.settle_all();
+            let before = rt.accessibility_json();
+            let voices = rt.state.shell.voices.clone();
+            for _ in 0..2 {
+                let id = voices_change(&mut rt.state);
+                rt.invalidate();
+                rt.frame(0.1);
+                assert_eq!(rt.accessibility_json(), before, "{what}, asked");
+                lists(&mut rt.state, id, &voices);
+                rt.invalidate();
+                rt.frame(0.1);
+                assert_eq!(rt.accessibility_json(), before, "{what}, listed");
+            }
         }
     }
 

@@ -131,11 +131,14 @@ being combined for this voice). After each of these the same request can be sent
 without a `reason` is about the thing asked for, such as a book that is being read already. In
 [Commercial mode](#commercial-mode) `bad_request` has `commercial` (the named model is for
 non-commercial use only), `personal_voice` (the voice is), `voice_origin_unknown` (nobody has said where the voice comes
-from; `detail` is its id), `personal_book` (the book was started in Personal mode) or `personal_file` (Mimvox made the
-file in Personal mode); in Personal mode it has `commercial_book`, or `needs_licence` (help from other computers, see
-[Receivers](11-receivers.md#commercial-mode)). `bad_request` has `too_large` when a video with burned subtitles cannot
-fit into the `max_video_bytes` of `redub.dub`, and `chapter_done`, `other_format`, `personal_book` or `personal_file`,
-in both modes, from [`book.take`](07-books.md#booktake). Reasons that only one method gives are named with that method.
+from; `detail` is its id), `personal_book` (the book was started in Personal mode), `personal_file` (Mimvox made the
+file in Personal mode) or `personal_takes` (new takes of a result were made in Personal mode, see
+[`parts.open`](06-results.md#partsopen-a-saved-speak-result-as-parts)); in Personal mode it has `commercial_book`, or
+`needs_licence` (help from other computers, see [Receivers](11-receivers.md#commercial-mode)). `bad_request` has
+`too_large` when a video with burned subtitles cannot fit into the `max_video_bytes` of `redub.dub`, and `chapter_done`,
+`other_format`, `personal_book` or `personal_file`, in both modes, from [`book.take`](07-books.md#booktake). Reasons that
+only one method gives are named with that method; so are those of `parts.*`, such as `result_gone`, in
+[Results and export](06-results.md#partsopen-a-saved-speak-result-as-parts).
 
 Paths in requests are checked with the operating system before they are used. A file to read must be one the system
 opens as a file on a disk: not a folder, a device or a pipe (`not_found` with the method's own sentence when nothing is
@@ -155,11 +158,15 @@ its sentence:
 
 A full disk is `internal` with its own sentence and no `reason`. A data folder that cannot be used is `not_ready` with
 one of the keys above as `reason` (the `failed` event at start, and every request after the folder went away).
+`path.missing` (`not_ready`, from `outputs.play` and `parts.*`) is about the folder of the results: it is not there, as
+when its drive is away, or for `parts.*` holds no file.
 
 ### Events that are not tied to a request
 
-`ready` (once, at start), `failed`, `models`, `voices.changed`, `voice.warm`, `device.cpu_fallback`, `redub.prepared`,
-`normox.progress` and `normox.prepared` have `"job":null`. `failed` comes instead of `ready` when the data folder cannot be used; the engine then exits with code 1.
+`ready` (once, at start), `failed`, `models`, `voices.changed`,
+[`outputs.deleted`](06-results.md#outputsdeleted-saved-results-that-are-gone), `voice.warm`, `device.cpu_fallback`,
+`redub.prepared`, `normox.progress` and `normox.prepared` have `"job":null`. `failed` comes instead of `ready` when the
+data folder cannot be used; the engine then exits with code 1.
 
 `paused` in `models` means the models were unloaded on purpose while a voice trains (the GPU and host RAM are handed to
 Applio); `tts.generate` and Redub answer `not_ready` until both are `ready` again after `train.done`/`train.error`.
@@ -214,12 +221,15 @@ which is HolosTTS). The mode lasts as long as the process and changes nothing in
   - A book goes on (`book.resume`, `book.add`, `book.reread`, `book.start` with its `ref`) only in the mode it was started
     in, whatever the number of the license: `personal_book`, or `commercial_book` in Personal mode. Nothing of it changes.
     Only `book.take` works in both, for a book started in Commercial mode.
-  - `audio.export`, `video.export` (its `path` and every part), `subtitles.export` with a `path` it reads the lines from,
-    `redub.dub` and `redub.render` refuse a file Mimvox made without a license: `personal_file`. The file's own tag tells
-    it, else its result sidecar. Results from before there were tags have neither: in `<data>/outputs`, a name that
-    Mimvox gave (`<stamp>.wav`, `redub_<stamp>.mp4`) counts as made without a license, and a book's chapter as its
-    `book.json` says. Every other file passes, also one whose tags cannot be read (logged). `redub.probe` and
-    `redub.transcribe` take any file: they make no sound. Personal mode refuses no file.
+  - `audio.export`, `video.export` (its `path` and every part), `subtitles.export` with a `path` it reads the lines
+    from, `redub.dub`, `redub.render`, `parts.open`, `parts.make`, `parts.play` and `parts.save` refuse a file Mimvox
+    made without a license: `personal_file`. The file's own tag tells it, else its result sidecar. Results from before
+    there were tags have neither: in `<data>/outputs`, a name that Mimvox gave (`<stamp>.wav`, `redub_<stamp>.mp4`)
+    counts as made without a license, and a book's chapter as its `book.json` says. Every other file passes, also one
+    whose tags cannot be read (logged). `redub.probe` and `redub.transcribe` take any file: they make no sound. Personal
+    mode refuses no file.
+  - The four of `parts.*` also refuse a result made under a license while it has a new take that was made without one:
+    `personal_takes`, see [`parts.open`](06-results.md#partsopen-a-saved-speak-result-as-parts).
 
 ## `engine.language`
 The language belongs to the client that set it: requests that carry the same `client` (none for the app), the jobs

@@ -72,6 +72,23 @@ def existing_folder(path: Path | str) -> Path:
     return path.absolute()
 
 
+def is_file(path: Path) -> bool:
+    """Raises when the system does not let the engine look, where ``Path.is_file`` says that there is none."""
+    return stat.S_ISREG(_mode(path))
+
+
+def is_folder(path: Path) -> bool:
+    """As ``is_file``."""
+    return stat.S_ISDIR(_mode(path))
+
+
+def _mode(path: Path) -> int:
+    try:
+        return path.stat().st_mode
+    except (FileNotFoundError, NotADirectoryError):
+        return 0
+
+
 def new_file(path: Path | str) -> Path:
     """A file to write: its folder is there, and the system creates it by exactly this name, or it is a file already."""
     path = Path(path)

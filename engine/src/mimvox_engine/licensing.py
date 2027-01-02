@@ -58,8 +58,8 @@ def numbers(stored: object) -> tuple[int, ...]:
     """Every license in a saved value: a number, a list of them or a :func:`label`. Empty: Personal, also for any
     other value."""
     parts = stored.split(", ") if isinstance(stored, str) else stored if isinstance(stored, list | tuple) else [stored]
-    found = {parse(p) if isinstance(p, str) else p for p in parts}
-    return tuple(sorted(found)) if all(type(n) is int and 0 < n < marknumber.COUNT for n in found) else ()
+    found = [parse(p) if isinstance(p, str) else p for p in parts]
+    return tuple(sorted(set(found))) if all(type(n) is int and 0 < n < marknumber.COUNT for n in found) else ()
 
 
 def joined(parts: Iterable[object]) -> tuple[int, ...]:
@@ -102,7 +102,7 @@ def check_file(*paths: str | Path) -> None:
 
 
 def check_tags(tags: Iterable[str | None]) -> None:
-    """:func:`check_file` for sound whose files are gone: ``tags`` as :func:`media.ai_comment` gave them."""
+    """:func:`check_file` by tags read before: ``tags`` as :func:`media.ai_comment` gives them."""
     from . import audio_util
 
     if commercial() and any(tag and not audio_util.tag_licenses(tag) for tag in tags):

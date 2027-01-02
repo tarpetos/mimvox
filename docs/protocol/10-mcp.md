@@ -39,8 +39,9 @@ mimvox mcp [the same arguments]
 
 Each tool describes itself and its arguments to the client (`crates/mcp/src/server.rs`), and
 [the user guide](../usage.md#use-mimvox-from-claude-and-other-ai-assistants-mcp) lists them. `engine_call` is `POST /rpc`, so every
-engine method is in reach, except `receivers.add` and `receivers.set` (`forbidden`): a page that an assistant reads could
-talk it into sending texts and voices to a stranger's computer. They are refused in both modes. What the descriptions leave out:
+engine method that the [HTTP API](09-http-api.md) runs is in reach (`block.*` and `parts.*` are `not_found` there),
+except `receivers.add` and `receivers.set` (`forbidden`): a page that an assistant reads could talk it into sending
+texts and voices to a stranger's computer. They are refused in both modes. What the descriptions leave out:
 
 - **The queue.** Every tool that starts a job sends it with `"queue": true` ([The queue](09-http-api.md#the-queue)), so
   it waits instead of answering `busy`. `export_video` asks without it first: the engine makes a video beside speech, and

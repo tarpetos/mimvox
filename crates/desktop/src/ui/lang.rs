@@ -197,11 +197,16 @@ pub fn name(code: &str) -> String {
     known(&b).unwrap_or_else(|| b.to_uppercase())
 }
 
+/// [`name`] where it stands alone.
+pub fn title(code: &str) -> String {
+    capitalized(name(code))
+}
+
 pub fn label(code: &str) -> String {
     let b = base(code);
     match BUILTIN.iter().find(|(c, ..)| *c == b) {
         Some((_, nat, _)) if drawable(nat) => (*nat).to_owned(),
-        _ => capitalized(name(code)),
+        _ => title(code),
     }
 }
 

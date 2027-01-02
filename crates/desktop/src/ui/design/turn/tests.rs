@@ -14,7 +14,7 @@ fn app() -> AppState {
 }
 
 fn write_text(s: &mut AppState) {
-    s.speak.text = TextEdit::new("A text.");
+    s.speak.text.edit = TextEdit::new("A text.");
     speak::generate(s);
     queue::pump(s);
 }

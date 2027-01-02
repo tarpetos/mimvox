@@ -170,6 +170,10 @@
         <li><strong>Stop</strong> ends the take being made.</li>
       </ul>
 
+      <h2 id="parts">Parts of a result</h2>
+      <p>The parts of a result that you <a href="results#parts">make again</a> with one press are one item, with the label <strong>Parts</strong>. <strong>Stop</strong> keeps the takes that are made. There is no <strong>Try again</strong>: press <strong>Open parts</strong> on the row, then <strong>Make again</strong>.</p>
+      <p>The player does not play new takes from the queue. Play them in the parts.</p>
+
       <h2 id="other-programs">Jobs of other programs</h2>
       <p>A program or an AI assistant that uses the <a href="api">local API</a> or <a href="mcp">MCP</a> can put its jobs in the same line. Such a row has a label for the kind of work, the start of the text or the name of the file, the voice, and the note <em>From the API</em>.</p>
       <ul>
@@ -212,6 +216,7 @@
         <table>
           <tr><th>Item</th><th>After the restart</th></tr>
           <tr><td>A text</td><td>It is made again from its beginning, by itself.</td></tr>
+          <tr><td>Parts of a result</td><td>They go on by themselves, with the parts that are not made yet.</td></tr>
           <tr><td>A book; a training with a checkpoint (a saved state it can go on from)</td><td>It waits under <strong>Paused</strong>. Press <strong>Resume</strong>.</td></tr>
           <tr><td>An Edit job, a Design take, a search for who speaks, a role's voice, a training without a checkpoint</td><td>It waits under <strong>Paused</strong> and says <em>Interrupted when the app closed</em>. <strong>Try again</strong> makes it from its beginning, before the others that wait.</td></tr>
           <tr><td>A job of another program</td><td>It is made again from its beginning, by itself. After three crashes it leaves the list. A book or a training that had begun is paused instead.</td></tr>

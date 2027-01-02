@@ -23,6 +23,7 @@ JOB_COUNTER = [0]
 DESIGN_CANCEL = threading.Event()
 BOOKS = {}
 RECEIVERS = {}
+REMADE = {}
 CARDS = [{"address": "mimvox-card://1", "name": "Fake card"}] if os.environ.get("MIMVOX_FAKE_CARD") else []
 CASTS = set()
 CASTING = [None]
@@ -661,6 +662,34 @@ def next_job():
     return f"job{JOB_COUNTER[0]}"
 
 
+def parts_make(params):
+    """Says that each part has a new take, but none for "[laugh]", up to one with "denied" in its text, which cannot be
+    kept."""
+    job, remade = next_job(), REMADE.setdefault(params["path"], set())
+
+    def card():
+        return {"path": params["path"], "sha256": params["sha256"], "parts": "ok", "takes": len(remade)}
+
+    def run():
+        time.sleep(0.1)  # after the answer with the job, as the engine sends them
+        for part in params["parts"]:
+            if "denied" in part["text"]:
+                why = {"code": "bad_request", "message": "The system does not let Mimvox.", "reason": "path.denied"}
+                send({"event": "parts.error", "job": job, "data": {**card(), **why}})
+                return
+            told = {"id": part["id"], "part": part["part"]}
+            if part["text"] == "[laugh]":
+                why = {"code": "nothing_to_say", "message": "There is nothing to say in this text."}
+                send({"event": "parts.skipped", "job": job, "data": {**card(), **told, **why}})
+            else:
+                remade.add(part["part"])
+                send({"event": "parts.made", "job": job, "data": {**card(), **told, "take": 2}})
+        send({"event": "parts.done", "job": job, "data": card()})
+
+    threading.Thread(target=run, daemon=True).start()
+    return {"job": job, **card()}
+
+
 def import_text(path):
     lines = Path(path).read_text(encoding="utf-8").splitlines()
     chapters, title = [], None
@@ -944,6 +973,8 @@ def handle(data_dir, req):
             recorded(data_dir, method, params)
             CANCELED.add(params.get("job"))
             result = {}
+        elif method == "parts.make":
+            result = parts_make(params)
         elif method == "outputs.list":
             out = data_dir / "outputs"
             names = sorted((p.name for p in out.iterdir()), reverse=True) if out.is_dir() else []
@@ -1025,6 +1056,7 @@ def handle(data_dir, req):
             log("shutdown requested")
             os._exit(0)
         else:
+            recorded(data_dir, "unknown", {"method": method, "params": params})
             send({"id": rid, "error": {"code": "not_found", "message": f"unknown method {method}"}})
             return
         send({"id": rid, "result": result})

@@ -1,7 +1,7 @@
 use super::*;
 use crate::ui::book::{self, fmt_len};
 use crate::ui::components::icon_button;
-use crate::ui::queue::jobs::{self, Maker, NewJob, Row};
+use crate::ui::queue::jobs::{self, Again, Maker, NewJob, Row};
 use crate::ui::queue::{self, Kind, Status};
 use crate::ui::shell::EngineStatus;
 use crate::ui::speed::Rate;
@@ -20,7 +20,8 @@ pub(in crate::ui) static MAKER: Maker = Maker {
     row: queue_row,
     asks: |_| None,
     pauses: None,
-    not_again: |_, _| None,
+    by_itself: false,
+    again: |_, _| Again::Offered,
 };
 
 /// What the tab notes on its item.

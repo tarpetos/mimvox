@@ -20,6 +20,8 @@ const UNREADABLE: &str = "queue.unreadable.json";
 #[serde(from = "Saved<Box<RawValue>>")]
 pub struct File {
     pub version: u32,
+    /// Which save of this run of the app it is; not in the file.
+    pub save: u64,
     pub paused: bool,
     pub paused_why: Option<String>,
     pub next_id: u64,
@@ -80,7 +82,15 @@ impl File {
             }
         }
         let items = books::in_order(texts, others, &mut next_id);
-        File { version: saved.version, paused: saved.paused, paused_why: saved.paused_why, next_id, items, kept }
+        File {
+            version: saved.version,
+            save: 0,
+            paused: saved.paused,
+            paused_why: saved.paused_why,
+            next_id,
+            items,
+            kept,
+        }
     }
 }
 
@@ -177,7 +187,7 @@ pub fn open(path: &FullPath, engine_stopped: &str) -> (Option<File>, bool) {
             if let (Some(file), Some(folder)) = (&mut file, path.parent()) {
                 each_result(&mut file.items, |path| {
                     let path = if path.is_relative() { slashes(path)? } else { path.to_path_buf() };
-                    folder.resolve(path).ok().map(|full| full.to_path_buf())
+                    from_file(&path, &folder)
                 });
                 date_by_results(&mut file.items);
             }
@@ -251,9 +261,25 @@ fn slashes(relative: &Path) -> Option<PathBuf> {
     relative.to_str().map(|path| path.replace('\\', "/").into())
 }
 
+/// How a file in the data folder names a path in it, so that it fits after the folder moved; None for any other path.
+pub fn for_file(path: &Path, folder: &FullPath) -> Option<PathBuf> {
+    let path = inside(path, folder)?;
+    if cfg!(windows) { slashes(&path) } else { Some(path) }
+}
+
+/// The path that a file in the data folder names by [`for_file`].
+pub fn from_file(path: &Path, folder: &FullPath) -> Option<PathBuf> {
+    folder.resolve(path).ok().map(named)
+}
+
 /// The results in the folder `from` are in `to` now.
 pub fn moved(items: &mut [Item], from: &FullPath, to: &FullPath) {
-    each_result(items, |path| to.resolve(inside(path, from)?).ok().map(|full| full.to_path_buf()));
+    each_result(items, |path| to.resolve(inside(path, from)?).ok().map(named));
+}
+
+/// As the engine names it, by which the rest of the app finds it: Windows' `\\?\` is not in it, unless only that works.
+fn named(full: FullPath) -> PathBuf {
+    full.plain().unwrap_or_else(|_| full.to_path_buf())
 }
 
 fn wait_again(file: File, engine_stopped: &str) -> File {
@@ -279,31 +305,57 @@ fn wait_again(file: File, engine_stopped: &str) -> File {
     queue.file()
 }
 
-static NEWEST: Mutex<Option<(Place, File)>> = Mutex::new(None);
-static WRITING: Mutex<()> = Mutex::new(());
-
-pub fn save_last(place: Place, file: File) {
-    let _one = WRITING.lock().unwrap_or_else(|e| e.into_inner());
-    NEWEST.lock().unwrap_or_else(|e| e.into_inner()).take();
-    if let Err(e) = save(&place, file) {
-        eprintln!("mimvox: the queue could not be saved: {e}");
-    }
+/// What became of a save.
+pub struct Written {
+    pub path: FullPath,
+    pub save: u64,
+    /// The item that was being made here, as the file has it.
+    pub running: Option<Item>,
+    /// What the file says now, or why it was not saved.
+    pub saved: io::Result<Vec<Fact>>,
 }
 
-/// Two writes at once would share one `.part` file, and an older queue could land last.
-/// `tell` gets what the file now says, or why it was not saved.
-pub fn save_in_background(place: Place, file: File, tell: impl FnOnce(io::Result<Vec<Fact>>) + Send + 'static) {
+pub fn write(place: &Place, file: File) -> Written {
+    let running = file.items.iter().find(|i| i.status == Status::Running && i.away.is_none()).cloned();
+    let (number, facts) = (file.save, file.facts());
+    let saved = save(place, file).map(|()| facts);
+    if let Err(e) = &saved {
+        eprintln!("mimvox: the queue could not be saved: {e}");
+    }
+    Written { path: place.path.clone(), save: number, running, saved }
+}
+
+static NEWEST: Mutex<Option<(Place, File)>> = Mutex::new(None);
+/// Held during a write; whether the last one failed.
+static WRITING: Mutex<bool> = Mutex::new(false);
+
+/// It takes the place of a save that waits.
+pub fn save_next(place: Place, file: File) {
     *NEWEST.lock().unwrap_or_else(|e| e.into_inner()) = Some((place, file));
+}
+
+fn write_newest(failed: &mut bool) -> Option<Written> {
+    let (place, file) = NEWEST.lock().unwrap_or_else(|e| e.into_inner()).take()?;
+    let written = write(&place, file);
+    *failed = written.saved.is_err();
+    Some(written)
+}
+
+/// Nothing that was to be saved is still on its way when this returns. False when the last write failed.
+pub fn finish() -> bool {
+    let mut failed = WRITING.lock().unwrap_or_else(|e| e.into_inner());
+    write_newest(&mut failed);
+    !*failed
+}
+
+/// Two writes at once would share one `.part` file, and an older queue could land last. Of two saves close together only
+/// the newer one is written, and `then` hears of it once.
+pub fn save_in_background(place: Place, file: File, then: impl FnOnce(Written) + Send + 'static) {
+    save_next(place, file);
     std::thread::spawn(move || {
-        let _one = WRITING.lock().unwrap_or_else(|e| e.into_inner());
-        let Some((place, file)) = NEWEST.lock().unwrap_or_else(|e| e.into_inner()).take() else { return };
-        let facts = file.facts();
-        match save(&place, file) {
-            Ok(()) => tell(Ok(facts)),
-            Err(e) => {
-                eprintln!("mimvox: the queue could not be saved: {e}");
-                tell(Err(e));
-            }
+        let mut failed = WRITING.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(written) = write_newest(&mut failed) {
+            then(written);
         }
     });
 }
@@ -313,7 +365,7 @@ pub(super) fn save(place: &Place, mut file: File) -> io::Result<()> {
     let folder = place.path.parent();
     if let Some(folder) = &folder {
         write_texts(folder, &file.items)?;
-        each_result(&mut file.items, |path| slashes(&inside(path, folder)?));
+        each_result(&mut file.items, |path| for_file(path, folder));
     }
     let must_last = file.must_last();
     let text = serde_json::to_string(&file)?;
@@ -359,13 +411,24 @@ fn delete_texts(folder: &FullPath, items: &[Item]) {
     }
 }
 
+/// For the tests that save in the background or quit: all share the newest queue to write.
+#[cfg(test)]
+pub(in crate::ui) static SAVES: Mutex<()> = Mutex::new(());
+
+/// For the name of a file: tests that share a helper have the same name at the same time.
+#[cfg(test)]
+pub(in crate::ui) fn one_more() -> String {
+    static COUNT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    format!("{}-{}", std::process::id(), COUNT.fetch_add(1, Ordering::Relaxed))
+}
+
 #[cfg(test)]
 pub(in crate::ui) struct Folder(FullPath);
 
 #[cfg(test)]
 impl Folder {
     pub fn new(name: &str) -> Folder {
-        let dir = std::env::temp_dir().join(format!("mimvox-queue-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mimvox-queue-{name}-{}", one_more()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         Folder(FullPath::full(dir).unwrap())
@@ -414,7 +477,7 @@ impl Drop for Folder {
 #[cfg(test)]
 mod tests {
     use super::super::tests::{away, new};
-    use super::super::{Kind, MAX_STARTS, Made, listen};
+    use super::super::{self as queue, Kind, MAX_STARTS, Made, listen};
     use super::*;
 
     #[test]
@@ -565,6 +628,7 @@ mod tests {
             (Kind::Design, "voices.design"),
             (Kind::Cast, "book.cast"),
             (Kind::Role, "voices.design"),
+            (Kind::Takes, "parts.make"),
         ];
         for (kind, method) in jobs {
             q.add_job(jobs::NewJob { kind, method, ..jobs::tests::job("J") }, 5.0);
@@ -578,20 +642,20 @@ mod tests {
         let kind = |line: &String| serde_json::from_str::<Value>(line).unwrap()["kind"].as_str().unwrap().to_owned();
         let before = lines();
         let kinds: Vec<String> = before.iter().map(kind).collect();
-        let others = ["book_more", "book_voices", "dub", "train", "design", "cast", "role"];
+        let others = ["book_more", "book_voices", "dub", "train", "design", "cast", "role", "takes"];
         assert_eq!(
             (&kinds[..2], &kinds[2..]),
             (&["speak".to_owned(), "book".to_owned()][..], &others.map(str::to_owned)[..])
         );
 
         let there = by_the_released_version(&folder, |q| _ = q.add(new("f"), 6.0));
-        assert_eq!(there.items.iter().map(|i| i.id).collect::<Vec<_>>(), [1, 2, 10], "above the ids it keeps");
+        assert_eq!(there.items.iter().map(|i| i.id).collect::<Vec<_>>(), [1, 2, 11], "above the ids it keeps");
         let after = lines();
         assert_eq!(after.iter().take(3).map(kind).collect::<Vec<_>>(), ["speak", "speak", "book"]);
         assert_eq!(after[3..], before[2..]);
         let back = open(&folder.path(), "").0.unwrap();
-        assert_eq!(back.items.iter().map(|i| i.id).collect::<Vec<_>>(), (1..=10).collect::<Vec<_>>());
-        assert_eq!((back.kept.len(), back.next_id), (0, 11));
+        assert_eq!(back.items.iter().map(|i| i.id).collect::<Vec<_>>(), (1..=11).collect::<Vec<_>>());
+        assert_eq!((back.kept.len(), back.next_id), (0, 12));
     }
 
     #[test]
@@ -666,6 +730,7 @@ mod tests {
 
     #[test]
     fn a_save_that_failed_is_made_again() {
+        let _one = SAVES.lock().unwrap_or_else(|e| e.into_inner());
         let folder = Folder::new("full");
         let mut q = QueueState::default();
         q.follow(&folder.dir(), || Some(folder.path()));
@@ -674,7 +739,7 @@ mod tests {
         folder.path().create_dir_all().unwrap();
         let (place, file) = q.take_save(|| Some(folder.path())).unwrap();
         let (failed, heard) = std::sync::mpsc::channel();
-        save_in_background(place, file, move |saved| failed.send(saved).unwrap());
+        save_in_background(place, file, move |written| failed.send(written.saved).unwrap());
         assert!(heard.recv().unwrap().is_err() && q.take_save(|| Some(folder.path())).is_none());
         q.not_saved(&io::ErrorKind::StorageFull.into());
         assert!(q.take_save(|| Some(folder.path())).is_some());
@@ -722,6 +787,97 @@ mod tests {
         assert!(again.is_check_saved("ref-checked") && !again.is_check_saved("ref-ended"));
         assert!(!again.is_end_saved("ref-checked"));
         assert!(again.is_start_saved("ref-starting") && !again.is_start_saved("ref-running"));
+    }
+
+    #[test]
+    fn of_two_saves_close_together_the_newer_one_is_told_once_with_what_was_being_made() {
+        let _one = SAVES.lock().unwrap_or_else(|e| e.into_inner());
+        let folder = Folder::new("two-saves");
+        let mut q = QueueState::default();
+        let id = q.add(new("a"), 1.0);
+        let older = q.file();
+        q.started(id);
+        let (told, heard) = std::sync::mpsc::channel();
+        let writing = WRITING.lock().unwrap_or_else(|e| e.into_inner());
+        for file in [older, q.file()] {
+            let told = told.clone();
+            save_in_background(Place::new(folder.path(), false), file, move |written| told.send(written).unwrap());
+        }
+        drop((writing, told));
+        let written: Vec<Written> = heard.iter().collect();
+        assert_eq!((written.len(), written[0].saved.is_ok(), &written[0].path), (1, true, &folder.path()));
+        assert_eq!(written[0].running.as_ref(), q.get(id));
+    }
+
+    #[test]
+    fn a_quit_waits_for_the_write_of_the_last_change() {
+        let _one = SAVES.lock().unwrap_or_else(|e| e.into_inner());
+        let folder = Folder::new("quit");
+        let mut s = crate::state::AppState::default();
+        s.queue.follow(&folder.dir(), || Some(folder.path()));
+        s.queue.add(new("a"), 1.0);
+        let (place, file) = s.queue.take_save(|| Some(folder.path())).unwrap();
+        let (held, is_held) = std::sync::mpsc::channel();
+        let slow_disk = std::thread::spawn(move || {
+            let _writing = WRITING.lock().unwrap_or_else(|e| e.into_inner());
+            held.send(()).unwrap();
+            std::thread::sleep(std::time::Duration::from_millis(200));
+        });
+        is_held.recv().unwrap();
+        let (told, ended) = std::sync::mpsc::channel();
+        save_in_background(place, file, move |_| told.send(()).unwrap());
+        queue::save_now(&mut s);
+        assert_eq!(open(&folder.path(), "").0.map(|file| file.items.len()), Some(1));
+        slow_disk.join().unwrap();
+        // Its thread would take the save of the next test.
+        let _ = ended.recv();
+    }
+
+    /// An app with one text in its queue, which was not saved yet.
+    fn with_a_text(folder: &Folder) -> crate::state::AppState {
+        let mut s = crate::state::AppState::default();
+        s.queue.follow(&folder.dir(), || Some(folder.path()));
+        s.queue.add(new("a"), 1.0);
+        s
+    }
+
+    fn texts_in(folder: &Folder) -> Option<usize> {
+        open(&folder.path(), "").0.map(|file| file.items.len())
+    }
+
+    #[test]
+    fn a_write_that_failed_before_the_app_heard_of_it_is_made_again_as_it_quits() {
+        let _one = SAVES.lock().unwrap_or_else(|e| e.into_inner());
+        let folder = Folder::new("quit-failed");
+        let mut s = with_a_text(&folder);
+        let (place, file) = s.queue.take_save(|| Some(folder.path())).unwrap();
+        folder.path().create_dir_all().unwrap();
+        let (told, failed) = std::sync::mpsc::channel();
+        let in_the_way = folder.path();
+        save_in_background(place, file, move |written| {
+            in_the_way.remove_dir().unwrap();
+            told.send(written.saved.is_err()).unwrap();
+        });
+        assert!(failed.recv().unwrap());
+        queue::save_now(&mut s);
+        assert_eq!(texts_in(&folder), Some(1));
+    }
+
+    /// A link that leads nowhere fails a write, which removes it.
+    #[cfg(unix)]
+    #[test]
+    fn a_write_that_fails_while_the_app_quits_is_made_again() {
+        let _one = SAVES.lock().unwrap_or_else(|e| e.into_inner());
+        for waits_to_be_written in [true, false] {
+            let folder = Folder::new("quit-fails");
+            let mut s = with_a_text(&folder);
+            if waits_to_be_written {
+                *NEWEST.lock().unwrap_or_else(|e| e.into_inner()) = s.queue.take_save(|| Some(folder.path()));
+            }
+            std::os::unix::fs::symlink(folder.dir().join("gone/x"), folder.dir().join("queue.json.part")).unwrap();
+            queue::save_now(&mut s);
+            assert_eq!(texts_in(&folder), Some(1), "{waits_to_be_written}");
+        }
     }
 
     /// A queue with one finished item whose result is `path`.
@@ -810,6 +966,20 @@ mod tests {
             let item = &open(&folder.path(), "").0.unwrap().items[0];
             assert_eq!((item.path.as_ref(), item.play.as_ref()), (Some(&path), Some(&path)), "{text}");
         }
+    }
+
+    /// On Windows the folder can be given with `\\?\` at its start.
+    #[test]
+    fn a_result_is_named_as_the_engine_names_it_however_its_folder_is_given() {
+        let [old, folder] = ["given-old", "given"].map(Folder::new);
+        let start = if cfg!(windows) { r"\\?\" } else { "" };
+        let given = FullPath::full(format!("{start}{}", folder.dir().display())).unwrap();
+        let path = result(&folder);
+        save(&Place::new(folder.path(), false), with_result(path.clone()).file()).unwrap();
+        assert_eq!(open(&given.join("queue.json"), "").0.unwrap().items[0].path, Some(path.clone()));
+        let mut items = with_result(result(&old)).items;
+        moved(&mut items, &old.dir(), &given);
+        assert_eq!(items[0].path, Some(path));
     }
 
     #[test]

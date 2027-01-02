@@ -1,5 +1,5 @@
 use super::*;
-use crate::ui::queue::jobs::{self, Maker, NewJob, Row};
+use crate::ui::queue::jobs::{self, Again, Maker, NewJob, Row};
 use crate::ui::queue::{
     self, Kind,
     view::{made_in, where_it_waits},
@@ -19,7 +19,8 @@ pub(in crate::ui) static MAKER: Maker = Maker {
     row: queue_row,
     asks: |_| None,
     pauses: None,
-    not_again: |s, item| other(s, item).map(|_| t("book.in_queue")),
+    by_itself: false,
+    again: |s, item| Again::unless(other(s, item).map(|_| t("book.in_queue"))),
 };
 
 /// The search that runs, for whichever book.

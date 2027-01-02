@@ -32,6 +32,7 @@ from . import (
     media,
     memguard,
     modelfiles,
+    naming,
     normox,
     pathcheck,
     paths,
@@ -44,7 +45,18 @@ from .registry import REQUEST, EngineError, failure, handlers, method, methods, 
 log = logging.getLogger("mimvox.server")
 
 SHUTDOWN_GRACE_S = 20.0
-CHANGE_VOICES = {"voices.create", "voices.import", "voices.rename", "voices.delete", "dataset.add"}
+CHANGE_VOICES = {
+    "voices.create",
+    "voices.import",
+    "voices.rename",
+    "voices.delete",
+    "voices.set_reference",
+    "voices.add_reference",
+    "voices.remove_reference",
+    "dataset.add",
+    "dataset.remove",
+    "dataset.clean",
+}
 _CLIENT: contextvars.ContextVar[str] = contextvars.ContextVar("mimvox_client", default="")
 
 
@@ -531,6 +543,7 @@ def _load_handlers() -> None:
         design,
         media,
         normox,
+        parts,
         receivers,
         results,
         textimport,
@@ -551,6 +564,13 @@ def _prepare_data_dir(data: config.DataDir) -> None:
     data.ensure()
     pathcheck.remove_tree(data.tmp, ignore_errors=True)  # scratch only
     data.tmp.mkdir(parents=True, exist_ok=True)
+    naming.sweep(data)
+
+
+def _sweep_takes(data: config.DataDir) -> None:
+    from . import parts
+
+    parts.sweep(data)
 
 
 async def serve(runtime_path: str, data_dir: Path, out: BinaryIO, inp: BinaryIO) -> int:
@@ -562,6 +582,8 @@ async def serve(runtime_path: str, data_dir: Path, out: BinaryIO, inp: BinaryIO)
     data = config.DataDir(data_dir)
     server = Server(out, runtime, data.root)
     gpu_fallback.configure(runtime, server.emit)
+    # Before outputs/ is made again when it is not there: an empty one says that every result was deleted.
+    await aio.run_io(_sweep_takes, data)
     await aio.run_io(_prepare_data_dir, data)
     from . import components
 

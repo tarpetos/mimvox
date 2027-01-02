@@ -1,4 +1,5 @@
 use super::components::{Button, Tone, icon_button, icons};
+use super::parts;
 use super::playbar;
 use super::shell;
 use super::theme::{Palette, ty};
@@ -6,6 +7,7 @@ use crate::engine::EngineMsg;
 use crate::i18n::t;
 use crate::state::AppState;
 use rune::{El, row, text};
+use serde::Deserialize;
 use serde_json::json;
 use std::path::{Path, PathBuf};
 
@@ -15,11 +17,21 @@ pub enum Kind {
     Redub,
 }
 
+/// An `outputs.delete` request waiting for its answer.
+struct Pending {
+    req: u64,
+    kind: Kind,
+    /// The card.
+    id: u64,
+    path: PathBuf,
+    /// Of a result of Speak, when its card has it.
+    sha256: Option<String>,
+}
+
 #[derive(Default)]
 pub struct TrashState {
     confirm: Option<(Kind, u64)>,
-    /// (request id, kind, result id).
-    pending: Vec<(u64, Kind, u64)>,
+    pending: Vec<Pending>,
 }
 
 fn key(kind: Kind, id: u64) -> String {
@@ -40,8 +52,18 @@ pub fn confirming(s: &AppState, kind: Kind, id: u64) -> bool {
     s.trash.confirm == Some((kind, id)) || deleting(s, kind, id)
 }
 
-fn deleting(s: &AppState, kind: Kind, id: u64) -> bool {
-    s.trash.pending.iter().any(|(_, k, i)| *k == kind && *i == id)
+pub(super) fn deleting(s: &AppState, kind: Kind, id: u64) -> bool {
+    s.trash.pending.iter().any(|pending| (pending.kind, pending.id) == (kind, id))
+}
+
+/// The user here has this file of a result deleted, and the engine has not answered yet.
+pub(super) fn deletes(s: &AppState, file: &Path) -> bool {
+    s.trash.pending.iter().any(|pending| pending.path == file)
+}
+
+/// Those of [`deletes`].
+pub(super) fn files(s: &AppState) -> Vec<PathBuf> {
+    s.trash.pending.iter().map(|pending| pending.path.clone()).collect()
 }
 
 /// `play` is the playback WAV (the same file for a WAV result).
@@ -80,15 +102,18 @@ pub fn confirm_row(s: &AppState, p: Palette, kind: Kind, id: u64, path: &Path, p
         )
 }
 
-fn delete(s: &mut AppState, kind: Kind, id: u64, path: &PathBuf, play: &PathBuf) {
+pub(super) fn delete(s: &mut AppState, kind: Kind, id: u64, path: &PathBuf, play: &PathBuf) {
     s.trash.confirm = None;
     playbar::stop_path(s, &[path.as_path(), play.as_path()]);
+    parts::stop_of(s, |of| of.path == *path);
+    let take = s.speak.takes.iter().find(|take| kind == Kind::Speak && take.id == id);
+    let sha256 = take.and_then(|take| take.sha256.clone());
     let mut params = json!({ "path": path });
     if play != path {
         params["path_play"] = json!(play);
     }
     match shell::request(s, "outputs.delete", params) {
-        Some(req) => s.trash.pending.push((req, kind, id)),
+        Some(req) => s.trash.pending.push(Pending { req, kind, id, path: path.clone(), sha256 }),
         None => shell::toast(s, Tone::Danger, shell::engine_down(s, t("trash.no_engine"))),
     }
 }
@@ -96,15 +121,22 @@ fn delete(s: &mut AppState, kind: Kind, id: u64, path: &PathBuf, play: &PathBuf)
 pub fn on_engine(s: &mut AppState, msg: &EngineMsg) {
     match msg {
         EngineMsg::Response { id, result } => {
-            let Some(i) = s.trash.pending.iter().position(|(req, ..)| req == id) else { return };
-            let (_, kind, item) = s.trash.pending.remove(i);
+            let Some(i) = s.trash.pending.iter().position(|pending| pending.req == *id) else { return };
+            let Pending { kind, id, path, sha256, .. } = s.trash.pending.remove(i);
             match result {
-                Ok(_) => match kind {
-                    Kind::Speak => super::speak::remove_take(s, item),
-                    Kind::Redub => super::redub::remove_result(s, item),
-                },
+                Ok(_) if kind == Kind::Redub => super::redub::remove_result(s, id),
+                Ok(_) => parts::deleted(s, &path, sha256.as_deref()),
                 Err(e) => shell::toast(s, Tone::Danger, super::errors::say_or(e, &t("trash.failed"))),
             }
+        }
+        // The engine tells every program, also the one that asked for the deletion.
+        EngineMsg::Event(ev) if ev.event == "outputs.deleted" => {
+            let files = Vec::<PathBuf>::deserialize(&ev.data["paths"]).unwrap_or_default();
+            let redubs = s.trash.pending.iter().filter(|own| own.kind == Kind::Redub && files.contains(&own.path));
+            for id in redubs.map(|own| own.id).collect::<Vec<_>>() {
+                super::redub::remove_result(s, id);
+            }
+            parts::gone(s, &files, false);
         }
         EngineMsg::Exited { .. } if !s.trash.pending.is_empty() => {
             s.trash.pending.clear();
@@ -121,7 +153,7 @@ pub fn scene_confirm(s: &mut AppState, kind: Kind, id: u64) {
 #[cfg(test)]
 pub(super) const ASKED: &[shell::Asked] = &[shell::Asked {
     what: "a result deleted",
-    ask: |s| s.trash.pending.push((7, Kind::Speak, 1)),
+    ask: |s| s.trash.pending.push(Pending { req: 7, kind: Kind::Speak, id: 1, path: PathBuf::new(), sha256: None }),
     asks: |s| !s.trash.pending.is_empty(),
     waits: Some("modules.busy_saving"),
 }];

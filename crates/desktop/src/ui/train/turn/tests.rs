@@ -24,7 +24,7 @@ fn pick(s: &mut AppState, voice: &str) {
 }
 
 fn write_text(s: &mut AppState) {
-    s.speak.text = TextEdit::new("A text.");
+    s.speak.text.edit = TextEdit::new("A text.");
     speak::generate(s);
     queue::pump(s);
 }
@@ -1024,6 +1024,7 @@ fn try_failed_again_passes_over_a_voice_trained_since() {
 
 #[test]
 fn closing_the_app_saves_a_canceled_training_as_stopped() {
+    let _one = store::SAVES.lock().unwrap_or_else(|e| e.into_inner());
     let folder = store::Folder::new("train-quit");
     let mut s = app();
     s.queue.follow(&folder.dir(), || Some(folder.path()));

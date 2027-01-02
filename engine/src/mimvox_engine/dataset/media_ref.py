@@ -803,8 +803,8 @@ def _install(
     vdir: Path, tmp: Path, media_meta: dict[str, Any], best: dict[str, Any] | None, code: str | None
 ) -> dict[str, Any] | None:
     with store._LOCK:
-        tmp.replace(vdir / store.MEDIA_POOL)
         meta = store._load_meta(vdir)
+        tmp.replace(vdir / store.MEDIA_POOL)
         meta["media"] = media_meta
         ref = None
         if best is not None:

@@ -6,10 +6,16 @@
 from __future__ import annotations
 
 import contextlib
+import errno
+import functools
+import hashlib
 import json
 import logging
 import os
 import re
+import secrets
+import stat
+import sys
 import threading
 import time
 import zlib
@@ -17,7 +23,8 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
-from . import config, licensing, media, pathcheck, paths
+from . import accent, config, licensing, marks, media, naming, pathcheck, paths
+from .backends.omnivoice import reference_for
 from .i18n import t
 from .registry import EngineError, method
 
@@ -30,7 +37,19 @@ PLAY_SR = 44100
 _AUDIO = {"wav", "mp3", "flac", "ogg", "opus", "m4a", "aiff"}
 # Saved before sidecars: "<stamp>" or "redub_<stamp>", "_<n>" when the second was taken.
 _LEGACY = re.compile(r"^(redub_)?\d{8}_\d{6}(_\d+)?$")
-_FIELDS = ("voice_id", "voice_name", "text", "language", "accent", "mode", "source_name", "to")
+_SHA256 = re.compile(r"[0-9a-f]{64}")
+# What `voice_files` and `parts.make` read of the settings.
+_SETTINGS = {
+    "model": str,
+    "speed": int | float,
+    "expressiveness": int | float,
+    "quality": str,
+    "native_voice": str | None,
+    "converter": str | None,
+    "index_rate": int | float | None,
+}
+TMP = r"\.[0-9a-f]{8}\.tmp"  # what `write_json` adds to the name of a file for its temporary one
+_FIELDS = ("voice_id", "voice_name", "text", "language", "accent", "mode", "source_name", "to", "format")
 
 _durations: dict[tuple[Path, int, int], float] = {}
 _dur_lock = threading.Lock()
@@ -41,50 +60,176 @@ def sidecar_path(result_path: str | Path) -> Path:
     return p.with_name(p.stem + SIDECAR)
 
 
+def stem_of(path: Path) -> str:
+    """The name of the result that the file at ``path`` belongs to: ``A.result.json`` is of ``A.wav``."""
+    return path.name[: -len(SIDECAR)] if path.name.lower().endswith(SIDECAR) else path.stem
+
+
+def as_listed(data: config.DataDir, files: Iterable[Path]) -> list[Path]:
+    """The sounds and videos of ``files`` that are in ``outputs/`` itself, by the paths that ``outputs.list`` gives."""
+    return [
+        data.outputs / path.name
+        for path in files
+        if (path.suffix.lower().lstrip(".") in _AUDIO or media.is_video(path.name))
+        and pathcheck.same(path.parent, data.outputs)
+    ]
+
+
 def segments(lines: Iterable[tuple[float, float, str]]) -> list[dict[str, Any]]:
     return [{"start": round(start, 3), "end": round(end, 3), "text": text} for start, end, text in lines]
 
 
-def record(saved: dict[str, Any], fields: dict[str, Any]) -> None:
-    """IO thread. Never raises: the result itself is already saved."""
-    if not saved.get("path"):
-        return
-    path = Path(saved["path"])
-    out: dict[str, Any] = {
+def sha256(path: str | Path) -> str:
+    """Blocking."""
+    with Path(path).open("rb") as fh:
+        return hashlib.file_digest(fh, "sha256").hexdigest()
+
+
+def voice_files(
+    data: config.DataDir, voice_id: str, lang: str, settings: dict[str, Any], sure: bool = False
+) -> list[Path | None]:
+    """Blocking. What the voice goes in by, with ``lang`` and ``settings`` as a record holds them. ``sure``: as of
+    ``reference_for``."""
+    sample = data.reference(voice_id)
+    if settings["native_voice"]:
+        # The native clip speaks; reference.wav gives a converter the timbre or the pitch.
+        clip = accent.native_refs().get(settings["native_voice"])
+        used = [sample, clip.path if clip else None]
+    else:
+        used = [reference_for(sample, lang, sure)]
+    if settings["converter"] == "rvc":
+        model, index = data.rvc_model(voice_id)
+        used.append(model)
+        if settings["index_rate"] > 0:  # else RVC does not read the index
+            used.append(index)
+    return used
+
+
+def fingerprint(data: config.DataDir, voice_id: str, lang: str, settings: dict[str, Any], sure: bool = True) -> str:
+    """Blocking. Of what is in ``voice_files``; raises when one cannot be read."""
+    used = voice_files(data, voice_id, lang, settings, sure)
+    return hashlib.sha256(" ".join(map(_file_hash, used)).encode()).hexdigest()[:16]
+
+
+def voice_fingerprint(data: config.DataDir, voice_id: str, lang: str, settings: dict[str, Any]) -> str | None:
+    """Blocking. Of the files that Speak would take now; None when one cannot be read."""
+    try:
+        return fingerprint(data, voice_id, lang, settings, sure=False)
+    except OSError as exc:
+        log.warning("no voice fingerprint: %s", exc)
+        return None
+
+
+def stamps(files: Iterable[Path | None]) -> tuple[Any, ...]:
+    """Blocking. They differ once one of ``files`` was replaced, even if it was put back. Only for comparing within a
+    job: unlike the voice fingerprint they change with the folder."""
+    return tuple((path, path and _stamp(path)) for path in files)
+
+
+def _stamp(path: Path) -> tuple[int, int, int] | None:
+    try:
+        st = path.stat()
+    except OSError:
+        return None
+    return st.st_size, st.st_mtime_ns, st.st_ctime_ns  # a file that is put back may have its old mtime
+
+
+def _file_hash(path: Path | None) -> str:
+    """Empty for a file that is not there; as for the converter, a folder is none."""
+    if path is None:
+        return ""
+    try:
+        st = path.stat()
+        return _hash_once(path, st.st_size, st.st_mtime_ns) if stat.S_ISREG(st.st_mode) else ""
+    except FileNotFoundError:
+        return ""
+
+
+@functools.cache
+def _hash_once(path: Path, _size: int, _mtime_ns: int) -> str:
+    return sha256(path)
+
+
+def _sidecar(path: Path, fmt: str, fields: dict[str, Any]) -> dict[str, Any]:
+    """What the sidecar of the result at ``path`` holds, with what every one says beside ``fields``."""
+    return {
         "version": 1,
         "created": round(time.time(), 3),
         "licence": licensing.label(licensing.number())
         if fields.get("ai_generated") and licensing.commercial()
         else None,
         **fields,
-        "format": saved.get("format") or path.suffix.lstrip(".").lower(),
+        "format": fmt,
         "path": path,
+        "video_path": fields.get("video_path") or None,
     }
-    if fields.get("video_path") in (None, ""):
-        out["video_path"] = None
+
+
+def speak_record(path: Path, fmt: str, digest: str, fields: dict[str, Any]) -> dict[str, Any]:
+    """The sidecar of a Speak result whose file, with this ``sha256``, gets the name ``path``."""
+    return {**_sidecar(path, fmt, fields), "sha256": digest}
+
+
+def record(saved: dict[str, Any], fields: dict[str, Any]) -> dict[str, Any] | None:
+    """IO thread, not while ``naming.LOCK`` is held. The sidecar it wrote; None, never raising, when it could not: the
+    result itself is already saved. None too for a result that was deleted since."""
+    if not saved.get("path"):
+        return None
+    path = Path(saved["path"])
+    out = _sidecar(path, saved.get("format") or path.suffix.lstrip(".").lower(), fields)
     dest = sidecar_path(path)
-    tmp = dest.with_name(f"{dest.name}.{os.getpid()}.tmp")
+    if out.get("kind") == "speak":
+        try:
+            out["sha256"] = sha256(path)
+        except OSError as exc:
+            log.warning("could not hash %s: %s", path, exc)
+    with naming.LOCK:
+        if naming.deleted(Path(file) for file in (path, out["video_path"]) if file):
+            log.info("no record for %s: it was deleted", path)
+            return None
+        try:
+            write_new(dest, as_json(out))
+        except OSError as exc:
+            log.warning("could not write %s: %s", dest, exc)
+            return None
+    return out
+
+
+def as_json(value: Any) -> bytes:
+    return json.dumps(value, ensure_ascii=False, indent=1, default=paths.json_default).encode()
+
+
+def write_json(dest: Path, value: Any) -> None:
+    """Blocking. ``dest`` holds all of ``value``, or what it held before when this raises or the power fails."""
+    _write(dest, as_json(value), naming.replace)
+
+
+def write_new(dest: Path, text: bytes) -> None:
+    """Blocking, while ``naming.LOCK`` is held. As ``write_json``, for a file that is not there yet: one that another
+    program has put there stays, and this raises ``FileExistsError``."""
+    _write(dest, text, naming.give)
+
+
+def _write(dest: Path, text: bytes, finish: Callable[[Path, Path], None]) -> None:
+    tmp = dest.with_name(f"{dest.name}.{secrets.token_hex(4)}.tmp")
+    file = tmp.open("xb")  # what is there already is left alone, also when this raises
     try:
-        with tmp.open("w", encoding="utf-8", newline="\n") as fh:
-            json.dump(out, fh, ensure_ascii=False, indent=1, default=paths.json_default)
-        for attempt in range(5):  # Windows: a reader (an antivirus) may hold the target for a moment
-            try:
-                tmp.replace(dest)
-                return
-            except PermissionError:
-                if attempt == 4:
-                    raise
-                time.sleep(0.05 * (attempt + 1))
-    except OSError as exc:
-        log.warning("could not write %s: %s", dest, exc)
+        with file:
+            file.write(text)
+            file.flush()
+            os.fsync(file.fileno())
+        finish(tmp, dest)
+    except OSError:
         with contextlib.suppress(OSError):
             tmp.unlink()
+        raise
 
 
 def ai_generated(result_path: str | Path) -> bool:
     """Blocking. Whether the sidecar of ``result_path`` (or of the video with its name) says it is generated speech."""
     side = sidecar_path(result_path)
-    return side.is_file() and bool((_read_sidecar(side) or {}).get("ai_generated"))
+    found = _read_sidecar(side) if side.is_file() else None
+    return found is not None and _ai_generated(found)
 
 
 def made_under(result_path: str | Path) -> tuple[int, ...]:
@@ -155,13 +300,133 @@ def _old_result(path: Path) -> bool:
     return bool(_LEGACY.match(stem)) and (stem.startswith("redub_") or path.suffix.lower().lstrip(".") in _AUDIO)
 
 
-def _read_sidecar(path: Path) -> dict[str, Any] | None:
+def _number(kind: type[int | float], text: str) -> float | None:
+    """None for what no float holds: Python reads it, but the app's parser refuses the whole answer with it."""
+    found = kind(text)
+    return found if abs(found) <= sys.float_info.max else None
+
+
+_NUMBERS = {
+    "parse_int": functools.partial(_number, int),
+    "parse_float": functools.partial(_number, float),
+    "parse_constant": functools.partial(_number, float),  # NaN and Infinity
+}
+
+
+def read_json(path: Path) -> Any:
+    """Blocking. None when it is damaged; raises when the system does not let it be read, and for what is no file, as a
+    pipe can keep its reader waiting forever."""
+    if not stat.S_ISREG(path.stat().st_mode):
+        raise PermissionError(errno.EACCES, "not a file", str(path))
     try:
-        obj = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
+        return json.loads(path.read_text(encoding="utf-8"), **_NUMBERS)
+    except (ValueError, RecursionError) as exc:
         log.warning("ignoring %s: %s", path, exc)
         return None
+
+
+def read_sidecar(path: Path) -> dict[str, Any] | None:
+    """Blocking, as ``read_json``."""
+    obj = read_json(path)
     return obj if isinstance(obj, dict) and obj.get("kind") in KINDS else None
+
+
+def _read_sidecar(path: Path) -> dict[str, Any] | None:
+    try:
+        return read_sidecar(path)
+    except OSError as exc:
+        log.warning("ignoring %s: %s", path, exc)
+        return None
+
+
+def digest(side: dict[str, Any]) -> str | None:
+    """Its ``sha256``; None when it is not one."""
+    found = side.get("sha256")
+    return found if isinstance(found, str) and _SHA256.fullmatch(found) else None
+
+
+def as_spoken(part: Any) -> bool:
+    """One of ``segments`` that holds how it was spoken. Its ``voice`` can be missing."""
+    return (
+        isinstance(part, dict)
+        and isinstance(part.get("text"), str)
+        and part.get("style", "") in (None, *marks.STYLES)
+        and part.get("speed", "") in (None, *marks.SPEEDS)
+        and isinstance(part.get("voice", ""), str)
+    )
+
+
+def _as_written(part: dict[str, Any]) -> bool:
+    original = part.get("original")
+    in_pieces = "pieces" not in part or marks.as_written(marks.as_pieces(part["pieces"]) or []) == original
+    return isinstance(original, str) and in_pieces
+
+
+def in_order(made: list[dict[str, Any]]) -> bool:
+    """Every one of ``segments`` says where it is in the sound: after the one before it."""
+    places = [0]
+    for part in made:
+        samples = part.get("samples")
+        if not isinstance(samples, list) or [type(at) for at in samples] != [int, int]:
+            return False
+        places += samples
+    return places == sorted(places)
+
+
+def _whole(side: dict[str, Any]) -> bool:
+    """It holds what the ``parts.*`` methods read."""
+    settings, made = side["settings"], side.get("segments")
+    return (
+        digest(side) is not None
+        and all(isinstance(side.get(key), str) for key in ("voice_id", "language"))
+        and isinstance(settings, dict)
+        and all(key in settings and isinstance(settings[key], kind) for key, kind in _SETTINGS.items())
+        and not any(isinstance(settings[key], bool) for key in _SETTINGS)
+        and (settings["converter"] != "rvc" or settings["index_rate"] is not None)
+        and isinstance(made, list)
+        and bool(made)
+        and all(as_spoken(part) and _as_written(part) for part in made)
+        and in_order(made)
+    )
+
+
+def opens(side: dict[str, Any] | None) -> str:
+    """``ok``, or why the Speak result with this sidecar does not open as parts."""
+    if side is None or side["kind"] != "speak":
+        return "no_record"
+    if side.get("settings") is None:
+        return "old_record"
+    return "ok" if _whole(side) else "no_record"
+
+
+def as_parts(side: dict[str, Any] | None) -> dict[str, str]:
+    """What ``outputs.list`` and ``tts.done`` say of the parts of a Speak result."""
+    found = {"parts": opens(side)}
+    if side and (named := digest(side)):
+        found["sha256"] = named
+    return found
+
+
+def count_parts(side: dict[str, Any]) -> int:
+    return len(side["segments"]) if isinstance(side.get("segments"), list) else 0
+
+
+def made_again(side: dict[str, Any]) -> dict[str, int] | None:
+    """How many ``parts`` of another result were new takes when this one was saved from them, and ``of`` how many. The
+    app reads both as 32 bits."""
+    found = side.get("made_again")
+    if not isinstance(found, dict):
+        return None
+    parts, of = found.get("parts"), found.get("of")
+    return {"parts": parts, "of": of} if type(parts) is type(of) is int and 1 <= parts <= of < 2**32 else None
+
+
+def on_card(side: dict[str, Any]) -> dict[str, str]:
+    """``as_parts`` in the mode of the engine, by the license in the sidecar alone."""
+    found = as_parts(side)
+    if found["parts"] == "ok" and licensing.commercial() and not licensing.read_label(side.get("licence")):
+        found["parts"] = "personal_file"
+    return found
 
 
 class _Group:
@@ -172,12 +437,15 @@ class _Group:
 
 
 def _scan(outputs: Path) -> dict[str, _Group]:
-    groups: dict[str, _Group] = {}
     try:
-        entries = list(outputs.iterdir())
+        return _grouped(outputs.iterdir())
     except FileNotFoundError:
-        return groups
-    for e in entries:
+        return {}
+
+
+def _grouped(files: Iterable[Path]) -> dict[str, _Group]:
+    groups: dict[str, _Group] = {}
+    for e in files:
         name = e.name
         if name.startswith(".") or name.endswith(".tmp") or ".part" in name:
             continue
@@ -203,9 +471,10 @@ def _pick(files: list[tuple[Path, os.stat_result]], name: str | None = None) -> 
     if not files:
         return None
     if name:
-        for f in files:
-            if pathcheck.same(f[0], Path(f[0].parent, name)):
-                return f
+        with contextlib.suppress(ValueError):  # a name that no file can have
+            for f in files:
+                if pathcheck.same(f[0], Path(f[0].parent, name)):
+                    return f
     return min(files, key=lambda f: (f[1].st_mtime, f[0]))
 
 
@@ -215,34 +484,14 @@ def _entry(stem: str, g: _Group) -> dict[str, Any] | None:
         audio = _pick(g.audio, Path(str(side.get("path") or "")).name)
         video = _pick(g.video, Path(str(side.get("video_path") or "")).name)
         main = audio or video
-        if main is None:
-            return None
-        e: dict[str, Any] = {
-            "id": stem,
-            "kind": side["kind"],
-            "legacy": False,
-            "name": main[0].name,
-            "created": _num(side.get("created")) or main[1].st_mtime,
-            "path": main[0],
-            "video_path": video[0] if video else None,
-            "duration_s": _num(side.get("duration_s")),
-            "elapsed_s": _num(side.get("elapsed_s")),
-            "format": side.get("format") or main[0].suffix.lstrip(".").lower(),
-            "licence": licensing.read_label(side.get("licence")),
-            "ai_generated": _ai_generated(side),
-            "_stat": main[1],
-        }
-        for k in _FIELDS:
-            if side.get(k) not in (None, ""):
-                e[k] = side[k]
-        return e
+        return _recorded(stem, side, main, video[0] if video else None) if main else None
     legacy = bool(_LEGACY.match(stem))
     audio, video = _pick(g.audio), _pick(g.video)
     main = audio or video
     if main is None:
         return None
     kind = ("redub" if stem.startswith("redub_") else "speak") if legacy else ("redub" if audio is None else "speak")
-    return {
+    e = {
         "id": stem,
         "kind": kind,
         "legacy": True,
@@ -258,6 +507,39 @@ def _entry(stem: str, g: _Group) -> dict[str, Any] | None:
         "ai_generated": before_sidecars(main[0]) or None,
         "_stat": main[1],
     }
+    if kind == "speak":
+        e.update(as_parts(None))
+    return e
+
+
+def _recorded(stem: str, side: dict[str, Any], main: tuple[Path, os.stat_result], video: Path | None) -> dict[str, Any]:
+    """The entry of a result with a sidecar. ``main``: its sound, or its video without one."""
+    e: dict[str, Any] = {
+        "id": stem,
+        "kind": side["kind"],
+        "legacy": False,
+        "name": main[0].name,
+        "created": _num(side.get("created")) or main[1].st_mtime,
+        "path": main[0],
+        "video_path": video,
+        "duration_s": _num(side.get("duration_s")),
+        "elapsed_s": _num(side.get("elapsed_s")),
+        "format": main[0].suffix.lstrip(".").lower(),
+        "licence": licensing.read_label(side.get("licence")),
+        "ai_generated": _ai_generated(side),
+        "_stat": main[1],
+    }
+    for k in _FIELDS:
+        if isinstance(side.get(k), str) and side[k]:
+            e[k] = side[k]
+    if e["kind"] == "speak":
+        e.update(on_card(side))
+        e["_parts"] = count_parts(side)
+        if again := made_again(side):
+            e["made_again"] = again
+        if main[0].is_symlink():  # two names would share what is kept for one file
+            e["parts"] = "no_record"
+    return e
 
 
 def _num(v: Any) -> float | None:
@@ -306,6 +588,24 @@ def _play_dst(data: config.DataDir, path: Path) -> Path:
     return folder / (path.stem + ".wav")
 
 
+def _page(data: config.DataDir, page: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The entries of ``page`` with what is looked up only for those that are answered."""
+    from . import parts
+
+    for e in page:
+        st = e.pop("_stat", None)
+        if e["duration_s"] is None and st is not None:
+            e["duration_s"] = _duration(e["path"], st)
+        e["path_play"] = _play_cached(data, e["path"])
+    parts.count_takes(data, [e for e in page if e["kind"] == "speak"])
+    return page
+
+
+def just_saved(data: config.DataDir, path: Path, side: dict[str, Any]) -> dict[str, Any]:
+    """The entry of ``outputs.list`` for the Speak result at ``path``, whose sidecar holds ``side``. Opens neither."""
+    return _page(data, [_recorded(path.stem, side, (path, path.stat()), None)])[0]
+
+
 def list_results(
     data: config.DataDir, kind: str | None = None, limit: int = LIMIT_DEFAULT, before: float | None = None
 ) -> dict[str, Any]:
@@ -319,13 +619,7 @@ def list_results(
             continue
         entries.append(e)
     entries.sort(key=lambda e: (e["created"], e["id"]), reverse=True)
-    page, more = entries[:limit], len(entries) > limit
-    for e in page:
-        st = e.pop("_stat", None)
-        if e["duration_s"] is None and st is not None:
-            e["duration_s"] = _duration(e["path"], st)
-        e["path_play"] = _play_cached(data, e["path"])
-    return {"results": page, "more": more}
+    return {"results": _page(data, entries[:limit]), "more": len(entries) > limit}
 
 
 @method("outputs.list")
@@ -346,12 +640,28 @@ def outputs_list(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
     )
 
 
-def playable(data: config.DataDir, path: Any) -> dict[str, str]:
+def away(data: config.DataDir) -> EngineError:
+    """For a result that is not there because its folder is not, as when that is on a drive that was taken out."""
+    return EngineError("not_ready", t("results.gone"), f"no file in {data.outputs}", reason=pathcheck.MISSING)
+
+
+def in_outputs(data: config.DataDir, path: Any) -> Path:
+    """The full path of a request's ``path``; ``bad_request`` for one outside the results folder. Raises when the system
+    does not let that folder be looked at."""
     if not isinstance(path, str) or not path or not Path(path).is_absolute():
         raise EngineError("bad_request", "'path' must be an absolute file path")
     real = pathcheck.full(path)
     if not media._inside(real, data.outputs):
-        raise EngineError("bad_request", "only results in the outputs folder can be played this way")
+        try:
+            data.outputs.stat()  # `_inside` also says no to a folder that cannot be looked at
+        except FileNotFoundError:
+            raise away(data) from None
+        raise EngineError("bad_request", "'path' must be a result in the outputs folder")
+    return real
+
+
+def playable(data: config.DataDir, path: Any) -> dict[str, str]:
+    real = in_outputs(data, path)
     if not real.is_file():
         raise EngineError("not_found", t("results.gone"))
     cached = _play_cached(data, real)

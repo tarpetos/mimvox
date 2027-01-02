@@ -66,6 +66,15 @@ def test_an_mp3_export_keeps_the_license_with_the_real_ffmpeg(tmp_path):
 
 
 @needs_ffmpeg
+@pytest.mark.parametrize("fmt", ["mp3", "flac", "ogg", "opus", "m4a", "aiff"])
+def test_a_wav_to_play_keeps_the_license_of_its_file_with_the_real_ffmpeg(tmp_path, fmt):
+    if fmt not in media.formats()["export"]:
+        pytest.skip(f"needs the {fmt} encoder")
+    path = media.export(made(tmp_path / "a.wav", 427193), fmt, tmp_path / f"b.{fmt}")["path"]
+    assert tags(media.play_wav(path, tmp_path / "c.wav", au.OUT_SR)) == [LABEL]
+
+
+@needs_ffmpeg
 def test_a_joined_video_names_a_license_only_when_its_parts_share_it(tmp_path):
     if h264_encoder() is None:
         pytest.skip("needs an H.264 encoder and aac")

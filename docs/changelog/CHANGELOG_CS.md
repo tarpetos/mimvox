@@ -6,6 +6,26 @@
   zobrazoval v poloviční velikosti. Teď se tímto nastavením řídí.
 * **Americký pravopis:** anglické texty aplikace, návodů a webu teď používají jen americkou angličtinu. Příkaz, který na
   serveru načte licenci, je teď `mimvox-server license`; starý zápis funguje dál.
+* **Nové vytvoření jedné části výsledku:** když se jedna věta nepovedla, klikněte u výsledku v části Řeč na **Části**,
+  zaškrtněte, co zní špatně, nebo změňte text, a klikněte na **Vytvořit znovu**. Znovu se vytvoří jen to, se stejným
+  hlasem, modelem a nastavením jako výsledek. Poslechněte si nové ukázky, vyberte ty nejlepší a klikněte na **Uložit
+  jako nový výsledek**; první výsledek zůstane beze změny. Ukázky, které jste ještě neuložili, zůstanou i po novém
+  spuštění. Funguje to u výsledků vytvořených na vašem počítači od této verze.
+* **Normox přečte i to, co píšete, zatímco čte:** když byla zapnutá volba **Při psaní**, číslo napsané ve chvíli, kdy
+  Normox ještě četl text, zůstalo beze změny. Teď se přečte také.
+* **Řeč se neztratí, když její soubor nejde vytvořit:** na počítači bez FFmpeg se výsledek ztratil, když se měl uložit
+  jako MP3 nebo v jiném formátu a nepovedlo se to. Teď zůstane jako WAV.
+* **Výsledek z části Řeč smazaný jiným programem hned zmizí ze seznamu:** po smazání přes API nebo MCP zůstávala jeho
+  karta, dokud jste Řeč znovu neotevřeli. Teď zmizí hned.
+* **Pro programy a AI asistenty:** nová událost `outputs.deleted` uvádí výsledky právě smazané v aplikaci nebo přes API,
+  aby váš seznam mohl držet krok, a `voices.changed` teď přichází i po změně nahrávek nebo referenční nahrávky hlasu.
+  Nové `sha256` v `outputs.list` a `tts.done` ukazuje, zda se soubor výsledku z části Řeč po vytvoření změnil, a `takes`
+  v `outputs.list`, kolik jeho částí má nové ukázky, které se smažou s ním. `tts.generate` přijímá vedle `spoken` i
+  `spoken_pieces`, tedy `pieces` z odpovědi `text.normox`: části výsledku pak ukazují text tak, jak je napsaný, ne jak
+  je vyslovený.
+* **Značka „AI-generated“ a komerční režim:** WAV, který Mimvox vytvoří po novém spuštění, aby přehrál výsledek uložený
+  jako MP3 nebo v jiném formátu, mohl být bez této značky a teď ji má vždy; komerční režim se zeptá, odkud hlas pochází,
+  když seznam jeho nahrávek nejde přečíst, místo aby je považoval za vaše vlastní.
 
 ## 0.15.0
 

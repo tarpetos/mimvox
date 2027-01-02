@@ -42,6 +42,9 @@ fn fetch_max_f32(a: &AtomicU32, v: f32) {
 
 /// Names of the available input devices; except on Linux, the first is the system default.
 pub fn input_devices() -> Vec<String> {
+    if cfg!(test) {
+        return Vec::new();
+    }
     let host = cpal::default_host();
     let names: Vec<String> =
         host.input_devices().map(|it| it.filter_map(|d| d.name().ok()).collect()).unwrap_or_default();
@@ -645,10 +648,10 @@ where
     )
 }
 
-impl Player {
-    pub fn new(sink: Option<PlaySink>) -> anyhow::Result<Self> {
-        let shared = Arc::new(PlayShared {
-            // The real rate is only known once the device is open; the stretcher is rebuilt for it below.
+impl PlayShared {
+    fn new() -> Self {
+        PlayShared {
+            // The real rate is only known once the device is open; the stretcher is rebuilt for it then.
             track: Mutex::new(Track {
                 id: 0,
                 samples: Vec::new(),
@@ -662,7 +665,26 @@ impl Player {
             }),
             next_id: AtomicU64::new(1),
             error: Mutex::new(None),
-        });
+        }
+    }
+}
+
+impl Player {
+    /// Without a device: its sound goes on with [`Self::hear`] only.
+    #[cfg(test)]
+    pub fn silent() -> Self {
+        let shared = Arc::new(PlayShared::new());
+        Self { shared, sample_rate: 48_000, device_name: String::new(), stop: None, thread: None }
+    }
+
+    #[cfg(test)]
+    pub fn hear(&self, seconds: f32) {
+        let samples = seconds * self.sample_rate as f32;
+        render(&mut lock(&self.shared.track), &mut vec![0.0; samples as usize]);
+    }
+
+    pub fn new(sink: Option<PlaySink>) -> anyhow::Result<Self> {
+        let shared = Arc::new(PlayShared::new());
         let (init_tx, init_rx) = mpsc::channel::<Result<(u32, String), String>>();
         let (stop_tx, stop_rx) = mpsc::channel::<()>();
         let thread_shared = shared.clone();

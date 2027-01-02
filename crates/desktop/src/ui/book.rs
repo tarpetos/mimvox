@@ -215,6 +215,14 @@ impl Cast {
     }
 }
 
+/// A `book.play` request waiting for its answer.
+struct PlayReq {
+    id: u64,
+    index: u32,
+    /// The chapter before it ended. Otherwise the user pressed this one.
+    by_itself: bool,
+}
+
 pub struct BookState {
     pub shown: bool,
     /// Files with a draft kept (and their titles), for Your books.
@@ -245,7 +253,7 @@ pub struct BookState {
     /// Books being deleted, canceled or given other settings.
     changes: HashSet<u64>,
     list_req: Option<u64>,
-    play_req: Option<(u64, u32)>,
+    play_req: Option<PlayReq>,
     /// (book id, chapter index, file) last put in the player.
     played: Option<(String, u32, PathBuf)>,
     listed: bool,
@@ -1539,7 +1547,7 @@ fn read_cells(
             .hover(rune::Color::WHITE.alpha(0.1))
             .focusable(true)
             .motion(motion::UI)
-            .on_press(move |s: &mut AppState| play_chapter(s, idx))
+            .on_press(move |s: &mut AppState| play_chapter(s, idx, false))
             .child(icon_el(if playing { &icons::PAUSE } else { &icons::PLAY }, 12.0, p.on_accent));
         r.child(state).child(meta).child(accent_glass(p, btn))
     } else {
@@ -2749,7 +2757,7 @@ fn open_folder(s: &mut AppState) {
     }
 }
 
-fn play_chapter(s: &mut AppState, index: u32) {
+fn play_chapter(s: &mut AppState, index: u32, by_itself: bool) {
     let Some(p) = on_show(s) else { return };
     let Some(c) = p.chapter_list.iter().find(|c| c.index == index) else { return };
     if let Some(path) = c.path.as_ref().filter(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("wav"))) {
@@ -2764,15 +2772,24 @@ fn play_chapter(s: &mut AppState, index: u32) {
         toggle_play(s, &path, title, index);
         return;
     }
+    super::parts::drop_play(s);
+    if let Some(now) = s.playbar.now.as_mut() {
+        now.next_waits = false;
+    }
     let (m, params) = protocol::book_play(&id, index);
-    if let Some(r) = shell::request(s, m, params) {
-        s.book.play_req = Some((r, index));
+    if let Some(id) = shell::request(s, m, params) {
+        s.book.play_req = Some(PlayReq { id, index, by_itself });
     }
 }
 
 /// The engine's answer puts a chapter in the player.
 pub(super) fn fetching_chapter(s: &AppState) -> bool {
     s.book.play_req.is_some()
+}
+
+/// Another sound was pressed since. Whether a chapter was on its way that the user had not pressed.
+pub(super) fn forget_play(s: &mut AppState) -> bool {
+    s.book.play_req.take().is_some_and(|req| req.by_itself)
 }
 
 fn chapter_caption(index: u32) -> Said {
@@ -2794,8 +2811,9 @@ fn toggle_play(s: &mut AppState, path: &Path, title: impl Into<Said>, index: u32
 
 /// The player finished a track: a book chapter goes on to the next one when it is made.
 pub fn on_track_ended(s: &mut AppState) {
-    if let Some(next) = next_chapter_to_play(s) {
-        play_chapter(s, next);
+    let is_asked = |next: &u32| s.book.play_req.as_ref().is_some_and(|req| req.index == *next);
+    if let Some(next) = next_chapter_to_play(s).filter(|next| !is_asked(next)) {
+        play_chapter(s, next, true);
     }
 }
 
@@ -3003,8 +3021,7 @@ fn on_response(s: &mut AppState, id: u64, result: &Result<Value, protocol::Engin
                 ask_book(s, &id);
             }
         }
-    } else if let Some((_, index)) = b.play_req.filter(|(r, _)| *r == id) {
-        b.play_req = None;
+    } else if let Some(PlayReq { index, .. }) = b.play_req.take_if(|req| req.id == id) {
         match result {
             Ok(v) => {
                 let path = v.get("path_play").and_then(Value::as_str).map(PathBuf::from);
@@ -5677,7 +5694,7 @@ pub(super) const ASKED: &[shell::Asked] = &[
     },
     shell::Asked {
         what: "a chapter to play",
-        ask: |s| s.book.play_req = Some((7, 0)),
+        ask: |s| s.book.play_req = Some(PlayReq { id: 7, index: 0, by_itself: false }),
         asks: |s| s.book.play_req.is_some(),
         waits: None,
     },
@@ -6119,6 +6136,12 @@ mod commercial_tests {
 #[cfg(test)]
 mod play_next_tests {
     use super::*;
+    use crate::engine::protocol::EngineError;
+    use crate::ui::history::tests::Data;
+    use crate::ui::queue::Item;
+    use crate::ui::queue::Status::Done;
+    use crate::ui::queue::listen::tests::{Made, file, item as item_of};
+    use crate::ui::{parts, refclip};
 
     fn ended(index: u32) -> AppState {
         let mut s = AppState::default();
@@ -6156,6 +6179,182 @@ mod play_next_tests {
         let mut s = ended(0);
         s.book.played = Some(("other-book".into(), 0, PathBuf::from("/tmp/c.wav")));
         assert_eq!(next_chapter_to_play(&s), None);
+    }
+
+    /// The second chapter plays and `chapters` are made, as WAVs. The queue has a finished item that was not played.
+    fn beside_the_parts(name: &str, chapters: usize) -> (AppState, Made) {
+        let mut s = ended(1);
+        s.playbar.now.as_mut().unwrap().status = playbar::Status::Playing;
+        for (index, chapter) in s.book.project.as_mut().unwrap().chapter_list.iter_mut().enumerate() {
+            chapter.status = if index < chapters { "done" } else { "waiting" }.into();
+            chapter.path = Some(format!("/tmp/{index}.wav").into());
+        }
+        (s.shell.asked, s.playbar.opened) = (Some(Vec::new()), Some(Vec::new()));
+        let item = Made::new(&format!("{name}.wav"));
+        s.queue.load(file(vec![Item { path: Some(item.0.clone()), play: Some(item.0.clone()), ..item_of(1, Done) }]));
+        s.queue.cursor = None;
+        (s, item)
+    }
+
+    /// The sound of parts does not come.
+    fn refused(s: &mut AppState) {
+        let result = Err(EngineError::new("internal", "The disk is full."));
+        shell::engine_says(s, &EngineMsg::Response { id: 7, result });
+    }
+
+    fn opened(s: &AppState) -> Vec<PathBuf> {
+        s.playbar.opened.clone().unwrap()
+    }
+
+    #[test]
+    fn the_next_chapter_waits_for_the_sound_of_parts_and_plays_when_it_does_not_come() {
+        for taken_back in [false, true] {
+            let (mut s, _item) = beside_the_parts("beside-parts-1", 3);
+            parts::asks_to_play(&mut s);
+            if taken_back {
+                parts::drop_play(&mut s);
+            }
+            playbar::ends(&mut s);
+            assert_eq!(opened(&s), [] as [PathBuf; 0], "taken back: {taken_back}");
+            refused(&mut s);
+            assert_eq!(opened(&s), [PathBuf::from("/tmp/2.wav")], "taken back: {taken_back}");
+            assert!(chapter_playing(&s, 2));
+        }
+    }
+
+    #[test]
+    fn the_queue_goes_on_after_the_last_chapter_when_the_sound_of_parts_does_not_come() {
+        let (mut s, item) = beside_the_parts("beside-parts-2", 2);
+        parts::asks_to_play(&mut s);
+        playbar::ends(&mut s);
+        refused(&mut s);
+        assert_eq!(opened(&s), std::slice::from_ref(&item.0));
+    }
+
+    #[test]
+    fn the_next_chapter_that_made_way_for_the_sound_of_parts_plays_when_that_does_not_come() {
+        let (mut s, _item) = beside_the_parts("beside-parts-7", 3);
+        s.book.project.as_mut().unwrap().chapter_list[2].path = Some("/tmp/2.mp3".into());
+        playbar::ends(&mut s);
+        playbar::forget_pressed(&mut s);
+        assert!(!fetching_chapter(&s));
+        parts::asks_to_play(&mut s);
+        refused(&mut s);
+        assert!(fetching_chapter(&s));
+        assert_eq!(opened(&s), [] as [PathBuf; 0]);
+    }
+
+    #[test]
+    fn no_chapter_follows_one_that_ended_before_the_parts_were_pressed() {
+        let (mut s, _item) = beside_the_parts("beside-parts-3", 2);
+        s.settings.autoplay = false;
+        playbar::ends(&mut s);
+        s.book.project.as_mut().unwrap().chapter_list[2].status = "done".into();
+        parts::asks_to_play(&mut s);
+        refused(&mut s);
+        assert_eq!(opened(&s), [] as [PathBuf; 0]);
+    }
+
+    #[test]
+    fn a_chapter_that_plays_again_meanwhile_is_not_left() {
+        let (mut s, _item) = beside_the_parts("beside-parts-4", 3);
+        parts::asks_to_play(&mut s);
+        playbar::ends(&mut s);
+        playbar::toggle_pause(&mut s);
+        refused(&mut s);
+        assert_eq!((opened(&s), chapter_playing(&s, 1)), (vec![], true));
+    }
+
+    #[test]
+    fn the_next_chapter_waits_for_a_recording_that_took_the_place_of_the_parts() {
+        let (mut s, _item) = beside_the_parts("beside-parts-5", 3);
+        let data = Data::new("chapter-after-a-recording");
+        s.shell.data_dir = data.0.clone();
+        parts::asks_to_play(&mut s);
+        playbar::ends(&mut s);
+        s.voices.refclip.adding = Some(Default::default());
+        refclip::toggle_capture(&mut s);
+        refused(&mut s);
+        assert_eq!(opened(&s), [] as [PathBuf; 0], "while it is recorded");
+        refclip::toggle_capture(&mut s);
+        assert_eq!(opened(&s), [PathBuf::from("/tmp/2.wav")]);
+    }
+
+    /// All chapters are compressed by now, so the engine makes their sound.
+    fn compressed(s: &mut AppState) {
+        for chapter in &mut s.book.project.as_mut().unwrap().chapter_list {
+            (chapter.status, chapter.path) = ("done".into(), Some(format!("/tmp/{}.mp3", chapter.index).into()));
+        }
+    }
+
+    /// The user presses a part of a result, whose sound does not come.
+    fn parts_in_vain(s: &mut AppState) {
+        playbar::forget_pressed(s);
+        parts::asks_to_play(s);
+        refused(s);
+    }
+
+    #[test]
+    fn a_chapter_that_was_pressed_before_the_parts_does_not_come_back() {
+        let _heavy = crate::ui::CPU_HEAVY.read().unwrap_or_else(|e| e.into_inner());
+        for pressed in [0, 2] {
+            let (mut s, _item) = beside_the_parts("beside-parts-8", 2);
+            s.settings.autoplay = false;
+            playbar::ends(&mut s);
+            compressed(&mut s);
+            s.book.shown = true;
+            let text =
+                rune::text::TextSystem::new(&[crate::NOTO_REGULAR, crate::NOTO_BOLD], ("Noto Sans", "Noto Sans"));
+            let env = rune::runtime::Env::new(true, 1.0);
+            let mut rt = rune::runtime::Runtime::with_text(s, crate::ui::view, (1320.0, 2000.0), env, text);
+            rt.frame(0.0);
+            rt.click(&format!("book-play{pressed}"));
+            assert!(fetching_chapter(&rt.state));
+            parts_in_vain(&mut rt.state);
+            assert!(!fetching_chapter(&rt.state), "chapter {pressed}");
+        }
+    }
+
+    #[test]
+    fn a_pressed_chapter_takes_the_place_of_the_next_one_that_waited_for_the_parts() {
+        for pressed in [0, 2] {
+            for ends_first in [false, true] {
+                let (mut s, _item) = beside_the_parts("beside-parts-9", 3);
+                s.settings.autoplay = false;
+                compressed(&mut s);
+                parts::asks_to_play(&mut s);
+                if ends_first {
+                    playbar::ends(&mut s);
+                }
+                play_chapter(&mut s, pressed, false);
+                if !ends_first {
+                    playbar::ends(&mut s);
+                }
+                parts_in_vain(&mut s);
+                assert!(!fetching_chapter(&s), "chapter {pressed}, the one before ended first: {ends_first}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_chapter_that_was_pressed_before_it_came_by_itself_does_not_come_back() {
+        let (mut s, _item) = beside_the_parts("beside-parts-10", 3);
+        s.settings.autoplay = false;
+        compressed(&mut s);
+        play_chapter(&mut s, 2, false);
+        playbar::ends(&mut s);
+        parts_in_vain(&mut s);
+        assert!(!fetching_chapter(&s));
+    }
+
+    #[test]
+    fn a_press_on_a_chapter_takes_the_sound_of_parts_back() {
+        let (mut s, _item) = beside_the_parts("beside-parts-6", 3);
+        s.book.project.as_mut().unwrap().chapter_list[0].path = Some("/tmp/0.mp3".into());
+        parts::asks_to_play(&mut s);
+        play_chapter(&mut s, 0, false);
+        assert_eq!(s.shell.asked.as_ref().unwrap().last().unwrap().0, "book.play");
+        assert!(!parts::is_to_play(&s));
     }
 }
 

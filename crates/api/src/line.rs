@@ -251,7 +251,7 @@ pub(crate) fn queues(method: &str) -> bool {
 /// make no speech, or keep the mark of their source.
 pub fn needs_license(method: &str, params: &Value) -> bool {
     match method {
-        "tts.generate" | "voices.make_reference" | DESIGN | "redub.tracks_voice" => true,
+        "tts.generate" | "parts.make" | "voices.make_reference" | DESIGN | "redub.tracks_voice" => true,
         "book.start" | "book.resume" | "book.add" | "book.reread" => true,
         "redub.dub" => params["review"] != true,
         "redub.render" => params["mode"] != "subtitles",
@@ -1389,13 +1389,13 @@ mod tests {
     }
 
     #[test]
-    fn every_method_that_starts_a_job_can_wait_and_be_canceled() {
+    fn every_method_of_other_programs_that_starts_a_job_can_wait_and_be_canceled() {
         let table: Value = serde_json::from_str(crate::docs::TABLE).unwrap();
         let methods = table["methods"].as_array().unwrap();
         for method in methods {
             let name = method["name"].as_str().unwrap();
             let starts = method["job"] == true && method["result"]["properties"]["job"].is_object() || name == DESIGN;
-            assert_eq!(queues(name), starts, "{name}");
+            assert_eq!(queues(name), starts && method["internal"] != true, "{name}");
             if let Some(cancel) = cancel_method(name) {
                 let cancel = methods.iter().find(|m| m["name"] == cancel).unwrap();
                 let (_, params) = Item { method: name.into(), ..item(0.0) }.cancel_request("job-1");
