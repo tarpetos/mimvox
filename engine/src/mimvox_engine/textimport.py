@@ -123,20 +123,27 @@ def _clean(text: str) -> str:
 
 SCENE_BREAK = "[pause]"
 _SINGLE_ORNAMENTS = frozenset("#*~§⁂❖❦❧✦✧★☆◆◇●○■□▪▫♦♣♠♥※✽✾✿❀❁❂❃❄❅❆❇❈❉❊❋")
-_ELLIPSIS_ONLY = re.compile(r"^(?:\.\s*){2,}|^…+$")
+_DASH_RULE = re.compile(r"^([-–—―])\1{2,}$")
+_DIALOGUE_PUNCT = frozenset("\"'«»„“”‘’‹›「」『』〝〞＂＇.,;:!?…？！。．¿¡‽⁉⁈-–—―‒−")
+
+
+def _is_dialogue_punct(ch: str) -> bool:
+    return ch in _DIALOGUE_PUNCT or unicodedata.category(ch) in ("Pi", "Pf", "Pd")
 
 
 def _is_scene_separator(text: str) -> bool:
-    """Standalone symbol-only line between scenes (e.g. ``***``, ``* * *``, ``~~~``, ``❖``)."""
+    """Standalone symbol-only line between scenes (e.g. ``***``, ``* * *``, ``~~~``, ``❖``, ``---``, ``— — —``)."""
     s = text.strip()
     if not s or len(s) > 40 or _WORDISH.search(s):
         return False
     compact = re.sub(r"\s+", "", s)
-    if not compact or _ELLIPSIS_ONLY.fullmatch(compact):
+    if not compact:
         return False
+    if _DASH_RULE.fullmatch(compact):
+        return True
     if len(compact) == 1:
         return compact in _SINGLE_ORNAMENTS or unicodedata.category(compact) == "So"
-    return True
+    return not all(_is_dialogue_punct(ch) for ch in compact)
 
 
 def _clean_chapter_paras(raw: Iterable[str]) -> list[str]:
@@ -151,9 +158,9 @@ def _clean_chapter_paras(raw: Iterable[str]) -> list[str]:
             if out and marks.is_pause_only(out[-1]) is None:
                 out.append(mark)
             continue
-        if count_words(p):
+        if count_words(p) or (out and len(p) <= 80):
             out.append(p)
-    while out and marks.is_pause_only(out[-1]) is not None:
+    while out and (marks.is_pause_only(out[-1]) is not None or not count_words(out[-1])):
         out.pop()
     return out
 
@@ -412,7 +419,7 @@ def _finish(book: _Book, fallback_title: str) -> tuple[str, list[dict[str, str]]
         ctitle = _tidy_title(ch.title)
         paras = _clean_chapter_paras(ch.paras)
         paras = _strip_title(ctitle, paras) if ctitle else paras
-        while paras and marks.is_pause_only(paras[0]) is not None:
+        while paras and (marks.is_pause_only(paras[0]) is not None or not count_words(paras[0])):
             paras.pop(0)
         lead = [p for p in (_clean(x) for x in ch.lead) if p and count_words(p)]
         if ch.part and sum(_spoken_words(x) for x in paras) < PART_WORDS:
@@ -1779,18 +1786,23 @@ def _fb2_inline(elem: ET.Element) -> str:
     return _clean("".join(out))
 
 
-def _fb2_paras(children: Iterable[ET.Element], out: list[str]) -> None:
+def _fb2_paras(children: Iterable[ET.Element], out: list[str], *, breaks: bool = False) -> None:
     """Paragraph-level content of a section / epigraph / cite / poem (nested sections excluded)."""
-    for c in children:
-        name = _local(c.tag)
+    items = list(children)
+    names = [_local(c.tag) for c in items]
+    for i, (c, name) in enumerate(zip(items, names)):
         if name in ("p", "subtitle", "v", "text-author", "td", "th"):
             text = _fb2_inline(c)
             if text:
                 out.append(text)
         elif name == "empty-line":
-            out.append(SCENE_BREAK)
+            if breaks:
+                prev = next((names[k] for k in range(i - 1, -1, -1) if names[k] != "empty-line"), None)
+                nxt = next((names[k] for k in range(i + 1, len(names)) if names[k] != "empty-line"), None)
+                if prev == "p" and nxt == "p":
+                    out.append(SCENE_BREAK)
         elif name in ("poem", "stanza", "epigraph", "cite", "title", "table", "tr", "annotation"):
-            _fb2_paras(list(c), out)
+            _fb2_paras(list(c), out, breaks=False)
 
 
 def _fb2_title(sec: ET.Element) -> str:
@@ -1830,24 +1842,36 @@ def _fb2_book(path: str) -> _Book:
             ch = _Ch(title, part=True)
             book.chapters.append(ch)
             target = ch
+            run: list[ET.Element] = []
             for c in sec:
                 name = _local(c.tag)
                 if name == "section":
+                    if run:
+                        _fb2_paras(run, target.paras, breaks=True)
+                        run.clear()
                     section(c, depth + 1)
                     target = book.chapters[-1]
                 elif name != "title":
-                    _fb2_paras([c], target.paras)
+                    run.append(c)
+            if run:
+                _fb2_paras(run, target.paras, breaks=True)
         else:
             paras: list[str] = []
+            run = []
             for c in sec:
                 name = _local(c.tag)
                 if name == "section":  # too deep: inline the sub-section with its title
+                    if run:
+                        _fb2_paras(run, paras, breaks=True)
+                        run.clear()
                     sub = _fb2_title(c)
                     if sub:
                         paras.append(sub)
-                    _fb2_paras(list(c), paras)
+                    _fb2_paras([x for x in c if _local(x.tag) != "title"], paras, breaks=True)
                 elif name != "title":
-                    _fb2_paras([c], paras)
+                    run.append(c)
+            if run:
+                _fb2_paras(run, paras, breaks=True)
             book.chapters.append(_Ch(title, paras))
 
     for body in main:

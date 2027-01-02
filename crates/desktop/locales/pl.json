@@ -2769,5 +2769,7 @@
   "book.scenes_placeholder": "np. oOo",
   "book.scenes_count.one": "Znaleziono {n} pauzę między scenami",
   "book.scenes_count.few": "Znaleziono {n} pauzy między scenami",
-  "book.scenes_count.many": "Znaleziono {n} pauz między scenami"
+  "book.scenes_count.many": "Znaleziono {n} pauz między scenami",
+  "book.scenes_found_off": "Znalezione ({n}) ×",
+  "book.scenes_found_on": "Użyj znalezionych ({n})"
 }

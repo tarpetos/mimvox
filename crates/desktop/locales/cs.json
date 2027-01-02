@@ -2769,5 +2769,7 @@
   "book.scenes_placeholder": "např. oOo",
   "book.scenes_count.one": "Nalezena {n} pauza mezi scénami",
   "book.scenes_count.few": "Nalezeny {n} pauzy mezi scénami",
-  "book.scenes_count.other": "Nalezeno {n} pauz mezi scénami"
+  "book.scenes_count.other": "Nalezeno {n} pauz mezi scénami",
+  "book.scenes_found_off": "Nalezené ({n}) ×",
+  "book.scenes_found_on": "Použít nalezené ({n})"
 }

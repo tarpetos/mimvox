@@ -2684,5 +2684,7 @@
   "book.scenes_save": "जोड़ें",
   "book.scenes_placeholder": "जैसे oOo",
   "book.scenes_count.one": "{n} दृश्य विराम मिला",
-  "book.scenes_count.other": "{n} दृश्य विराम मिले"
+  "book.scenes_count.other": "{n} दृश्य विराम मिले",
+  "book.scenes_found_off": "मिले ({n}) ×",
+  "book.scenes_found_on": "मिले उपयोग करें ({n})"
 }

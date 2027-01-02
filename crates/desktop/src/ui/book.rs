@@ -65,6 +65,43 @@ struct TextKey {
     chars: Option<usize>,
 }
 
+/// Cached scene-break counts for one chapter's text, computed once on first view.
+#[derive(Clone, Debug)]
+struct SceneBreaks {
+    /// Auto-detected plain `[pause]` paragraphs (toggled by `Draft::scene_pauses`).
+    detected: usize,
+    /// Explicit timed pause-only paragraphs such as `[pause 5s]`.
+    timed: usize,
+    /// Standalone short paragraphs (`<= 80` chars, not pause-only), with their occurrence counts.
+    short: HashMap<String, usize>,
+}
+
+impl SceneBreaks {
+    fn of(text: &str) -> Self {
+        let mut detected = 0;
+        let mut timed = 0;
+        let mut short = HashMap::new();
+        for par in text.split("\n\n") {
+            let trimmed = par.trim();
+            if trimmed.is_empty() {
+                continue;
+            }
+            if is_plain_pause_para(trimmed) {
+                detected += 1;
+            } else if is_pause_only_para(trimmed) {
+                timed += 1;
+            } else if trimmed.chars().count() <= 80 {
+                *short.entry(trimmed.to_owned()).or_insert(0) += 1;
+            }
+        }
+        Self { detected, timed, short }
+    }
+}
+
+fn yes() -> bool {
+    true
+}
+
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct DraftChapter {
     pub title: String,
@@ -74,6 +111,8 @@ pub struct DraftChapter {
     pub include: bool,
     #[serde(skip)]
     key: OnceLock<TextKey>,
+    #[serde(skip)]
+    breaks: OnceLock<SceneBreaks>,
 }
 
 impl DraftChapter {
@@ -82,6 +121,10 @@ impl DraftChapter {
             key: text_key(&self.text),
             chars: pack::has_words(&self.text).then(|| self.text.chars().count()),
         })
+    }
+
+    fn scene_breaks(&self) -> &SceneBreaks {
+        self.breaks.get_or_init(|| SceneBreaks::of(&self.text))
     }
 
     pub(super) fn key(&self) -> u64 {
@@ -108,6 +151,29 @@ pub struct Draft {
     /// User-added standalone lines that also act as scene breaks.
     #[serde(default)]
     pub scene_separators: Vec<String>,
+    /// Whether auto-detected scene breaks (`[pause]`) insert a 2-second pause.
+    #[serde(default = "yes")]
+    pub scene_pauses: bool,
+    /// True once the draft has taken over its book's scene settings (or edited them).
+    #[serde(default)]
+    scene_separators_known: bool,
+}
+
+impl Draft {
+    fn take_scene_settings(&mut self, settings: &Value) {
+        if self.scene_separators_known {
+            return;
+        }
+        if self.scene_separators.is_empty()
+            && let Some(seps) = settings["scene_separators"].as_array()
+        {
+            self.scene_separators = seps.iter().filter_map(|v| v.as_str().map(str::to_owned)).collect();
+        }
+        if let Some(on) = settings["scene_pauses"].as_bool() {
+            self.scene_pauses = on;
+        }
+        self.scene_separators_known = true;
+    }
 }
 
 fn draft_chapters(list: &[protocol::TextChapter]) -> Vec<DraftChapter> {
@@ -119,6 +185,7 @@ fn draft_chapters(list: &[protocol::TextChapter]) -> Vec<DraftChapter> {
             est_s: c.est_s,
             include: true,
             key: OnceLock::new(),
+            breaks: OnceLock::new(),
         })
         .collect()
 }
@@ -492,6 +559,8 @@ fn opened(s: &mut AppState, file: TextImport, purpose: Purpose) {
         native_voice: Default::default(),
         unsure: Default::default(),
         scene_separators: Vec::new(),
+        scene_pauses: true,
+        scene_separators_known: true,
     });
     // Another book: its speakers and voices are its own.
     s.book.cast = Cast::default();
@@ -628,6 +697,7 @@ fn merge_next(s: &mut AppState, i: usize) {
     let a = &mut d.chapters[i];
     a.text = format!("{}\n\n{}\n\n{}", a.text, b.title, b.text);
     a.key = OnceLock::new();
+    a.breaks = OnceLock::new();
     a.words += b.words;
     a.est_s += b.est_s;
     a.include = a.include || b.include;
@@ -658,6 +728,7 @@ fn split(s: &mut AppState, i: usize) {
         est_s: c.est_s * wa as f32 / total,
         include: c.include,
         key: OnceLock::new(),
+        breaks: OnceLock::new(),
     };
     let second = DraftChapter {
         title: format!("{} (2)", c.title),
@@ -666,6 +737,7 @@ fn split(s: &mut AppState, i: usize) {
         est_s: c.est_s * wb as f32 / total,
         include: c.include,
         key: OnceLock::new(),
+        breaks: OnceLock::new(),
     };
     d.chapters.splice(i..=i, [first, second]);
 }
@@ -1216,6 +1288,7 @@ fn start_request(s: &AppState, model: &str) -> Option<protocol::Request> {
         normox: super::normox::wanted(s, &lang),
         readings: d.unsure.readings(&lang),
         scene_separators: &d.scene_separators,
+        scene_pauses: d.scene_pauses,
         model,
         men: cast_voice(s, Role::Men),
         women: cast_voice(s, Role::Women),
@@ -1323,11 +1396,33 @@ fn book_role_voice(b: &BookSummary, role: Role) -> Option<&str> {
     }
 }
 
-/// Whitespace aside, the text a book keeps of a chapter.
+/// Whitespace, pause-only and wordless paragraphs aside, the text a book keeps of a chapter.
 fn text_key(text: &str) -> u64 {
     use std::hash::{Hash, Hasher};
     let mut h = std::collections::hash_map::DefaultHasher::new();
-    text.trim().hash(&mut h);
+    let mut kept = text
+        .trim()
+        .split("\n\n")
+        .map(str::trim)
+        .filter(|p| !p.is_empty() && !is_pause_only_para(p) && pack::has_words(p))
+        .peekable();
+    if kept.peek().is_none() {
+        text.trim().hash(&mut h);
+    } else {
+        for (i, p) in kept.enumerate() {
+            if i > 0 {
+                "\n\n".hash(&mut h);
+            }
+            p.hash(&mut h);
+        }
+    }
+    h.finish()
+}
+
+fn path_key(path: &Path) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    path.to_string_lossy().trim().hash(&mut h);
     h.finish()
 }
 
@@ -1636,8 +1731,13 @@ fn output_now(s: &AppState, params: &mut Value) {
     if readings.as_array().is_some_and(|r| !r.is_empty()) {
         params["readings"] = readings;
     }
-    if let Some(seps) = s.book.draft.as_ref().map(|d| &d.scene_separators).filter(|v| !v.is_empty()) {
-        params["scene_separators"] = json!(seps);
+    if let Some(d) = s.book.draft.as_ref() {
+        if d.scene_separators_known || !d.scene_separators.is_empty() {
+            params["scene_separators"] = json!(&d.scene_separators);
+        }
+        if d.scene_separators_known || !d.scene_pauses {
+            params["scene_pauses"] = json!(d.scene_pauses);
+        }
     }
 }
 
@@ -2411,7 +2511,7 @@ fn book_entries(s: &AppState) -> Vec<Entry> {
             Some(d) => picked_line(d),
             None => t("book.entry_not_read"),
         };
-        let key = format!("draft-{:016x}", text_key(&path.to_string_lossy()));
+        let key = format!("draft-{:016x}", path_key(&path));
         out.push(Entry {
             key,
             title,
@@ -2453,7 +2553,7 @@ fn slot_dir() -> Option<FullPath> {
 
 /// Where the draft of a file is kept while another book is open.
 fn slot_path(path: &Path) -> Option<FullPath> {
-    slot_dir()?.child(format!("{:016x}.json", text_key(&path.to_string_lossy()))).ok()
+    slot_dir()?.child(format!("{:016x}.json", path_key(path))).ok()
 }
 
 /// Until it is dropped, the drafts of the books that are not open are kept in a folder of the test.
@@ -2645,6 +2745,7 @@ fn open_from_book(s: &mut AppState, book: &Value, path: PathBuf, how: FromBook) 
                 est_s: words as f32 / WORDS_A_MINUTE * 60.0,
                 include: true,
                 key: OnceLock::new(),
+                breaks: OnceLock::new(),
             }
         })
         .collect();
@@ -2674,8 +2775,19 @@ fn open_from_book(s: &mut AppState, book: &Value, path: PathBuf, how: FromBook) 
         .as_array()
         .map(|a| a.iter().filter_map(|v| v.as_str().map(str::to_owned)).collect())
         .unwrap_or_default();
-    s.book.draft =
-        Some(Draft { file, chapters, auto: None, before_split: None, book_id, native_voice, unsure, scene_separators });
+    let scene_pauses = book["settings"]["scene_pauses"].as_bool().unwrap_or(true);
+    s.book.draft = Some(Draft {
+        file,
+        chapters,
+        auto: None,
+        before_split: None,
+        book_id,
+        native_voice,
+        unsure,
+        scene_separators,
+        scene_pauses,
+        scene_separators_known: true,
+    });
     s.book.book_texts.clear();
     s.book.renaming = None;
     s.book.scene_sep_input = None;
@@ -2968,6 +3080,7 @@ fn on_response(s: &mut AppState, id: u64, result: &Result<Value, protocol::Engin
                 b.settings = result.as_ref().ok().map(|v| (p.id.clone(), v["settings"].clone()));
                 if let (Some(d), Ok(v)) = (b.draft.as_mut(), result) {
                     d.unsure.take(&v["settings"]);
+                    d.take_scene_settings(&v["settings"]);
                 }
                 turn::load(b, p);
             }
@@ -3308,6 +3421,8 @@ fn fingerprint(d: &Draft) -> u64 {
     d.file.path.hash(&mut h);
     d.before_split.is_some().hash(&mut h);
     d.unsure.changes.hash(&mut h);
+    d.scene_separators.hash(&mut h);
+    d.scene_pauses.hash(&mut h);
     for c in &d.chapters {
         (&c.title, c.include, c.text.len()).hash(&mut h);
     }
@@ -3826,6 +3941,10 @@ fn draft_view(s: &AppState, p: Palette, d: &Draft) -> El {
     c.children((!tight).then(cast)).child(bar)
 }
 
+fn is_plain_pause_para(par: &str) -> bool {
+    par.trim().eq_ignore_ascii_case("[pause]")
+}
+
 fn is_pause_only_para(par: &str) -> bool {
     let trimmed = par.trim();
     if trimmed.is_empty() {
@@ -3845,20 +3964,24 @@ fn is_pause_only_para(par: &str) -> bool {
     found
 }
 
-fn count_scene_breaks(chapters: &[DraftChapter], custom: &[String]) -> usize {
+/// `(active scene pauses, auto-detected plain [pause] count)` across included chapters, using per-chapter caches.
+fn count_scene_breaks(chapters: &[DraftChapter], scene_pauses: bool, custom: &[String]) -> (usize, usize) {
     let mut total = 0;
+    let mut detected = 0;
     for ch in chapters.iter().filter(|c| c.include) {
-        for par in ch.text.split("\n\n") {
-            let trimmed = par.trim();
-            if trimmed.is_empty() {
-                continue;
-            }
-            if is_pause_only_para(trimmed) || custom.iter().any(|sep| sep.trim() == trimmed) {
-                total += 1;
+        let b = ch.scene_breaks();
+        detected += b.detected;
+        if scene_pauses {
+            total += b.detected;
+        }
+        total += b.timed;
+        for sep in custom {
+            if let Some(&n) = b.short.get(sep.trim()) {
+                total += n;
             }
         }
     }
-    total
+    (total, detected)
 }
 
 fn open_scene_sep(s: &mut AppState) {
@@ -3881,6 +4004,7 @@ fn commit_scene_sep(s: &mut AppState) {
         && !d.scene_separators.iter().any(|x| x == &sep)
     {
         d.scene_separators.push(sep);
+        d.scene_separators_known = true;
         send_scene_separators(s);
     }
 }
@@ -3893,6 +4017,18 @@ fn remove_scene_sep(s: &mut AppState, i: usize) {
         && i < d.scene_separators.len()
     {
         d.scene_separators.remove(i);
+        d.scene_separators_known = true;
+        send_scene_separators(s);
+    }
+}
+
+fn toggle_scene_pauses(s: &mut AppState) {
+    if reading_locked(s) {
+        return;
+    }
+    if let Some(d) = s.book.draft.as_mut() {
+        d.scene_pauses = !d.scene_pauses;
+        d.scene_separators_known = true;
         send_scene_separators(s);
     }
 }
@@ -3902,14 +4038,19 @@ fn send_scene_separators(s: &mut AppState) {
         return;
     }
     let Some(id) = linked(s).map(|b| b.id.clone()) else { return };
-    let seps = s.book.draft.as_ref().map(|d| d.scene_separators.clone()).unwrap_or_default();
-    let req = shell::request(s, "book.settings", json!({ "id": id, "scene_separators": seps }));
+    let (seps, pauses) =
+        s.book.draft.as_ref().map(|d| (d.scene_separators.clone(), d.scene_pauses)).unwrap_or((Vec::new(), true));
+    if let Some((_, own)) = s.book.settings.as_mut().filter(|(of, _)| *of == id) {
+        own["scene_separators"] = json!(&seps);
+        own["scene_pauses"] = json!(pauses);
+    }
+    let req = shell::request(s, "book.settings", json!({ "id": id, "scene_separators": seps, "scene_pauses": pauses }));
     s.book.changes.extend(req);
 }
 
 fn scenes_line(s: &AppState, p: Palette) -> Option<El> {
     let d = s.book.draft.as_ref()?;
-    let count = count_scene_breaks(&d.chapters, &d.scene_separators);
+    let (count, detected) = count_scene_breaks(&d.chapters, d.scene_pauses, &d.scene_separators);
     let said = if count == 0 {
         t("book.scenes_none")
     } else {
@@ -3958,8 +4099,24 @@ fn scenes_line(s: &AppState, p: Palette) -> Option<El> {
             )
             .child(right),
     );
-    if !d.scene_separators.is_empty() {
+    if detected > 0 || !d.scene_separators.is_empty() {
         let mut chips = row().w_full().gap(6.0).wrap();
+        if detected > 0 {
+            let label = if d.scene_pauses {
+                tf("book.scenes_found_off", &[("n", &group(detected as u32))])
+            } else {
+                tf("book.scenes_found_on", &[("n", &group(detected as u32))])
+            };
+            chips = chips.child(
+                Button::new(label)
+                    .ghost()
+                    .small()
+                    .key("book-scene-detected")
+                    .disabled(locked)
+                    .on_press(toggle_scene_pauses)
+                    .build(p),
+            );
+        }
         for (i, sep) in d.scene_separators.iter().enumerate() {
             chips = chips.child(
                 Button::new(format!("{sep} ×"))
@@ -5129,6 +5286,7 @@ pub fn scene_imported(s: &mut AppState) {
             est_s: *w as f32 / 145.0 * 60.0,
             include: i > 0,
             key: OnceLock::new(),
+            breaks: OnceLock::new(),
         })
         .collect();
     s.book.draft = Some(Draft {
@@ -5140,6 +5298,8 @@ pub fn scene_imported(s: &mut AppState) {
         native_voice: Default::default(),
         unsure: Default::default(),
         scene_separators: Vec::new(),
+        scene_pauses: true,
+        scene_separators_known: true,
     });
     s.book.recent = vec![BookSummary {
         id: "kobzar-20261101-090000".into(),
@@ -5368,6 +5528,7 @@ pub fn scene_autosplit_offer(s: &mut AppState) {
         est_s: words as f32 / 145.0 * 60.0,
         include: true,
         key: OnceLock::new(),
+        breaks: OnceLock::new(),
     };
     let parts = [1833, 1601, 1957, 1925, 1704, 2222, 1763, 1708, 1083]
         .iter()
@@ -5387,6 +5548,8 @@ pub fn scene_autosplit_offer(s: &mut AppState) {
         native_voice: Default::default(),
         unsure: Default::default(),
         scene_separators: Vec::new(),
+        scene_pauses: true,
+        scene_separators_known: true,
     });
 }
 
@@ -5519,6 +5682,7 @@ pub fn scene_three_of_ten(s: &mut AppState) {
         let text = format!("Chapter {n}.");
         d.chapters.push(DraftChapter { title: title.clone(), text: text.clone(), ..d.chapters[n - 1].clone() });
         d.chapters[n].key = OnceLock::new();
+        d.chapters[n].breaks = OnceLock::new();
         s.book.book_texts.push(BookText { key: text_key(&text), text });
         b.chapter_list.push(BookChapterRow { index: n as u32, title, status: "waiting".into(), ..Default::default() });
     }
@@ -5672,7 +5836,13 @@ fn scene_many_again(s: &mut AppState) {
     (d.chapters, b.chapter_list) = (Vec::new(), Vec::new());
     for i in 0..41 {
         let (title, text) = (format!("Chapter {}", i + 1), format!("Chapter {i}."));
-        d.chapters.push(DraftChapter { title: title.clone(), text, key: OnceLock::new(), ..chapter.clone() });
+        d.chapters.push(DraftChapter {
+            title: title.clone(),
+            text,
+            key: OnceLock::new(),
+            breaks: OnceLock::new(),
+            ..chapter.clone()
+        });
         let status = if i < 40 { "done" } else { "partial" };
         b.chapter_list.push(BookChapterRow { index: i, title, status: status.into(), ..row.clone() });
     }
@@ -5931,6 +6101,7 @@ mod draft_tests {
             est_s: 1.0,
             include: true,
             key: OnceLock::new(),
+            breaks: OnceLock::new(),
         };
         let mut file = scene_file();
         file.title = "Тіні забутих предків".into();
@@ -5943,6 +6114,8 @@ mod draft_tests {
             native_voice: Default::default(),
             unsure: Default::default(),
             scene_separators: Vec::new(),
+            scene_pauses: true,
+            scene_separators_known: true,
         }
     }
 
@@ -5990,7 +6163,11 @@ mod draft_tests {
         let mut joined = d.clone();
         let second = joined.chapters.remove(1);
         joined.chapters[0].text += &second.text;
-        for other in [renamed, deselected, joined] {
+        let mut sep = d.clone();
+        sep.scene_separators.push("oOo".into());
+        let mut paused = d.clone();
+        paused.scene_pauses = false;
+        for other in [renamed, deselected, joined, sep, paused] {
             assert_ne!(fingerprint(&other), fingerprint(&d));
         }
     }
@@ -6062,7 +6239,12 @@ mod commercial_tests {
         let d = s.book.draft.as_mut().unwrap();
         d.chapters = list
             .iter()
-            .map(|n| DraftChapter { text: text(*n), key: OnceLock::new(), ..d.chapters[0].clone() })
+            .map(|n| DraftChapter {
+                text: text(*n),
+                key: OnceLock::new(),
+                breaks: OnceLock::new(),
+                ..d.chapters[0].clone()
+            })
             .collect();
         let mut book = personal_book(&s);
         let row = |(at, (n, place)): (usize, &(u32, Option<u32>))| json!({ "index": at, "title": n.to_string(), "text": text(*n), "number": place, "plays": chapters.len() - at });
@@ -6789,6 +6971,8 @@ mod cast_tests {
             native_voice: Default::default(),
             unsure: Default::default(),
             scene_separators: Vec::new(),
+            scene_pauses: true,
+            scene_separators_known: true,
         });
         s.shell.languages = ["en", "uk", "de"]
             .iter()
@@ -7319,7 +7503,7 @@ mod away_tests {
         }
         fn resize(s: &mut AppState, size: usize) {
             for chapter in &mut draft(s).chapters[1..] {
-                (chapter.text, chapter.key) = ("a".repeat(size), OnceLock::new());
+                (chapter.text, chapter.key, chapter.breaks) = ("a".repeat(size), OnceLock::new(), OnceLock::new());
             }
         }
         type Change = fn(&mut AppState);
@@ -8417,17 +8601,41 @@ mod away_tests {
         if let Some(d) = s.book.draft.as_mut() {
             d.chapters[0].include = true;
             d.chapters[0].text = "Scene one.\n\n[pause]\n\nScene two.\n\noOo\n\nScene three.".into();
+            d.chapters[0].breaks = OnceLock::new();
         }
         let d = s.book.draft.as_ref().unwrap();
-        assert_eq!(count_scene_breaks(&d.chapters, &d.scene_separators), 1);
+        assert_eq!(count_scene_breaks(&d.chapters, d.scene_pauses, &d.scene_separators), (1, 1));
         s.book.scene_sep_input = Some(TextEdit::new("oOo"));
         commit_scene_sep(&mut s);
         let d = s.book.draft.as_ref().unwrap();
         assert_eq!(d.scene_separators, vec!["oOo"]);
-        assert_eq!(count_scene_breaks(&d.chapters, &d.scene_separators), 2);
+        assert_eq!(count_scene_breaks(&d.chapters, d.scene_pauses, &d.scene_separators), (2, 1));
         let (_, params) = start_request(&s, "auto").expect("start request");
         assert_eq!(params["scene_separators"], json!(["oOo"]));
+
+        toggle_scene_pauses(&mut s);
+        let d = s.book.draft.as_ref().unwrap();
+        assert!(!d.scene_pauses);
+        assert_eq!(count_scene_breaks(&d.chapters, d.scene_pauses, &d.scene_separators), (1, 1));
+        let (_, params) = start_request(&s, "auto").expect("start request");
+        assert_eq!(params["scene_pauses"], json!(false));
+
         remove_scene_sep(&mut s, 0);
         assert!(s.book.draft.as_ref().unwrap().scene_separators.is_empty());
+        let mut out = json!({});
+        output_now(&s, &mut out);
+        assert_eq!(out["scene_separators"], json!([]));
+        assert_eq!(out["scene_pauses"], json!(false));
+    }
+
+    #[test]
+    fn text_key_ignores_pause_only_and_wordless_paragraphs() {
+        let plain = "Scene one.\n\nScene two.";
+        let with_pause = "Scene one.\n\n[pause]\n\nScene two.";
+        let with_timed = "Scene one.\n\n[pause 4,5s]\n\nScene two.";
+        let with_symbol = "Scene one.\n\n•\n\nScene two.";
+        assert_eq!(text_key(plain), text_key(with_pause));
+        assert_eq!(text_key(plain), text_key(with_timed));
+        assert_eq!(text_key(plain), text_key(with_symbol));
     }
 }

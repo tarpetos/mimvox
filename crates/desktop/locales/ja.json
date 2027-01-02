@@ -2599,5 +2599,7 @@
   "book.scenes_add": "区切りを追加",
   "book.scenes_save": "追加",
   "book.scenes_placeholder": "例: oOo",
-  "book.scenes_count.other": "シーン区切り {n}か所を検出"
+  "book.scenes_count.other": "シーン区切り {n}か所を検出",
+  "book.scenes_found_off": "自動検出 ({n}) ×",
+  "book.scenes_found_on": "自動検出を使う ({n})"
 }

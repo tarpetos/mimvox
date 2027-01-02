@@ -2599,5 +2599,7 @@
   "book.scenes_add": "구분 기호 추가",
   "book.scenes_save": "추가",
   "book.scenes_placeholder": "예: oOo",
-  "book.scenes_count.other": "장면 전환 쉼 {n}곳 발견"
+  "book.scenes_count.other": "장면 전환 쉼 {n}곳 발견",
+  "book.scenes_found_off": "자동 감지 ({n}) ×",
+  "book.scenes_found_on": "자동 감지 사용 ({n})"
 }

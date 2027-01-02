@@ -50,6 +50,7 @@ from . import (
 from . import audio_util as au
 from .ahead import Ahead
 from .backends import SynthParams
+from .dataset.text import count_words
 from .i18n import t
 from .lanes import LANES, Conversion
 from .registry import Context, EngineError, failure, method
@@ -498,9 +499,19 @@ def _settings(params: dict[str, Any]) -> dict[str, Any]:
         "m4b": m4b,
         "read_titles": titles,
         "scene_separators": _scene_separators(params) or [],
+        "scene_pauses": _scene_pauses(params),
         "voices": roles,
         "cast": mode if any(roles.values()) else None,
     }
+
+
+def _scene_pauses(params: dict[str, Any]) -> bool:
+    raw = params.get("scene_pauses")
+    if raw is None:
+        return True
+    if not isinstance(raw, bool):
+        raise EngineError("bad_request", "'scene_pauses' must be true or false")
+    return raw
 
 
 def _scene_separators(params: dict[str, Any]) -> list[str] | None:
@@ -640,8 +651,6 @@ def _total(params: dict[str, Any]) -> int | None:
 
 
 def _clean_chapters(raw: Any) -> list[dict[str, Any]]:
-    from .dataset.text import count_words
-
     if not isinstance(raw, list) or not raw:
         raise EngineError("bad_request", '\'chapters\' must be a non-empty list of {"title", "text"}')
     out, total = [], 0
@@ -826,6 +835,16 @@ def _width(book: list[dict[str, Any]]) -> int:
     return min((len(m[0]) for c in book if (m := re.match(r"\d+", str(c.get("file") or "")))), default=2)
 
 
+def _chapter_text_key(text: str) -> str:
+    """Chapter text without pause-only or wordless paragraphs, for matching against earlier imports."""
+    kept = [
+        p
+        for par in text.strip().split("\n\n")
+        if (p := par.strip()) and marks.is_pause_only(p) is None and count_words(p)
+    ]
+    return "\n\n".join(kept) if kept else text.strip()
+
+
 def _add_chapters(
     data: config.DataDir,
     bid: str,
@@ -839,8 +858,8 @@ def _add_chapters(
         book, state = _load(data, bid)
         licensing.check_book(book.get("licence"))
         _apply(book, overrides or {})
-        have = {str(c.get("text") or "") for c in book["chapters"]}
-        new = [c for c in chapters if c["text"] not in have]
+        have = {_chapter_text_key(str(c.get("text") or "")) for c in book["chapters"]}
+        new = [c for c in chapters if _chapter_text_key(c["text"]) not in have]
         if new:
             _leave_out(book, state, skip)
             _append_chapters(data, bid, book, state, new, source)
@@ -1088,7 +1107,7 @@ async def _overrides(data: config.DataDir, params: dict[str, Any]) -> dict[str, 
         out["voices"] = {r: v for r, v in roles.items() if v is None or isinstance(v, str)}
     if params.get("cast") is not None:
         out["cast"] = _cast_mode(params)
-    for flag in ("m4b", "read_titles", "exact_stress", "normox"):
+    for flag in ("m4b", "read_titles", "exact_stress", "normox", "scene_pauses"):
         if params.get(flag) is not None:
             if not isinstance(params[flag], bool):
                 raise EngineError("bad_request", f"'{flag}' must be true or false")
@@ -1540,7 +1559,8 @@ def _take(data: config.DataDir, bid: str, chapter: dict[str, Any], src: Path) ->
 
     with _LOCK:
         book, state = _load(data, bid)
-        same = [k for k, c in enumerate(book["chapters"]) if str(c.get("text") or "") == chapter["text"]]
+        target_key = _chapter_text_key(chapter["text"])
+        same = [k for k, c in enumerate(book["chapters"]) if _chapter_text_key(str(c.get("text") or "")) == target_key]
         if any(state["chapters"][k].get("taken") == digest for k in same):
             return book, state
         if not same:
@@ -1658,22 +1678,49 @@ def _saved_segments(saved: dict[str, Any]) -> list[Seg]:
     ]
 
 
+def _separator_paragraphs(text: str, *lists: Sequence[str]) -> set[int]:
+    """Paragraph indexes in ``text`` matching any separator in ``lists``."""
+    seps = {narration.clean_text(s) for items in lists for s in items if s and s.strip()}
+    if not seps:
+        return set()
+    pars = [p for p in narration.clean_text(text).split("\n\n") if p.strip()]
+    return {j for j, p in enumerate(pars) if p.strip() in seps}
+
+
 def _go_on(
-    saved: dict[str, Any], start: int, segs: list[Seg], places: list[tuple[int, int]]
+    saved: dict[str, Any],
+    start: int,
+    segs: list[Seg],
+    places: list[tuple[int, int]],
+    skip: set[int] | frozenset[int] = frozenset(),
 ) -> tuple[list[Seg], list[tuple[int, int]]] | None:
     """The segments of a chapter whose first ``start`` are spoken, with other readings from the next piece on; None
     when nothing is left or the words of now cannot be joined to those of then."""
     old, was = _saved_segments(saved), [(int(j), int(n)) for j, n in saved.get("places") or []]
     # The title (-1) may have been turned on or off meanwhile; it is spoken first, so it is behind us.
-    then, now = ({p for p in found if p[0] >= 0} for found in (was, places))
+    then, now = ({p for p in found if p[0] >= 0 and p[0] not in skip} for found in (was, places))
     if len(was) != len(old) or {j for j, _ in then} != {j for j, _ in now}:
         return None
     if then != now:  # cut for other voices: only whole paragraphs are the same
         was, places = [(j, 0) for j, _ in was], [(j, 0) for j, _ in places]
     for e in range(start, len(old)):
         if was[e][0] >= 0 and (e == 0 or was[e] != was[e - 1]):
-            f = places.index(was[e])
-            return old[:e] + segs[f:], was[:e] + places[f:]
+            if was[e] in places:
+                f = places.index(was[e])
+                return old[:e] + segs[f:], was[:e] + places[f:]
+            if was[e][0] in skip:
+                f = next((i for i, p in enumerate(places) if p[0] > was[e][0]), None)
+                head = list(old[:e])
+                if (
+                    e > start
+                    and f is not None
+                    and f > 0
+                    and places[f - 1][0] == was[e - 1][0]
+                    and segs[f - 1][2] == "scene"
+                ):
+                    prev = head[-1]
+                    head[-1] = (prev[0], segs[f - 1][1], "title" if prev[2] == "title" else "scene", *prev[3:])
+                return (head + segs[f:], was[:e] + places[f:]) if f is not None else (head, was[:e])
     return None
 
 
@@ -1704,10 +1751,14 @@ def _prepare_chapter_locked(
         picks = normox.picks_for([narration.clean_text(str(title or "")), narration.clean_text(text)], readings)
         read = partial(read, picks=picks)
     seps = list(book["settings"].get("scene_separators") or [])
+    scene_pauses = bool(book["settings"].get("scene_pauses", True))
     start = int(cs.get("segment") or 0) if segs else 0
     if (
-        not segs or picks != ((saved or {}).get("picks") or []) or seps != ((saved or {}).get("scene_separators") or [])
-    ):  # other readings or scene separators may have been picked in a pause
+        not segs
+        or picks != ((saved or {}).get("picks") or [])
+        or seps != ((saved or {}).get("scene_separators") or [])
+        or scene_pauses != bool((saved or {}).get("scene_pauses", True))
+    ):  # other readings or scene break settings may have been picked in a pause
         found = roles or {}
         said, cut = dict(found.get("roles") or {}), dict(found.get("remarks") or {})
         lang = str(book["settings"].get("language") or "")
@@ -1716,15 +1767,25 @@ def _prepare_chapter_locked(
             if roles is None
             else (lambda j, par: cast.pieces(par, said.get(str(j), "n"), cut.get(str(j), ()), lang))
         )
-        made, places = narration.placed_segments(title, text, count, split, supported, read, seps)
+        made, places = narration.placed_segments(
+            title, text, count, split, supported, read, seps, scene_pauses=scene_pauses
+        )
         if not made:
             made, places = [(".", narration.PAUSES["end"], "end", "narrator", None, None)], [(0, 0)]
-        joined = _go_on(saved or {}, start, made, places) if start else (made, places)
+        skip = _separator_paragraphs(text, seps, (saved or {}).get("scene_separators") or ())
+        joined = _go_on(saved or {}, start, made, places, skip) if start else (made, places)
         if joined:
             segs, places = joined
             path.parent.mkdir(parents=True, exist_ok=True)
             _write_json(
-                path, {"segments": [list(s) for s in segs], "places": places, "picks": picks, "scene_separators": seps}
+                path,
+                {
+                    "segments": [list(s) for s in segs],
+                    "places": places,
+                    "picks": picks,
+                    "scene_separators": seps,
+                    "scene_pauses": scene_pauses,
+                },
             )
         if not start:
             cs.clear()

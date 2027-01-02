@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-* **Duraklama işaretleri ve sahne ayırıcılar:** herhangi bir modelle sessizlik eklemek için **Konuş** veya **Kitap** içinde [pause] (2 saniye) veya [pause 5s] (kendi süreniz) yazın. Kitaplar ayrıca sahne ayırıcılarını otomatik olarak 2 saniyelik duraklamalara çevirir, kaç tane bulunduğunu gösterir ve gözden kaçan özel ayırıcıları eklemenize izin verir.
+* **Duraklama işaretleri ve sahne ayırıcılar:** herhangi bir modelle sessizlik eklemek için **Konuşma** veya **Kitap** içinde [pause] (2 saniye) veya [pause 5s] (kendi süreniz) yazın. Kitaplar ayrıca sahne ayırıcılarını otomatik olarak 2 saniyelik duraklamalara çevirir, kaç tane bulunduğunu gösterir ve gözden kaçan özel ayırıcıları eklemenize izin verir.
 * **XFCE'de doğru boyut:** pencere ölçeği 2x olan bir XFCE masaüstünde, örneğin 4K ekranda, Mimvox yarı boyutta
   görünüyordu. Artık bu ayara uyuyor.
 * **Amerikan yazımı:** uygulamanın, kılavuzların ve web sitesinin İngilizce metinleri artık yalnızca Amerikan

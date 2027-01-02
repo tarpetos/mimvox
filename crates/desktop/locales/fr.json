@@ -2684,5 +2684,7 @@
   "book.scenes_save": "Ajouter",
   "book.scenes_placeholder": "ex. oOo",
   "book.scenes_count.one": "{n} pause entre scènes trouvée",
-  "book.scenes_count.other": "{n} pauses entre scènes trouvées"
+  "book.scenes_count.other": "{n} pauses entre scènes trouvées",
+  "book.scenes_found_off": "Trouvées ({n}) ×",
+  "book.scenes_found_on": "Utiliser trouvées ({n})"
 }

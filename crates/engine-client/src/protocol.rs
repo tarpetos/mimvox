@@ -1860,6 +1860,8 @@ pub struct BookParams<'a> {
     pub readings: Value,
     /// User-added standalone lines that also count as scene breaks.
     pub scene_separators: &'a [String],
+    /// Whether auto-detected scene break paragraphs (`[pause]`) pause for 2 seconds (default true).
+    pub scene_pauses: bool,
     /// `auto` or a `SpeechModel` id.
     pub model: &'a str,
     /// Character voices: the men's and the women's lines; the narrator reads the rest.
@@ -1981,6 +1983,9 @@ pub fn book_start(p: &BookParams<'_>) -> Request {
     let mut params = with_accent(params, p.accent);
     if !p.scene_separators.is_empty() {
         params["scene_separators"] = json!(p.scene_separators);
+    }
+    if !p.scene_pauses {
+        params["scene_pauses"] = json!(false);
     }
     if p.men.is_some() || p.women.is_some() {
         params["voices"] = json!({ "men": p.men, "women": p.women });

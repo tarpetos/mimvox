@@ -32,7 +32,7 @@ pub fn is_pause_mark(word: &str) -> bool {
     let Some(num) = rest.strip_suffix(['s', 'S']).map(str::trim_end) else {
         return false;
     };
-    let mut parts = num.split('.');
+    let mut parts = num.split(['.', ',']);
     let Some(int) = parts.next() else { return false };
     if int.is_empty() || !int.bytes().all(|b| b.is_ascii_digit()) {
         return false;
@@ -331,7 +331,7 @@ mod tests {
 
     #[test]
     fn finds_only_the_listed_words() {
-        let text = "Hi [Laugh] [B EY1 S] [[whisper] (sad) [laughter] [ slow ] [fast] [pause] [Pause 5s] [pause 1.5s] [pause 5m]";
+        let text = "Hi [Laugh] [B EY1 S] [[whisper] (sad) [laughter] [ slow ] [fast] [pause] [Pause 5s] [pause 1.5s] [pause 2,5s] [pause 5m]";
         let names: Vec<_> = find(text).into_iter().map(|(a, b, m)| (&text[a..b], m)).collect();
         assert_eq!(
             names,
@@ -342,6 +342,7 @@ mod tests {
                 ("[pause]", "pause"),
                 ("[Pause 5s]", "pause"),
                 ("[pause 1.5s]", "pause"),
+                ("[pause 2,5s]", "pause"),
             ]
         );
     }

@@ -192,10 +192,12 @@ One set of marks for every model, written in the text as English words in square
 | `laugh` `sigh` `oh` `ah` `hmm` | a sound in its place | `[laughter]` `[sigh]` `[surprise-oh]` `[surprise-ah]` `[dissatisfaction-hnn]` | dropped | dropped | dropped |
 | `whisper` `shout` `sad` `happy` `angry` | to the end of its sentence | dropped | `(whispering)` `(shouting)` `(sad)` `(happy)` `(angry)` before the piece | a direction added inside the model (`zonos_styles.npy`), weakened when a take comes out silent; `whisper` also loses its voice to noise, `sad` gets a slower pace | dropped |
 | `slow` `fast` | to the end of its sentence | speed x0.75 / x1.3 of that piece | the same | the same | the same |
+| `pause` `pause 5s` | silence at its place (2 s, or 0.1-30 s; decimal dot or comma) | silence inserted after the preceding piece | the same | the same | the same |
 
-- The text is cut into segments as usual, and also at every style or speed mark; each segment carries its style and
-  speed (`SynthParams.style`, `duration_factor`). A sentence end clears both. A mark that leaves nothing to say (only
-  punctuation after it) is dropped.
+- The text is cut into segments as usual, and also at every style, speed or pause mark; each segment carries its style,
+  speed and explicit pause (`SynthParams.style`, `duration_factor`, `pause`). A sentence end clears style and speed. A
+  mark that leaves nothing to say (only punctuation after it) is dropped; a pause at the start of a sentence or voice
+  piece attaches to the segment before it.
 - A model leaves out the marks it does not use; `tts.generate` lists them in `dropped_marks`, and `hello`'s
   `speech_models` lists the ones each model uses (`marks`).
 - VoxCPM2 follows a style only when it clones from the clip alone, so a styled segment is spoken without the clip's

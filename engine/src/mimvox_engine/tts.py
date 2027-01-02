@@ -351,6 +351,16 @@ def segment_text(
                 add(cur, PAUSE_SENTENCE_MS)
                 cur = ""
             for run in marks.runs(sent if supported is None else marks.keep(sent, supported)):
+                if not run.text:
+                    if run.pause_ms is not None:
+                        if cur:
+                            add(cur, run.pause_ms, explicit=True)
+                            cur = ""
+                        elif segs:
+                            prev = segs[-1]
+                            ms = min(marks.PAUSE_MAX_MS, (prev.pause if prev.explicit_pause else 0) + run.pause_ms)
+                            segs[-1] = prev._replace(pause=ms, explicit_pause=True)
+                    continue
                 if cur and (run.style, run.speed) != attr[0]:
                     add(cur, PAUSE_SENTENCE_MS)
                     cur = ""

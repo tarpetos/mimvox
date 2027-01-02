@@ -1272,6 +1272,10 @@
               "type": "string"
             },
             "description": "Additional standalone lines to treat as scene breaks (2-second pause)"
+          },
+          "scene_pauses": {
+            "type": "boolean",
+            "description": "Whether auto-detected scene breaks ([pause]) insert a 2-second pause (default true)"
           }
         },
         "required": [
@@ -1873,6 +1877,10 @@
               "type": "string"
             },
             "description": "Additional standalone lines to treat as scene breaks (2-second pause)"
+          },
+          "scene_pauses": {
+            "type": "boolean",
+            "description": "Whether auto-detected scene breaks ([pause]) insert a 2-second pause (default true)"
           }
         },
         "required": [
@@ -2433,6 +2441,10 @@
               "type": "string"
             },
             "description": "Additional standalone lines to treat as scene breaks (2-second pause)"
+          },
+          "scene_pauses": {
+            "type": "boolean",
+            "description": "Whether auto-detected scene breaks ([pause]) insert a 2-second pause (default true)"
           }
         }
       },
@@ -2574,6 +2586,10 @@
               "type": "string"
             },
             "description": "Additional standalone lines to treat as scene breaks (2-second pause)"
+          },
+          "scene_pauses": {
+            "type": "boolean",
+            "description": "Whether auto-detected scene breaks ([pause]) insert a 2-second pause (default true)"
           }
         },
         "required": [
@@ -2976,6 +2992,10 @@
               "type": "string"
             },
             "description": "Additional standalone lines to treat as scene breaks (2-second pause)"
+          },
+          "scene_pauses": {
+            "type": "boolean",
+            "description": "Whether auto-detected scene breaks ([pause]) insert a 2-second pause (default true)"
           }
         },
         "required": [
@@ -7723,7 +7743,7 @@
           },
           "text": {
             "type": "string",
-            "description": "Text to speak (non-empty). Speech marks in square brackets: [laugh] [sigh] [oh] [ah] [hmm] make a sound there; [whisper] [shout] [sad] [happy] [angry] [slow] [fast] act to the end of the sentence"
+            "description": "Text to speak (non-empty). Speech marks in square brackets: [laugh] [sigh] [oh] [ah] [hmm] make a sound there; [whisper] [shout] [sad] [happy] [angry] [slow] [fast] act to the end of the sentence; [pause] (2 seconds) and [pause 5s] (0.1 to 30 seconds) insert silence in every model"
           },
           "expressiveness": {
             "type": "number",

@@ -253,8 +253,9 @@ pub struct EngineCallArgs {
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct SpeakArgs {
     /// The text to speak. Speech marks in square brackets: [laugh] [sigh] [oh] [ah] [hmm] make a sound there;
-    /// [whisper] [shout] [sad] [happy] [angry] [slow] [fast] act to the end of the sentence. A mark the model does not
-    /// use is dropped and listed in dropped_marks.
+    /// [whisper] [shout] [sad] [happy] [angry] [slow] [fast] act to the end of the sentence; [pause] (2 seconds) and
+    /// [pause 5s] (0.1 to 30 seconds) insert silence in every model. A mark the model does not use is dropped and
+    /// listed in dropped_marks.
     pub text: String,
     /// Voice id or name (case-insensitive); default: the first voice of list_voices.
     #[serde(default)]
@@ -421,6 +422,12 @@ pub struct StartBookArgs {
     /// the digits.
     #[serde(default)]
     pub readings: Option<Vec<Reading>>,
+    /// Additional standalone lines to treat as 2-second scene breaks (at most 50 strings, each up to 80 characters).
+    #[serde(default)]
+    pub scene_separators: Option<Vec<String>>,
+    /// Whether auto-detected scene breaks (`[pause]`) insert a 2-second pause (default true); false ignores them.
+    #[serde(default)]
+    pub scene_pauses: Option<bool>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -1238,6 +1245,12 @@ pub struct ManageBookArgs {
     /// places of every chapter still to be read; settings while the book is read: used only after a pause.
     #[serde(default)]
     pub readings: Option<Vec<Reading>>,
+    /// add_chapters, reread, settings: as for start_book. Replaces the book's list; pass [] to clear it.
+    #[serde(default)]
+    pub scene_separators: Option<Vec<String>>,
+    /// add_chapters, reread, settings: whether auto-detected scene breaks (`[pause]`) insert a 2-second pause.
+    #[serde(default)]
+    pub scene_pauses: Option<bool>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -2442,6 +2455,8 @@ impl Mimvox {
                     ("exact_stress", args.exact_stress.map(Value::from)),
                     ("normox", args.normox.map(Value::from)),
                     ("readings", args.readings.map(|r| json!(r))),
+                    ("scene_separators", args.scene_separators.map(|s| json!(s))),
+                    ("scene_pauses", args.scene_pauses.map(Value::from)),
                 ],
             );
         }
@@ -2914,6 +2929,8 @@ impl Mimvox {
             ("voices", Some(Value::Object(voices)).filter(|v| v.as_object().is_some_and(|m| !m.is_empty()))),
             ("cast", args.cast.map(|c| json!(c.as_str()))),
             ("readings", args.readings.map(|r| json!(r))),
+            ("scene_separators", args.scene_separators.map(|s| json!(s))),
+            ("scene_pauses", args.scene_pauses.map(Value::from)),
         ];
         for (key, value) in optional.into_iter().chain(args.voicing.params()) {
             if let Some(v) = value {

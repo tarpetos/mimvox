@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-* **Znaczniki pauz i separatory scen:** wpisz [pause] (2 sekundy) lub [pause 5s] (własna długość) w **Mów** lub **Książka**, aby wstawić ciszę w dowolnym modelu. Książki automatycznie zamieniają separatory scen na 2-sekundowe pauzy, pokazują ich liczbę i pozwalają dodać własne separatory.
+* **Znaczniki pauz i separatory scen:** wpisz [pause] (2 sekundy) lub [pause 5s] (własna długość) na ekranach **Mowa** lub **Książka**, aby wstawić ciszę w dowolnym modelu. Książki automatycznie zamieniają separatory scen na 2-sekundowe pauzy, pokazują ich liczbę i pozwalają dodać własne separatory.
 * **Właściwy rozmiar w XFCE:** na pulpicie XFCE ze skalowaniem okien ustawionym na 2x, na przykład na ekranie 4K, Mimvox
   był o połowę za mały. Teraz stosuje się do tego ustawienia.
 * **Amerykańska pisownia:** angielskie teksty aplikacji, poradników i strony używają teraz tylko amerykańskiej

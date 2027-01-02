@@ -2599,5 +2599,7 @@
   "book.scenes_add": "添加分隔符",
   "book.scenes_save": "添加",
   "book.scenes_placeholder": "例如 oOo",
-  "book.scenes_count.other": "找到 {n} 处场景停顿"
+  "book.scenes_count.other": "找到 {n} 处场景停顿",
+  "book.scenes_found_off": "已检测 ({n}) ×",
+  "book.scenes_found_on": "启用已检测 ({n})"
 }

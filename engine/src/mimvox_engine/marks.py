@@ -19,19 +19,42 @@ PAUSE_MIN_MS = 100
 PAUSE_MAX_MS = 30_000
 
 _MARK = re.compile(r"\[(" + "|".join(ALL) + r")\]", re.IGNORECASE)
-_PAUSE = re.compile(r"\[pause(?:\s+(\d+(?:\.\d+)?)\s*s)?\]", re.IGNORECASE)
-_ANY_MARK = re.compile(r"\[(?:(" + "|".join(ALL) + r")|pause(?:\s+(\d+(?:\.\d+)?)\s*s)?)\]", re.IGNORECASE)
+_PAUSE = re.compile(r"\[pause(?:\s+(\d+(?:[.,]\d+)?)\s*s)?\]", re.IGNORECASE)
+_ANY_MARK = re.compile(r"\[(?:(" + "|".join(ALL) + r")|pause(?:\s+(\d+(?:[.,]\d+)?)\s*s)?)\]", re.IGNORECASE)
 _WORD = re.compile(r"\w")
 
 
 def pause_ms(seconds: str | float | None) -> int:
     """Duration in milliseconds for a pause mark, clamped to ``[PAUSE_MIN_MS, PAUSE_MAX_MS]``."""
-    val = PAUSE_DEFAULT_S if seconds is None else float(seconds)
+    if seconds is None:
+        val = PAUSE_DEFAULT_S
+    elif isinstance(seconds, str):
+        val = float(seconds.replace(",", "."))
+    else:
+        val = float(seconds)
     return max(PAUSE_MIN_MS, min(PAUSE_MAX_MS, round(val * 1000.0)))
 
 
 def format_pause(seconds: str | None) -> str:
-    return "[pause]" if seconds is None else f"[pause {seconds}s]"
+    return "[pause]" if seconds is None else f"[pause {seconds.replace(',', '.')}s]"
+
+
+def leading_pause(text: str) -> int | None:
+    """Summed pause duration in ms of any pause marks before the first spoken word or sound mark, else None."""
+    total = 0
+    found_any = False
+    at = 0
+    for m in _ANY_MARK.finditer(text):
+        if _WORD.search(text[at : m.start()]):
+            break
+        at = m.end()
+        name = m.group(1)
+        if name is None:
+            total = min(PAUSE_MAX_MS, total + pause_ms(m.group(2)))
+            found_any = True
+        elif name.lower() in SOUNDS:
+            break
+    return total if found_any else None
 
 
 def is_pause_only(text: str) -> int | None:
@@ -121,7 +144,7 @@ def runs(sentence: str) -> list[Run]:
         if not text:
             return
         if not _WORD.search(text):
-            if out:
+            if out and out[-1].text:
                 prev = out[-1]
                 out[-1] = Run(f"{prev.text}{text}", prev.style, prev.speed, prev.pause_ms)
             return
@@ -140,6 +163,8 @@ def runs(sentence: str) -> list[Run]:
                 prev = out[-1]
                 total = min(PAUSE_MAX_MS, (prev.pause_ms or 0) + ms)
                 out[-1] = Run(prev.text, prev.style, prev.speed, total)
+            else:
+                out.append(Run("", None, None, ms))
             continue
         low = name.lower()
         if low in SOUNDS:

@@ -2684,5 +2684,7 @@
   "book.scenes_save": "Adicionar",
   "book.scenes_placeholder": "ex. oOo",
   "book.scenes_count.one": "{n} pausa de cena encontrada",
-  "book.scenes_count.other": "{n} pausas de cena encontradas"
+  "book.scenes_count.other": "{n} pausas de cena encontradas",
+  "book.scenes_found_off": "Encontradas ({n}) ×",
+  "book.scenes_found_on": "Usar encontradas ({n})"
 }

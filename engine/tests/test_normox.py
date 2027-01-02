@@ -87,9 +87,9 @@ def test_the_languages_without_a_model_say_their_test_sentences():
 
 def test_style_marks_and_phonemes_never_change():
     assert changes("[B EY1 S] 5", "[B EY one S] five") == []
-    text = "[laugh] 2000人 [whisper] [pause] [pause 5s]\n\n5km\r\n"
+    text = "[laugh] 2000人 [whisper] [pause] [pause 5s] [pause 2,5s]\n\n5km\r\n"
     found = normox.pieces(text, "zh")
-    assert "".join(p.text for p in found) == "[laugh] 两千人 [whisper] [pause] [pause 5s]\n\n五公里\r\n"
+    assert "".join(p.text for p in found) == "[laugh] 两千人 [whisper] [pause] [pause 5s] [pause 2,5s]\n\n五公里\r\n"
     assert "".join(p.text if p.was is None else p.was for p in found) == text
 
 

@@ -2769,5 +2769,7 @@
   "book.scenes_placeholder": "напр. oOo",
   "book.scenes_count.one": "Найдена {n} пауза между сценами",
   "book.scenes_count.few": "Найдено {n} паузы между сценами",
-  "book.scenes_count.many": "Найдено {n} пауз между сценами"
+  "book.scenes_count.many": "Найдено {n} пауз между сценами",
+  "book.scenes_found_off": "Найденные ({n}) ×",
+  "book.scenes_found_on": "Использовать найденные ({n})"
 }

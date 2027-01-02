@@ -2684,5 +2684,7 @@
   "book.scenes_save": "Ekle",
   "book.scenes_placeholder": "örn. oOo",
   "book.scenes_count.one": "{n} sahne duraklaması bulundu",
-  "book.scenes_count.other": "{n} sahne duraklaması bulundu"
+  "book.scenes_count.other": "{n} sahne duraklaması bulundu",
+  "book.scenes_found_off": "Bulunan ({n}) ×",
+  "book.scenes_found_on": "Bulunanı kullan ({n})"
 }

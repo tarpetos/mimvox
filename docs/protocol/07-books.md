@@ -144,10 +144,11 @@ only shows it.
   `book.reread` and `book.settings`: with `normox` on, `said` is spoken in place of `was`. Only the spoken text changes:
   `book.get` keeps the digits, and the speakers `book.cast` found stay valid. A chapter already begun uses a new list
   from the next paragraph or change of voice on; what is spoken keeps its sound.
-- `scene_separators`, a list of standalone line strings, is taken by `book.start`, `book.add`, `book.resume`,
-  `book.reread` and `book.settings`: matching paragraphs make a 2-second scene pause instead of being spoken.
-  `text.import` also turns common structural and symbol scene separators into `[pause]` and reports their total in
-  `scene_breaks`.
+- `scene_separators`, a list of standalone line strings, and `scene_pauses` (boolean, default `true`) are taken by
+  `book.start`, `book.add`, `book.resume`, `book.reread` and `book.settings`: matching paragraphs make a 2-second scene
+  pause instead of being spoken, and `scene_pauses: false` ignores auto-detected `[pause]` paragraphs while keeping
+  explicit `[pause Ns]` and `scene_separators`. `text.import` turns common structural and symbol scene separators into
+  `[pause]` and reports their total in `scene_breaks`.
 - `book.resume` goes on from the next unfinished segment (see [Resume](#resume-what-is-on-disk)); a chapter whose segments were
   all made before the stop but whose file was not written is finished first (`book.chapter`).
 - `skip` of `book.resume`, `book.add`, `book.reread` and `book.settings`: the indexes of the chapters not to read now.
