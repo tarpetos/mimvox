@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-* **Konuşmacı başına ayrı iz dışa aktarma:** diyaloglar, kitaplar, dublajlar ve Stüdyo iz projeleri artık dosya klasörü veya tek bir çok kanallı WAV olarak konuşmacı başına zaman hizalı izler halinde kaydedilebilir (`tracks.export_speakers`, `layout` ile `redub.tracks_export`, MCP `export_speaker_tracks`).
+* **Konuşmacı başına ayrı iz dışa aktarma (API ve MCP):** HTTP API ve MCP üzerinden kitaplar (konuşmacı sesine göre), konuşmacı zamanlamaları (`segments`) verilen ses dosyaları ve Stüdyo iz projeleri artık dosya klasörü veya tek bir çok kanallı WAV olarak konuşmacı başına zaman hizalı izler halinde kaydedilebilir (`tracks.export_speakers`, `layout` ile `redub.tracks_export`, MCP `export_speaker_tracks` / `export_tracks`).
 * **XFCE'de doğru boyut:** pencere ölçeği 2x olan bir XFCE masaüstünde, örneğin 4K ekranda, Mimvox yarı boyutta
   görünüyordu. Artık bu ayara uyuyor.
 * **Amerikan yazımı:** uygulamanın, kılavuzların ve web sitesinin İngilizce metinleri artık yalnızca Amerikan

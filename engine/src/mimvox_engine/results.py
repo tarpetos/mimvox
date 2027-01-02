@@ -30,7 +30,19 @@ PLAY_SR = 44100
 _AUDIO = {"wav", "mp3", "flac", "ogg", "opus", "m4a", "aiff"}
 # Saved before sidecars: "<stamp>" or "redub_<stamp>", "_<n>" when the second was taken.
 _LEGACY = re.compile(r"^(redub_)?\d{8}_\d{6}(_\d+)?$")
-_FIELDS = ("voice_id", "voice_name", "text", "language", "accent", "mode", "source_name", "to")
+_FIELDS = (
+    "voice_id",
+    "voice_name",
+    "text",
+    "language",
+    "accent",
+    "mode",
+    "source_name",
+    "to",
+    "layout",
+    "folder",
+    "channels",
+)
 
 _durations: dict[tuple[Path, int, int], float] = {}
 _dur_lock = threading.Lock()
@@ -62,7 +74,8 @@ def record(saved: dict[str, Any], fields: dict[str, Any]) -> None:
     }
     if fields.get("video_path") in (None, ""):
         out["video_path"] = None
-    dest = sidecar_path(path)
+    anchor = Path(fields["folder"]) if fields.get("folder") else path
+    dest = sidecar_path(anchor)
     tmp = dest.with_name(f"{dest.name}.{os.getpid()}.tmp")
     try:
         with tmp.open("w", encoding="utf-8", newline="\n") as fh:
@@ -168,6 +181,7 @@ class _Group:
     def __init__(self) -> None:
         self.audio: list[tuple[Path, os.stat_result]] = []
         self.video: list[tuple[Path, os.stat_result]] = []
+        self.folder: tuple[Path, os.stat_result] | None = None
         self.sidecar: Path | None = None
 
 
@@ -182,9 +196,12 @@ def _scan(outputs: Path) -> dict[str, _Group]:
         if name.startswith(".") or name.endswith(".tmp") or ".part" in name:
             continue
         try:
+            st = e.stat()
+            if e.is_dir():
+                groups.setdefault(name, _Group()).folder = (e, st)
+                continue
             if not e.is_file():
                 continue
-            st = e.stat()
         except OSError:
             continue
         if name.endswith(SIDECAR):
@@ -209,19 +226,39 @@ def _pick(files: list[tuple[Path, os.stat_result]], name: str | None = None) -> 
     return min(files, key=lambda f: (f[1].st_mtime, f[0]))
 
 
+def _folder_track(folder: Path, preferred: str | None) -> tuple[Path, os.stat_result] | None:
+    if preferred:
+        cand = Path(preferred)
+        if cand.is_file() and media._inside(cand, folder):
+            with contextlib.suppress(OSError):
+                return cand, cand.stat()
+    try:
+        files = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix.lower().lstrip(".") in _AUDIO)
+    except OSError:
+        return None
+    for f in files:
+        with contextlib.suppress(OSError):
+            return f, f.stat()
+    return None
+
+
 def _entry(stem: str, g: _Group) -> dict[str, Any] | None:
     side = _read_sidecar(g.sidecar) if g.sidecar else None
     if side is not None:
         audio = _pick(g.audio, Path(str(side.get("path") or "")).name)
         video = _pick(g.video, Path(str(side.get("video_path") or "")).name)
         main = audio or video
+        display_name: str | None = None
+        if main is None and g.folder is not None:
+            main = _folder_track(g.folder[0], str(side.get("path") or "") or None)
+            display_name = g.folder[0].name
         if main is None:
             return None
         e: dict[str, Any] = {
             "id": stem,
             "kind": side["kind"],
             "legacy": False,
-            "name": main[0].name,
+            "name": display_name or main[0].name,
             "created": _num(side.get("created")) or main[1].st_mtime,
             "path": main[0],
             "video_path": video[0] if video else None,
@@ -234,7 +271,7 @@ def _entry(stem: str, g: _Group) -> dict[str, Any] | None:
         }
         for k in _FIELDS:
             if side.get(k) not in (None, ""):
-                e[k] = side[k]
+                e[k] = Path(side[k]) if k == "folder" else side[k]
         return e
     legacy = bool(_LEGACY.match(stem))
     audio, video = _pick(g.audio), _pick(g.video)

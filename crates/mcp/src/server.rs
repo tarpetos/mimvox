@@ -59,8 +59,8 @@ and the women's lines their own voices; book_status, pause_book, resume_book and
 export_video turns results into a video (one result, or book chapters joined into one episode with a picture and \
 subtitles per chapter), transcribe turns speech into timed lines, subtitle_video burns subtitles into a video, \
 export_subtitles saves them as a subtitle file (SRT, WebVTT, SBV), dub_video translates a video and dubs it in a voice, respeak speaks a file's (edited) lines again in a voice and \
-convert_voice turns its speech into another voice. export_speaker_tracks saves a dialogue, book or dub as one \
-time-aligned track per speaker (folder or multichannel WAV). list_results, export_audio and delete_result handle the saved \
+convert_voice turns its speech into another voice. export_speaker_tracks saves a book or an audio file with \
+speaker timings as one time-aligned track per speaker (folder or multichannel WAV). list_results, export_audio and delete_result handle the saved \
 results. Mimvox makes one thing at a time and the rest waits in its queue: ask for several things in a row. A call waits \
 for its own job, in the queue too, at most timeout_s; job_status without a job shows the queue and cancel_job takes a \
 job out. This server is a client of the Mimvox local HTTP API (on in Mimvox Settings, API, or `mimvox serve`). \
@@ -80,7 +80,7 @@ presets.list; text.analyze, text.import, text.language, text.normox (numbers as 
 text.stress; \
 recording.check, recording.live; dataset.add, dataset.remove, dataset.summary, dataset.clean; train.start, train.pause, \
 train.resume, train.cancel; tts.generate, tts.cancel, tts.languages; outputs.list, outputs.play, outputs.delete; \
-formats.list, audio.export, tracks.export_speakers; book.cast, book.cast_status, book.cast_cancel, book.unsure (numbers Normox may say wrong), book.start, book.add, book.settings (the \
+formats.list, audio.export, tracks.export_speakers, tracks.cancel; book.cast, book.cast_status, book.cast_cancel, book.unsure (numbers Normox may say wrong), book.start, book.add, book.settings (the \
 voices and options a book reads on with), book.resume, book.pause, book.cancel, book.list, book.get, book.delete, \
 book.reread, book.play; redub.probe, redub.prepare, redub.transcribe, redub.dub, redub.render (modes convert, respeak, \
  subtitles), redub.tracks, redub.tracks_add, redub.tracks_voice, redub.tracks_preview, redub.tracks_export, redub.cancel; \
@@ -1158,7 +1158,7 @@ pub struct SpeakerSegment {
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct ExportSpeakerTracksArgs {
-    /// Absolute path of a dialogue, dub, or audio file on the API's machine (give either path or book_id).
+    /// Absolute path of an audio file on the API's machine (give either path with speaker segments, or book_id).
     #[serde(default)]
     pub path: Option<String>,
     /// Book id whose finished chapter(s) to export by speaker role (give either path or book_id).
@@ -1176,12 +1176,16 @@ pub struct ExportSpeakerTracksArgs {
     /// Lossy format quality: high (default), standard or small.
     #[serde(default)]
     pub quality: Option<ExportQuality>,
-    /// Optional absolute destination folder (for folder layout) or WAV file path (for multichannel).
+    /// Optional absolute destination folder (for folder layout) or .wav file path (for multichannel).
     #[serde(default)]
     pub dest: Option<String>,
-    /// Optional speaker-attributed segments overriding the file's sidecar.
+    /// Timed segments naming a speaker per segment (required for audio files without speaker roles).
     #[serde(default)]
     pub segments: Option<Vec<SpeakerSegment>>,
+    /// Seconds to wait, the time in the queue included (default 1800); after that the job goes on and wait_job
+    /// follows it.
+    #[serde(default)]
+    pub timeout_s: Option<u64>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -1744,7 +1748,7 @@ impl Mimvox {
         self.events_ready().await?;
         // The engine makes a video beside speech, so it need not wait behind a book.
         let at_once = match method {
-            "video.export" => Some(self.api.rpc(method, params.clone()).await),
+            "video.export" | "tracks.export_speakers" => Some(self.api.rpc(method, params.clone()).await),
             _ => None,
         };
         let (answer, in_line) = match at_once {
@@ -2898,12 +2902,20 @@ impl Mimvox {
             if let Some(folder) = r["folder"].as_str() {
                 summary["folder"] = json!(folder);
             }
+            if let Some(channels) = r["channels"].as_u64() {
+                summary["channels"] = json!(channels);
+            }
             return Ok(with_links(summary, &refs));
         }
         Ok(redub_answer(&job, None, r, json!({})))
     }
 
-    async fn export_speaker_tracks_inner(&self, args: ExportSpeakerTracksArgs) -> Result<CallToolResult, ApiError> {
+    async fn export_speaker_tracks_inner(
+        &self,
+        args: ExportSpeakerTracksArgs,
+        progress: Option<&mut Progress>,
+        cancel: &CancellationToken,
+    ) -> Result<CallToolResult, ApiError> {
         let mut params = json!({});
         put(
             &mut params,
@@ -2918,7 +2930,14 @@ impl Mimvox {
                 ("segments", args.segments.map(|s| json!(s))),
             ],
         );
-        let mut r = self.api.rpc("tracks.export_speakers", params).await?;
+        let timeout = timeout_of(args.timeout_s, VIDEO_TIMEOUT_S);
+        let (job, ran) =
+            self.run_job("tracks.export_speakers", params, "tracks.cancel", timeout, progress, cancel).await?;
+        let Ran::Done(mut r) = ran else {
+            return Ok(ok(self.still_running(&job, "exporting", "").await));
+        };
+        r["job"] = json!(job);
+        r["state"] = json!("done");
         let mut links: Vec<String> = Vec::new();
         let add_uri = |obj: &mut Value, links: &mut Vec<String>| {
             if let Some(p) = obj["path"].as_str().map(str::to_owned) {
@@ -3810,15 +3829,19 @@ impl Mimvox {
         Ok(self.export_tracks_inner(args, progress.as_mut(), &cancel).await.unwrap_or_else(|e| fail(&e)))
     }
 
-    #[tool(description = "Save a dialogue, book, or dub as one time-aligned track per speaker (folder of files or \
-                       multichannel WAV) for mixing in a DAW or video editor. Pass path (with sidecar or explicit \
-                       segments) or book_id (with optional chapter). Returns the exported file paths with \
-                       mimvox://file/ links.")]
+    #[tool(description = "Save a book (by speaker voice) or an audio file with explicit speaker segments as one \
+                          time-aligned track per speaker (folder of files or multichannel WAV) for mixing in a DAW or \
+                          video editor. Waits for tracks.done and returns the exported file paths with mimvox://file/ \
+                          links. Canceling the call stops the job.")]
     async fn export_speaker_tracks(
         &self,
         Parameters(args): Parameters<ExportSpeakerTracksArgs>,
+        meta: RequestMetaObject,
+        peer: Peer<RoleServer>,
+        cancel: CancellationToken,
     ) -> Result<CallToolResult, ErrorData> {
-        Ok(self.export_speaker_tracks_inner(args).await.unwrap_or_else(|e| fail(&e)))
+        let mut progress = Progress::new(&meta, peer);
+        Ok(self.export_speaker_tracks_inner(args, progress.as_mut(), &cancel).await.unwrap_or_else(|e| fail(&e)))
     }
 
     #[tool(description = "Save an audio file of the API's machine (a result, a book chapter, a design take) in \

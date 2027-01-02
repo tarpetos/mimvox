@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-* **Exportar una pista por hablante:** los diálogos, libros, doblajes y proyectos de pistas de Studio ahora se pueden guardar como una pista sincronizada por hablante, en una carpeta de archivos o en un WAV multicanal (`tracks.export_speakers`, `redub.tracks_export` con `layout`, MCP `export_speaker_tracks`).
+* **Exportar una pista por hablante (API y MCP):** a través de la API HTTP y MCP, los libros (por voz de hablante), los archivos de audio con marcas de tiempo de hablantes (`segments`) y los proyectos de pistas de Studio ahora se pueden guardar como una pista sincronizada por hablante, en una carpeta de archivos o en un WAV multicanal (`tracks.export_speakers`, `redub.tracks_export` con `layout`, MCP `export_speaker_tracks` / `export_tracks`).
 * **El tamaño correcto en XFCE:** en un escritorio XFCE con el escalado de ventanas a 2x, como en una pantalla 4K,
   Mimvox se mostraba a la mitad de su tamaño. Ahora sigue ese ajuste.
 * **Ortografía estadounidense:** los textos en inglés de la aplicación, las guías y el sitio web usan ahora solo el

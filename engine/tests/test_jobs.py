@@ -26,6 +26,7 @@ from mimvox_engine import (
     reflang,
     results,
     server,
+    speaker_tracks,
     speech,
     tts,
     videoexport,
@@ -172,6 +173,19 @@ async def watermark_read(srv, monkeypatch):
     return (await watermark.watermark_read(srv, {"path": str(path)}))["job"]
 
 
+async def tracks_export_speakers(srv, monkeypatch):
+    def run_export(_items, _book_id, _book_root, _layout, _fmt, _quality, _workdir, stopped, _emit):
+        aio.call_soon(srv.at_work.set)
+        stopped.wait(10.0)
+        raise speaker_tracks._Canceled
+
+    monkeypatch.setattr(speaker_tracks, "_run_export", run_export)
+    path = Path(srv.data_dir) / "a.wav"
+    sf.write(path, np.zeros(44_100, np.float32), 44_100)
+    params = {"path": str(path), "segments": [{"start": 0.0, "end": 1.0, "speaker": "Host"}]}
+    return (await speaker_tracks.tracks_export_speakers(srv, params))["job"]
+
+
 def reference_from_media(srv, monkeypatch):
     monkeypatch.setattr(media_ref, "_clean", srv.block)
     vdir = Path(srv.data_dir) / "voices" / "v"
@@ -206,6 +220,7 @@ JOBS = {
     "train.start": (train_start, "train.error"),
     "train.resume": (train_start, "train.error"),
     "video.export": (video_export, "video.error"),
+    "tracks.export_speakers": (tracks_export_speakers, "tracks.error"),
     "watermark.read": (watermark_read, "watermark.error"),
     "voices.reference_from_media": (reference_from_media, "voices.media.error"),
     "voices.make_reference": (make_reference, "voices.make_reference.error"),

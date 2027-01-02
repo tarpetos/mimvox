@@ -278,14 +278,17 @@ changes.
 - `redub.tracks_export {"project", "tracks", "output"?: "audio"|"video", "layout"?: "mix"|"folder"|"multichannel", "output_format"?}` -> `{"job"}`:
   with `layout: "mix"` (default), saves the mix as a result (`mode: "tracks"`), with the original picture for
   `"output":"video"` (see Video output). With `layout: "folder"` or `"multichannel"`, renders each unmuted track to
-  the same total length as a folder of files or one multichannel WAV (audio only; multichannel requires WAV) for
-  mixing in a DAW or video editor. Carries the AI tag and license of the files that are heard. Stages: `mix` 40,
-  `save` 30, `mux` 30 (or `mix` 50, `save` 50 for per-track stems).
-- `tracks.export_speakers {"path"? | "book_id"?, "chapter"?, "layout"?: "folder"|"multichannel", "format"?, "quality"?, "dest"?, "segments"?}`:
-  exports a dialogue, book chapter (or every finished chapter), or dub into one time-aligned track per speaker, as a
-  folder of files or one multichannel WAV. Reads speaker timings from the result's `.result.json` sidecar, the book's
-  `segments/<NNN>.json` (which records each segment's `role`), or explicit `segments`, preserving AI tags and
-  enforcing Commercial mode checks.
+  the same total length (one track or block at a time, RF64 above 4 GB) into a temporary folder and moves it into
+  `<data>/outputs` with a `.result.json` sidecar at the end (audio only; multichannel requires WAV). Carries the AI
+  tag and license of the files that are heard. Stages: `mix` 40, `save` 30, `mux` 30 (or `mix` 50, `save` 50 for
+  per-track stems).
+- `tracks.export_speakers {"path"? | "book_id"?, "chapter"?, "layout"?: "folder"|"multichannel", "format"?, "quality"?, "dest"?, "segments"?}` -> `{"job"}`:
+  exports a book chapter (or every finished chapter, checked upfront before any file is written) or an audio file with
+  explicit speaker `segments` into one time-aligned track per speaker, as a folder of files or one multichannel WAV
+  (RF64 above 4 GB). Reads speaker roles from the book's `segments/<NNN>.json` (grouped by the voice that read each
+  segment) or from `segments`; refuses when no segment names a speaker, when multichannel `dest` does not end in
+  `.wav`, or when `dest` matches a source file. Reports through `tracks.progress`, `tracks.done`, or `tracks.error`
+  (cancel with `tracks.cancel {"job"}`). Preserves AI tags and enforces Commercial mode checks.
 
 A clip past the end makes the mix of a recording longer; the mix of a video is as long as the video. An edit with
 nothing to hear answers `bad_request`, a project that was removed `not_found` with `reason: "tracks_gone"`.

@@ -845,6 +845,7 @@ pub(super) fn api_work(method: &str) -> (Option<String>, Option<String>) {
     let label = match method {
         "tts.generate" => t("tab.speak"),
         "video.export" => t("formats.group_video"),
+        "tracks.export_speakers" => t("tab.redub"),
         "watermark.read" => t("check.title"),
         "voices.design" => t("tab.design"),
         _ if method.starts_with("book.") => t("book.mode_book"),

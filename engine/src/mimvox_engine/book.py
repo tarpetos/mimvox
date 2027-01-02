@@ -18,7 +18,7 @@ import time
 import unicodedata
 import uuid
 from collections import Counter
-from collections.abc import AsyncIterator, Callable, Iterator, Sequence
+from collections.abc import AsyncIterator, Callable, Collection, Iterator, Sequence
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path, PurePath, PurePosixPath
@@ -1865,7 +1865,8 @@ def _finish_chapter(
             {"title": title, "level": level, "segments": stats},
         )
         saved = _read_json(_segs_path(data, bid, k)) or {}
-        timed = timeline(saved.get("segments") or [], stats, duration_s, title)
+        assigned = {r for r, vid in ((book.get("settings") or {}).get("voices") or {}).items() if vid}
+        timed = timeline(saved.get("segments") or [], stats, duration_s, title, voices=assigned)
         timing = None
         if timed is None:
             log.warning("book %s chapter %d: segment records incomplete, no segment timing", bid, k + 1)
@@ -1893,7 +1894,11 @@ def _finish_chapter(
 
 
 def timeline(
-    segs: list[Any], stats: list[dict[str, Any]], duration_s: float, title: str | None = None
+    segs: list[Any],
+    stats: list[dict[str, Any]],
+    duration_s: float,
+    title: str | None = None,
+    voices: Collection[str] | None = None,
 ) -> list[dict[str, Any]] | None:
     """Each segment's speech in the chapter file, from ``_commit``'s layout: LEAD_MS of silence, then per segment its
     trimmed audio (starting at its stat's ``at``, ``dur`` long) and the gap after it. None when a stat is missing."""
@@ -1911,8 +1916,14 @@ def timeline(
             "start": round(start, 3),
             "end": round(min(start + float(m.get("dur") or 0.0), duration_s), 3),
         }
-        if len(s) > 3 and s[3]:
-            row["role"] = str(s[3])
+        spoken = m.get("voice")
+        if isinstance(spoken, str) and spoken:
+            row["role"] = "narrator" if spoken == "expressive" else spoken
+        elif len(s) > 3 and s[3]:
+            role = str(s[3])
+            if role == "expressive" or (voices is not None and role != "narrator" and role not in voices):
+                role = "narrator"
+            row["role"] = role
         if i < n_title:
             row["kind"] = "title"
             if n_title == 1 and title:

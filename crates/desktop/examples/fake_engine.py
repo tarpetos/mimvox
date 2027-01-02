@@ -466,44 +466,86 @@ def tracks_export_speakers(data_dir, params):
     if bool(params.get("path")) == bool(params.get("book_id")):
         raise BadRequest("give either 'path' or 'book_id'")
     layout = params.get("layout") or "folder"
-    out_dir = data_dir / "outputs"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    stamp = time.time_ns()
-    segs = params.get("segments") or [
-        {"start": 0.0, "end": 0.5, "speaker": "Speaker 1"},
-        {"start": 0.5, "end": 1.0, "speaker": "Speaker 2"},
-    ]
-    names = list(dict.fromkeys(s.get("speaker") or s.get("role") or "Speaker" for s in segs))
-    if layout == "multichannel":
-        dest = Path(params["dest"]) if params.get("dest") else out_dir / f"speakers_{stamp}.wav"
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        write_tone(dest, 1.0, 440)
-        p = str(dest.absolute())
-        return {
-            "layout": "multichannel",
-            "path": p,
-            "format": "wav",
-            "channels": len(names),
-            "duration_s": 1.0,
-            "elapsed_s": 0.05,
-            "tracks": [{"channel": i, "name": nm, "path": p} for i, nm in enumerate(names, 1)],
-        }
-    folder = Path(params["dest"]) if params.get("dest") else out_dir / f"speakers_{stamp}"
-    folder.mkdir(parents=True, exist_ok=True)
-    tracks = []
-    for i, nm in enumerate(names, 1):
-        p = folder / f"{i:02d} {nm}.wav"
-        write_tone(p, 1.0, 330 + 60 * i)
-        tracks.append({"channel": i, "name": nm, "path": str(p.absolute()), "format": "wav"})
-    return {
-        "layout": "folder",
-        "folder": str(folder.absolute()),
-        "path": tracks[0]["path"],
-        "format": "wav",
-        "duration_s": 1.0,
-        "elapsed_s": 0.05,
-        "tracks": tracks,
-    }
+    book_id = params.get("book_id")
+    chapter = params.get("chapter")
+    if not book_id:
+        segs = params.get("segments") or []
+        names_check = [s.get("speaker") or s.get("role") for s in segs if s.get("speaker") or s.get("role")]
+        if not names_check:
+            raise BadRequest("no segment names a speaker; pass 'segments' with speaker labels")
+
+    def finish():
+        out_dir = data_dir / "outputs"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        stamp = time.time_ns()
+
+        def write_one(names, prefix, dest_override=None):
+            if layout == "multichannel":
+                dest = Path(dest_override) if dest_override else out_dir / f"{prefix}_{stamp}.wav"
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                write_tone(dest, 1.0, 440)
+                p = str(dest.absolute())
+                return {
+                    "layout": "multichannel",
+                    "path": p,
+                    "format": "wav",
+                    "channels": len(names),
+                    "duration_s": 1.0,
+                    "tracks": [{"channel": i, "name": nm, "path": p} for i, nm in enumerate(names, 1)],
+                }
+            folder = Path(dest_override) if dest_override else out_dir / f"{prefix}_{stamp}"
+            folder.mkdir(parents=True, exist_ok=True)
+            tracks = []
+            for i, nm in enumerate(names, 1):
+                p = folder / f"{i:02d} {nm}.wav"
+                write_tone(p, 1.0, 330 + 60 * i)
+                tracks.append({"channel": i, "name": nm, "path": str(p.absolute()), "format": "wav"})
+            return {
+                "layout": "folder",
+                "folder": str(folder.absolute()),
+                "path": tracks[0]["path"],
+                "format": "wav",
+                "duration_s": 1.0,
+                "tracks": tracks,
+            }
+
+        if book_id:
+            names = ["Narrator", "Men"]
+            if chapter is not None:
+                res = write_one(names, f"book_ch{chapter}", params.get("dest"))
+                return "tracks.done", {
+                    "book_id": book_id,
+                    "chapter": chapter,
+                    "title": f"Chapter {chapter + 1}",
+                    **res,
+                    "elapsed_s": 0.05,
+                }
+            base = Path(params["dest"]) if params.get("dest") else out_dir / f"book_{stamp}"
+            base.mkdir(parents=True, exist_ok=True)
+            chapters = []
+            for k in (0, 1):
+                ch_dest = base / f"ch{k + 1}.wav" if layout == "multichannel" else base / f"ch{k + 1}"
+                res = write_one(names, f"book_ch{k}", ch_dest)
+                chapters.append({"chapter": k, "title": f"Chapter {k + 1}", **res})
+            return "tracks.done", {
+                "book_id": book_id,
+                "layout": layout,
+                "folder": str(base.absolute()),
+                "path": chapters[0]["path"],
+                "format": chapters[0]["format"],
+                "chapters": chapters,
+                "elapsed_s": 0.05,
+            }
+
+        segs = params.get("segments") or []
+        names = list(
+            dict.fromkeys(s.get("speaker") or s.get("role") for s in segs if s.get("speaker") or s.get("role"))
+        )
+        if not names:
+            raise BadRequest("no segment names a speaker; pass 'segments' with speaker labels")
+        return "tracks.done", {**write_one(names, "speakers", params.get("dest")), "elapsed_s": 0.05}
+
+    return later("tracks", "export", finish)
 
 
 def voice_of(params, key="id"):
@@ -1032,7 +1074,7 @@ def handle(data_dir, req):
         elif method == "tracks.export_speakers":
             recorded(data_dir, method, params)
             result = tracks_export_speakers(data_dir, params)
-        elif method in ("video.cancel", "redub.cancel"):
+        elif method in ("video.cancel", "redub.cancel", "tracks.cancel"):
             recorded(data_dir, method, params)
             CANCELED.add(params.get("job"))
             result = {"cancelled": True}

@@ -1842,36 +1842,65 @@ async fn export_speaker_tracks_and_studio_stems() {
     std::fs::create_dir_all(src.parent().unwrap()).unwrap();
     std::fs::write(&src, b"RIFF").unwrap();
 
-    let folder = mcp
-        .ok(
-            "export_speaker_tracks",
-            json!({
-                "path": src.display().to_string(),
-                "layout": "folder",
-                "segments": [
-                    { "start": 0.0, "end": 0.5, "speaker": "Host" },
-                    { "start": 0.5, "end": 1.0, "speaker": "Guest" }
-                ]
-            }),
-        )
-        .await;
+    let segs = json!([
+        { "start": 0.0, "end": 0.5, "speaker": "Host" },
+        { "start": 0.5, "end": 1.0, "speaker": "Guest" }
+    ]);
+    let folder_args = json!({
+        "path": src.display().to_string(),
+        "layout": "folder",
+        "segments": segs
+    });
+    let folder = mcp.ok("export_speaker_tracks", folder_args.clone()).await;
     assert_eq!(folder["layout"], "folder");
     assert_eq!(folder["tracks"].as_array().unwrap().len(), 2);
     assert!(folder["tracks"][0]["uri"].as_str().unwrap().starts_with("mimvox://file/"));
+    assert_eq!(sent(&api.data, "tracks.export_speakers"), folder_args);
 
-    let mc = mcp
-        .ok(
-            "export_speaker_tracks",
-            json!({
-                "path": src.display().to_string(),
-                "layout": "multichannel",
-                "segments": [
-                    { "start": 0.0, "end": 0.5, "speaker": "Host" },
-                    { "start": 0.5, "end": 1.0, "speaker": "Guest" }
-                ]
-            }),
-        )
-        .await;
+    let mc_args = json!({
+        "path": src.display().to_string(),
+        "layout": "multichannel",
+        "segments": segs
+    });
+    let mc = mcp.ok("export_speaker_tracks", mc_args.clone()).await;
     assert_eq!(mc["layout"], "multichannel");
     assert_eq!(mc["channels"], 2);
+    assert_eq!(sent(&api.data, "tracks.export_speakers"), mc_args);
+
+    // Export a book's finished chapters by speaker role.
+    let book_args = json!({ "book_id": "book-1", "layout": "folder" });
+    let book_res = mcp.ok("export_speaker_tracks", book_args.clone()).await;
+    assert_eq!(book_res["book_id"], "book-1");
+    assert_eq!(book_res["chapters"].as_array().unwrap().len(), 2);
+    assert!(book_res["chapters"][0]["tracks"][0]["uri"].as_str().unwrap().starts_with("mimvox://file/"));
+    assert_eq!(sent(&api.data, "tracks.export_speakers"), book_args);
+
+    let ch_args = json!({ "book_id": "book-1", "chapter": 0, "layout": "multichannel" });
+    let ch_res = mcp.ok("export_speaker_tracks", ch_args.clone()).await;
+    assert_eq!((&ch_res["book_id"], &ch_res["chapter"], &ch_res["channels"]), (&json!("book-1"), &json!(0), &json!(2)));
+    assert_eq!(sent(&api.data, "tracks.export_speakers"), ch_args);
+
+    // Export Studio tracks with layout folder and layout multichannel.
+    let split = mcp.ok("split_tracks", json!({ "path": src.display().to_string() })).await;
+    let project = &split["project"];
+    let tracks = split["tracks"].as_array().unwrap();
+    let stems = json!([
+        { "name": "Alice", "muted": false, "clips": [{ "file": tracks[0]["file"], "start_s": 0.0, "offset_s": 0.0, "length_s": 1.0 }] },
+        { "name": "Bob", "muted": false, "clips": [{ "file": tracks[1]["file"], "start_s": 0.0, "offset_s": 0.0, "length_s": 1.0 }] },
+        { "name": "Muted", "muted": true, "clips": [] }
+    ]);
+
+    let st_folder_args = json!({ "project": project, "tracks": stems, "layout": "folder", "format": "wav" });
+    let st_folder = mcp.ok("export_tracks", st_folder_args.clone()).await;
+    assert_eq!(st_folder["layout"], "folder");
+    assert_eq!(st_folder["tracks"].as_array().unwrap().len(), 2);
+    assert!(st_folder["tracks"][0]["uri"].as_str().unwrap().starts_with("mimvox://file/"));
+    let mut wanted_folder = st_folder_args;
+    wanted_folder["output_format"] = wanted_folder.as_object_mut().unwrap().remove("format").unwrap();
+    assert_eq!(sent(&api.data, "redub.tracks_export"), wanted_folder);
+
+    let st_mc_args = json!({ "project": project, "tracks": stems, "layout": "multichannel" });
+    let st_mc = mcp.ok("export_tracks", st_mc_args.clone()).await;
+    assert_eq!((&st_mc["layout"], &st_mc["channels"]), (&json!("multichannel"), &json!(2)));
+    assert_eq!(sent(&api.data, "redub.tracks_export"), st_mc_args);
 }

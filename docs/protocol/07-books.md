@@ -287,12 +287,14 @@ How a book with `voices` is read (`cast.py`):
 source has over 99; names keep any letters, lose `<>:"/\|?*` and control characters, at most 80 / 60 characters; a
 folder name already used by another book gets ` (2)`, ...), plus `<book title>.m4b` with `m4b`.
 
-Segment timing (for subtitles), kept in the project, not the output folder: `<data>/books/<id>/segments/<NNN>.json`
-`{"chapter","title","path","duration_s","segments":[{"text","start","end","kind"?:"title"}]}`, written atomically when
+Segment timing (for subtitles and speaker-track export), kept in the project, not the output folder: `<data>/books/<id>/segments/<NNN>.json`
+`{"chapter","title","path","duration_s","segments":[{"text","start","end","role"?,"kind"?:"title"}]}`, written atomically when
 the chapter is finished. `path` is the chapter file the times are in, `duration_s` its length; one entry per segment in
 order. `start` / `end` (seconds, 3 decimals) bound the segment's trimmed speech (with its 30 / 60 ms margins), the
 pause after it excluded: the first starts at 1.6 s. `text` is the segment as cut (typography normalized as in
-Narration; numbers are spelled out only inside the speech backend, so they stay as written). The chapter title's
+Narration; numbers are spelled out only inside the speech backend, so they stay as written). `role`, when present, names
+the voice that read the segment (`"narrator"`, `"men"`, or `"women"`; expressive narrator segments and character roles
+without a voice of their own record `"narrator"`). The chapter title's
 segments, when read, have `kind: "title"`; a title read as one segment has the chapter title as its `text`.
 
 **App side (Speak, Book mode):** the Text / Book switch at the top right of Speak's left panel. Book mode shows the
