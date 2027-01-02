@@ -1,11 +1,11 @@
-# Mimvox: licence terms for the App Store version
+# Mimvox: license terms for the App Store version
 
-Valid from 26 December 2026
+Valid from 2 January 2027
 
 ## In short
 
 - Mimvox is free for personal, non-commercial use.
-- The in-app purchase "Commercial licence" adds the right to use it for paid work. You pay once.
+- The in-app purchase "Commercial license" adds the right to use it for paid work. You pay once.
 - The purchase works on every Mac that uses your Apple Account. You can also use it in the version of Mimvox for other
   computers, on one such computer at a time.
 - Apple takes the payment and decides about refunds.
@@ -16,7 +16,7 @@ This summary helps you find your way. The sections below are what counts.
 ## 1. Who these terms are between
 
 1. These terms are between you and Vadym Hevlich, <mimvox@hevlich.com>, who publishes Mimvox in the App Store and
-   gives you the licence ("we"). Taras Hevlich (tarpetos) wrote Mimvox and owns it, and lets us license it to you on
+   gives you the license ("we"). Taras Hevlich (tarpetos) wrote Mimvox and owns it, and lets us license it to you on
    these terms.
 2. They are not between you and Apple. Apple is not responsible for Mimvox or for what is in it.
 3. They apply to Mimvox from the Mac App Store. Other versions of Mimvox have terms of their own, which are in their
@@ -26,30 +26,30 @@ This summary helps you find your way. The sections below are what counts.
 
 1. You may use Mimvox for any purpose that is not commercial, on every Mac that you own or control, as the Usage Rules
    in Apple's Media Services Terms allow. People who share the app with you through Family Sharing may do so too.
-2. What you make in **Personal mode** is for non-commercial use only, also if you buy the commercial licence later.
+2. What you make in **Personal mode** is for non-commercial use only, also if you buy the commercial license later.
 
-## 3. What the commercial licence adds
+## 3. What the commercial license adds
 
-1. The in-app purchase "Commercial licence" lets you use **Commercial mode** for paid work: audiobooks you sell, videos
+1. The in-app purchase "Commercial license" lets you use **Commercial mode** for paid work: audiobooks you sell, videos
    that earn money, advertising, courses, games and work for clients. It is a single payment and has no end date.
 2. You may publish, sell and license what you make in Commercial mode, or hand it to a client. Your clients and
-   listeners need no licence of their own for it. We claim no rights in it and no share of what you earn.
-3. The licence is for one person. It works on every Mac where you use the App Store with the Apple Account that
+   listeners need no license of their own for it. We claim no rights in it and no share of what you earn.
+3. The license is for one person. It works on every Mac where you use the App Store with the Apple Account that
    bought it. It is not part of Family Sharing.
 4. Mimvox unlocks it through the App Store. Our own server is not needed for it.
-5. **In the other version of Mimvox.** With "Save licence file" in Settings you get a licence file for Mimvox outside
+5. **In the other version of Mimvox.** With "Save license file" in Settings you get a license file for Mimvox outside
    the App Store, for example on Windows or Linux. It is active on one such computer at a time, beside your Macs, and
    you can move it as often as you like. Other computers that only make speech for that computer do not count as
-   computers here: they need no licence of their own, and there may be any number of them. Do not give the file to
+   computers here: they need no license of their own, and there may be any number of them. Do not give the file to
    others or publish it.
-6. **With a licence from the Mimvox website.** If you bought a commercial licence there, you can sign in with the email
-   address you bought it with instead of buying again. That licence keeps its own terms, which came with it by email:
+6. **With a license from the Mimvox website.** If you bought a commercial license there, you can sign in with the email
+   address you bought it with instead of buying again. That license keeps its own terms, which came with it by email:
    it is active on one computer at a time.
 
-## 4. What the commercial licence does not cover
+## 4. What the commercial license does not cover
 
 1. **Anything made in Personal mode**, before or after the purchase. Make it again in Commercial mode.
-2. **The parts that Commercial mode greys out**: the OmniVoice voice model, voices designed with it, and exact Ukrainian
+2. **The parts that Commercial mode grays out**: the OmniVoice voice model, voices designed with it, and exact Ukrainian
    word stress. Their authors do not allow commercial use, or trained them on data that does not allow it. Commercial
    mode needs another voice model: ZONOS3-Mini, dots.tts, VoxCPM2, Chatterbox or Qwen3-TTS. They are free to
    download in the app.
@@ -59,12 +59,12 @@ This summary helps you find your way. The sections below are what counts.
 
 ## 5. Models and other parts by other authors
 
-1. The voice models that Mimvox downloads, and the programs inside it, keep the licences of their authors. You can read
-   them in the app: Settings, "Third-party notices". Nothing here limits a right that such a licence gives you.
+1. The voice models that Mimvox downloads, and the programs inside it, keep the licenses of their authors. You can read
+   them in the app: Settings, "Third-party notices". Nothing here limits a right that such a license gives you.
 2. Commercial mode leaves out what we know may not be used commercially. For the rest we go by what the authors state.
    We do not say that all training data was cleared for commercial use. We know of two models that were trained partly
    on data for non-commercial use only: Mel-Band RoFormer, which separates voices from music, and RMVPE, which finds the
-   pitch when a trained voice is made or speaks. Both are published under a licence that allows commercial use (MIT).
+   pitch when a trained voice is made or speaks. Both are published under a license that allows commercial use (MIT).
    You can work without both.
 
 ## 6. What you answer for
@@ -75,8 +75,8 @@ This summary helps you find your way. The sections below are what counts.
 3. **The law.** In many places you must tell listeners that speech in the voice of a real person was made by AI. In the
    EU this is article 50 of Regulation (EU) 2024/1689.
 4. **What is forbidden.** You may not use Mimvox to pretend to be a real person or to make anyone believe that a person
-   said what they did not say; for fraud, or to get around a check that recognises people by their voice; to harass,
-   threaten, defame or exploit anyone; to make content that sexualises a person or involves a minor; to spread false
+   said what they did not say; for fraud, or to get around a check that recognizes people by their voice; to harass,
+   threaten, defame or exploit anyone; to make content that sexualizes a person or involves a minor; to spread false
    information or deceive voters; or for anything illegal.
 5. You confirm that you are not in a country under an embargo of the government of the United States, or that it has
    named a country that supports terrorism, and that you are not on one of its lists of prohibited or restricted
@@ -85,10 +85,10 @@ This summary helps you find your way. The sections below are what counts.
 ## 7. The mark in the sound
 
 1. The speech you make with Mimvox carries a mark of very small changes in loudness. In Commercial mode the mark and the
-   file's tag hold your licence number. Until your own number has arrived, they hold a number that App Store purchases
+   file's tag hold your license number. Until your own number has arrived, they hold a number that App Store purchases
    share: MVX-1048575. Raw AAC and PCM from the local API have no place for a tag, and pieces under 0.1 seconds have no
    mark.
-2. The mark is evidence that a recording was made under a licence. It is not a lock, it does not stop copying, it is
+2. The mark is evidence that a recording was made under a license. It is not a lock, it does not stop copying, it is
    not a registration of copyright, and we do not promise that it can be read from every copy.
 3. Do not remove the mark or the number on purpose, and do not put someone else's number into a file. Cutting, mixing
    and converting your work is fine.
@@ -101,18 +101,18 @@ What Mimvox sends and what we keep is in the privacy policy: <https://hevlich.co
 
 ## 9. Payment and refunds
 
-1. You buy the commercial licence from Apple, at the price the App Store shows before you pay. Apple's terms apply to
+1. You buy the commercial license from Apple, at the price the App Store shows before you pay. Apple's terms apply to
    the payment.
 2. To get your money back, ask Apple: <https://reportaproblem.apple.com>. We cannot pay back an App Store purchase.
-3. After a refund the licence ends and Mimvox goes back to Personal mode once no work is running. Copies that you had
+3. After a refund the license ends and Mimvox goes back to Personal mode once no work is running. Copies that you had
    already sold and work that you had already handed to a client may stay in use. Everything else you made under the
-   licence may no longer be used commercially.
+   license may no longer be used commercially.
 4. If you buy as a consumer, the law may give you more rights. Nothing here takes them away.
 
-## 10. When the licence ends
+## 10. When the license ends
 
 We may end your right to use Mimvox if you seriously break these terms and we can show it. Before that we tell you what
-is wrong, where we can reach you, and give you 32 days to put it right. Without that right you may not use Mimvox any more.
+is wrong, where we can reach you, and give you 32 days to fix it. Without that right you may not use Mimvox anymore.
 
 ## 11. Support, faults and claims
 
