@@ -13399,6 +13399,13 @@
             "type": "integer",
             "description": "How many chapters of the book are still to be read, without those left out by skip"
           },
+          "unsaid": {
+            "type": "array",
+            "description": "The texts of its segments whose speech may lack words; left out when there are none",
+            "items": {
+              "type": "string"
+            }
+          },
           "percent": {
             "type": "number",
             "description": "Progress by characters (0-100)"
@@ -13499,7 +13506,7 @@
           },
           "timing": {
             "type": "object",
-            "description": "Where the time of this session went, for the log of a computer that works for others. In it again has quality, empty and too_long, each {times, needed, seconds}: the takes made again, how many of them were asked for (a model that takes several blocks at once makes some ahead, before the block is judged) and their time. With such a model seconds is the sum of the takes' own work, request and conversion without the wait for a turn; takes overlap, so it can be more than the time that passed. conversions is {times, seconds, at_once, short, allowed, waited, held}: how often speech got the sound of the voice, the sum of the seconds of each, which overlap too, the most at once, how many ran out of memory beside others and were made again alone (each conversion counts, so four under way at one shortage can count as 4), how many may run at once at the end, and the sums of the seconds conversions waited for a turn and held one. held is more than seconds by the converter's start as far as it was not over, its answers, tries that failed and, after a shortage, the wait to be alone. The last three are 0 for a trained voice, whose converter takes no turns"
+            "description": "Where the time of this session went, for the log of a computer that works for others. In it again has quality, empty and too_long, each {times, needed, seconds}: the takes made again, how many of them were asked for (a model that takes several blocks at once makes some ahead, before the block is judged) and their time. With such a model seconds is the sum of the takes' own work, request and conversion without the wait for a turn; takes overlap, so it can be more than the time that passed. conversions is {times, seconds, at_once, short, allowed, waited, held}: how often speech got the sound of the voice, the sum of the seconds of each, which overlap too, the most at once, how many ran out of memory beside others and were made again alone (each conversion counts, so four under way at one shortage can count as 4), how many may run at once at the end, and the sums of the seconds conversions waited for a turn and held one. held is more than seconds by the converter's start as far as it was not over, its answers, tries that failed and, after a shortage, the wait to be alone. The last three are 0 for a trained voice, whose converter takes no turns. words is {checked, lacking, takes, named, seconds, left_out}, null outside the cloud: the takes that Whisper compared with their text, the segments of which the first take lacked words, the takes made again for them, the segments named in unsaid, the time of the check, and why it was left out for the rest of the session (no_room, no_model, no_vram or another fault), else null"
           },
           "percent": {
             "type": "number",

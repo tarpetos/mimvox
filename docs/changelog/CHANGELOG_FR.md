@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+* **Le cloud repère les mots isolés qui manquent :** jusqu'ici, Mimvox ne remarquait qu'une parole bien trop courte pour
+  son texte. Dans le cloud, il remarque maintenant aussi, avec tous les modèles vocaux, qu'il manque un à trois mots, et
+  génère de nouveau ce passage d'un texte, d'un livre ou d'un doublage. Quand des mots semblent encore manquer dans un
+  texte ou un doublage, un message et l'entrée de la file d'attente indiquent l'endroit. Les langues écrites sans
+  espaces, comme le chinois, le japonais et le thaï, ne sont pas vérifiées ainsi. Sur votre propre ordinateur, rien ne
+  change.
+* **Pour les programmes et les assistants IA :** `book.chapter` indique dans `unsaid` les textes d'un chapitre dont la
+  parole a peut-être perdu des mots.
 * **La bonne taille sous XFCE :** sur un bureau XFCE dont l'échelle des fenêtres est réglée sur 2x, par exemple avec un
   écran 4K, Mimvox s'affichait deux fois trop petit. Il suit maintenant ce réglage.
 * **Orthographe américaine :** les textes anglais de l'application, des guides et du site n'utilisent plus que l'anglais

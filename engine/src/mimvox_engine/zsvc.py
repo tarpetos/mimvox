@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from . import components, config
+from . import components, config, words
 from .rvc import CONVERTING
 from .timing import TIMING
 from .workerproc import WorkerCanceled, WorkerClient, WorkerDied, WorkerError, child_env, for_want_of_memory, isolated
@@ -187,6 +187,7 @@ class ZsvcTeam(ZsvcWorker):
                 raise
             log.warning("a conversion did not fit beside the others, made again alone: %s", exc)
             TIMING.get().short()
+        await words.CHECK.give_way()
         async with self.turns.alone():
             return await super().convert(*args, **kwargs)
 

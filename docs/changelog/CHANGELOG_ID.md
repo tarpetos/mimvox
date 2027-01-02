@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+* **Cloud menemukan satu dua kata yang hilang:** sebelumnya Mimvox hanya mengetahui ucapan yang jauh terlalu pendek
+  untuk teksnya. Di cloud, dengan model suara apa pun, kini ia juga mengetahui bila satu sampai tiga kata hilang, lalu
+  membuat ulang bagian teks, buku, atau sulih suara itu. Jika pada teks atau sulih suara tampaknya masih ada kata yang
+  hilang, sebuah pesan dan entri di antrean menyebutkan tempatnya. Bahasa yang ditulis tanpa spasi, seperti bahasa
+  Tionghoa, Jepang, dan Thai, tidak diperiksa dengan cara ini. Di komputer Anda sendiri tidak ada yang berubah.
+* **Untuk program dan asisten AI:** `book.chapter` menyebutkan dalam `unsaid` teks-teks suatu bab yang ucapannya mungkin
+  kehilangan kata.
 * **Ukuran yang benar di XFCE:** pada desktop XFCE dengan penskalaan jendela 2x, misalnya di layar 4K, Mimvox tampil
   setengah dari ukuran seharusnya. Kini ia mengikuti setelan itu.
 * **Ejaan Amerika:** teks bahasa Inggris di aplikasi, panduan, dan situs web kini hanya memakai bahasa Inggris Amerika.

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+* **The cloud finds single missing words:** until now Mimvox noticed only speech that was far too short for its text. In
+  the cloud it now also notices when one to three words are missing, with every voice model, and makes that piece of a
+  text, a book or a dub again. When words still seem to be missing in a text or a dub, a message and the entry in the
+  queue name the place. Languages written without spaces, such as Chinese, Japanese and Thai, are not checked this way.
+  On your own computer nothing changes.
+* **For programs and AI assistants:** `book.chapter` names in `unsaid` the texts of a chapter whose speech may lack
+  words.
 * **The right size on XFCE:** on an XFCE desktop with the window scaling set to 2x, as on a 4K screen, Mimvox was drawn
   at half the size. It now follows that setting.
 * **American spelling:** the English texts of the app, the guides and the website now use American English only. The

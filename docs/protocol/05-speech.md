@@ -148,12 +148,23 @@ beside OmniVoice, which is optional as well. Each runs in a worker process with 
   or the pace of its clip if that is faster (`backends/whole.py`; a Chinese sign or a Korean syllable counts as two
   letters). When it stays below 68 %, it is read sentence by sentence. The longest take is kept. A worker makes at most 4 such
   takes and one more for every 10 pieces. What is still below 68 % is named in `unsaid` of `tts.done`, `redub.done` and the
-  result's sidecar: the list of these texts. A book makes such a piece again
-  too, but does not name it. OmniVoice and HolosTTS set the length of a piece before they speak, so they are not checked.
+  result's sidecar, and in that of `book.chapter`: the list of these texts. OmniVoice and HolosTTS set the length of a
+  piece before they speak, so they are not checked.
 - **dots.tts ends at 20 s in some languages**, counted from the start of the clip, whatever is left of the text: in
   Ukrainian and Finnish, with a clip in the same language. So its worker cuts a piece after a sentence, or else after a
   clause, when clip and speech would take more than 19 s together. It does so in every language not yet measured; 19 are
   known to go on (`LONGER` in `dots_worker.py`).
+- **The check by words** (`words.py`, only with `MIMVOX_GPU_ONLY=1`, for every model, in Speak, books and dubs). Whisper
+  turbo gets each piece together with its text, in one pass. A word of 4 letters or more that is less likely at its
+  place than one of the next 4 words or the end was left out. Such a piece is made again at most twice, then it is read
+  sentence by sentence; the take that lacks the fewest words is kept. Its text is named in `unsaid` only when Whisper,
+  writing that take down without the text, misses words too. A job makes at most 4 new takes and one more for every 10 pieces. Not checked:
+  Chinese, Cantonese, Japanese, Thai, Lao, Khmer and Burmese, languages Whisper does not know, and pieces over 30 s.
+  Whisper needs 4 GB of free card memory to load. When it has no room, fails or takes over 120 s, or when other work of
+  the job needs its memory, the check is left out for the rest of the job, which goes on without it. The log says so,
+  and for a book `timing.words` of `book.done`.
+  Measured on 525 good pieces in Ukrainian and English: 2 were made again and none was named. It takes about 2 s for a
+  minute of speech on an RTX 4070, and 1.6 GB.
 - **Measured** (RTX 4070, the same 9.8 s English clip; ECAPA speaker similarity to held-out audio of the speaker,
   Whisper WER): OmniVoice 0.72-0.76 in English, RTF 0.09, 4.8 GB; VoxCPM2 0.73-0.75, de/pl 0.65-0.69, RTF 0.66,
   5.7 GB; Chatterbox 0.74-0.80 in English, 0.72 de, 0.46 pl, RTF 0.25, 3.0 GB. WER was 0 for nearly every sentence.

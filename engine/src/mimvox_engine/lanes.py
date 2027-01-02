@@ -14,7 +14,7 @@ from collections.abc import Callable, Iterator, Mapping
 from pathlib import Path
 from typing import NamedTuple, TypeVar
 
-from . import aio, backends, reflang, rvc, zsvc
+from . import aio, backends, reflang, rvc, words, zsvc
 from .backends import SynthParams, TtsBackend
 from .backends.omnivoice import OMNIVOICE, reference_for
 from .registry import EngineError
@@ -518,11 +518,20 @@ class Lanes:
             params = dataclasses.replace(params, same_language=await self._same_language(reference, lang, params, turn))
         together = backend.at_once > 1
         if together or not self.receivers:
+
+            async def say(piece: str, path: Path) -> words.Take:
+                async with zsvc.gpu_turn(None if together else turn):
+                    with rvc.CONVERTING.beside_speech():
+                        return await _take(backend, piece, lang, reference, dataclasses.replace(params, out_path=path))
+
             async with zsvc.gpu_turn(None if together else turn):
                 loaded, began, converting = backend.loaded(), _now(), rvc.CONVERTING.seconds()
                 with self._shared.part() as part, rvc.CONVERTING.beside_speech():
-                    made = await backend.synthesize(text, lang, reference, params)
+                    first = await _take(backend, text, lang, reference, params)
                 took = part() if together else _now() - began
+            made, short = await words.CHECK.best(say, first, text, lang)
+            if short:
+                backends.may_lack_words(text)
             if loaded:  # known already when a receiver joins
                 self.host.learn(Block(-1, backend, text, lang, reference, params, None), took)
             if self.speeds is not None:
@@ -534,8 +543,8 @@ class Lanes:
                     self.host.alone[f"{backend.name} {params.quality}"] = work_s / (len(text) + FIXED_CHARS)
                 self._makers[str(made)] = Made(self.host, work_s, len(text))
             if together and conversion is not None:
-                await self._convert(conversion, Path(made))
-            return made
+                await self._convert(conversion, made)
+            return str(made)
         await backend.look_at_card()
         block = Block(next(self._seq), backend, text, (lang or "").lower(), reference, params, turn, conversion)
         block.alone = not self._open
@@ -938,6 +947,16 @@ class Lanes:
     async def _transcribe(clip: Path, turn: asyncio.Lock | None, detect: bool) -> None:
         async with zsvc.gpu_turn(turn):
             await OMNIVOICE.inspect(str(clip), detect=detect)
+
+
+async def _take(backend: TtsBackend, text: str, lang: str, reference: str, params: SynthParams) -> words.Take:
+    """Of a piece made more than once only the take that is kept says whether words may be missing."""
+    token = backends.UNSAID.set(short := [])
+    try:
+        made = await backend.synthesize(text, lang, reference, params)
+    finally:
+        backends.UNSAID.reset(token)
+    return words.Take(Path(made), bool(short))
 
 
 def _without(ran: float, converting: float) -> float:
