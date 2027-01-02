@@ -497,9 +497,28 @@ def _settings(params: dict[str, Any]) -> dict[str, Any]:
         "output_format": params.get("output_format") or "wav",
         "m4b": m4b,
         "read_titles": titles,
+        "scene_separators": _scene_separators(params) or [],
         "voices": roles,
         "cast": mode if any(roles.values()) else None,
     }
+
+
+def _scene_separators(params: dict[str, Any]) -> list[str] | None:
+    raw = params.get("scene_separators")
+    if raw is None:
+        return None
+    if not isinstance(raw, list) or len(raw) > 50 or not all(isinstance(s, str) for s in raw):
+        raise EngineError("bad_request", "'scene_separators' must be a list of at most 50 strings")
+    out: list[str] = []
+    for item in raw:
+        s = item.strip()
+        if not s:
+            continue
+        if len(s) > 80:
+            raise EngineError("bad_request", "each scene separator must be at most 80 characters")
+        if s not in out:
+            out.append(s)
+    return out
 
 
 def _cast_mode(params: dict[str, Any]) -> str:
@@ -1076,6 +1095,8 @@ async def _overrides(data: config.DataDir, params: dict[str, Any]) -> dict[str, 
             out[flag] = params[flag]
     if (readings := normox.readings(params)) is not None:
         out["readings"] = readings
+    if (seps := _scene_separators(params)) is not None:
+        out["scene_separators"] = seps
     for vid in [out.get("voice_id"), *(out.get("voices") or {}).values()]:
         if vid:
             await aio.run_io(voices.read_meta, data, vid)
@@ -1682,8 +1703,11 @@ def _prepare_chapter_locked(
     if read is not None and (readings := book["settings"].get("readings")):
         picks = normox.picks_for([narration.clean_text(str(title or "")), narration.clean_text(text)], readings)
         read = partial(read, picks=picks)
+    seps = list(book["settings"].get("scene_separators") or [])
     start = int(cs.get("segment") or 0) if segs else 0
-    if not segs or picks != ((saved or {}).get("picks") or []):  # other readings may have been picked in a pause
+    if (
+        not segs or picks != ((saved or {}).get("picks") or []) or seps != ((saved or {}).get("scene_separators") or [])
+    ):  # other readings or scene separators may have been picked in a pause
         found = roles or {}
         said, cut = dict(found.get("roles") or {}), dict(found.get("remarks") or {})
         lang = str(book["settings"].get("language") or "")
@@ -1692,14 +1716,16 @@ def _prepare_chapter_locked(
             if roles is None
             else (lambda j, par: cast.pieces(par, said.get(str(j), "n"), cut.get(str(j), ()), lang))
         )
-        made, places = narration.placed_segments(title, text, count, split, supported, read)
+        made, places = narration.placed_segments(title, text, count, split, supported, read, seps)
         if not made:
             made, places = [(".", narration.PAUSES["end"], "end", "narrator", None, None)], [(0, 0)]
         joined = _go_on(saved or {}, start, made, places) if start else (made, places)
         if joined:
             segs, places = joined
             path.parent.mkdir(parents=True, exist_ok=True)
-            _write_json(path, {"segments": [list(s) for s in segs], "places": places, "picks": picks})
+            _write_json(
+                path, {"segments": [list(s) for s in segs], "places": places, "picks": picks, "scene_separators": seps}
+            )
         if not start:
             cs.clear()
             cs.update(_new_chapter_state())

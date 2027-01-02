@@ -132,3 +132,46 @@ def test_voxcpm_styles_are_its_own_words():
 def test_text_in_decomposed_form_is_cut_into_the_same_sentences():
     text = "Navštivte města, např. Prahu nebo Brno, která jsou krásná."
     assert tts.segment_text(unicodedata.normalize("NFD", text), tokens) == tts.segment_text(text, tokens)
+
+
+def test_pause_marks_in_speak_and_book():
+    assert marks.is_pause_only("[pause]") == 2000
+    assert marks.is_pause_only("[Pause 5s]") == 5000
+    assert marks.is_pause_only("[pause 1.5s]") == 1500
+    assert marks.is_pause_only("[pause] [pause 3s]") == 5000
+    assert marks.is_pause_only("[pause] hello") is None
+    assert marks.keep("Wait [Pause 5s] now [laugh].", CHATTERBOX.marks) == "Wait [pause 5s] now."
+    assert marks.sounds("Wait [pause] [pause 5s] now.", SOUND_TAGS) == "Wait now."
+    assert marks.dropped("Wait [pause] [pause 5s] now.", CHATTERBOX.marks) == []
+
+    segs = tts.segment_text("First scene.\n\n[pause]\n\nSecond scene.", tokens)
+    assert [(s.text, s.pause, s.explicit_pause) for s in segs] == [
+        ("First scene.", 2000, True),
+        ("Second scene.", tts.PAUSE_PARAGRAPH_MS, False),
+    ]
+
+    inline = tts.segment_text("Wait [pause 5s] right here.", tokens, fixed=200)
+    assert [(s.text, s.pause, s.explicit_pause) for s in inline] == [
+        ("Wait", 5000, True),
+        ("right here.", tts.PAUSE_PARAGRAPH_MS, False),
+    ]
+
+    book_segs = narration.voiced_segments(
+        None, "First scene.\n\n[pause]\n\nSecond scene.\n\n[pause 4s]\n\nThird.", tokens
+    )
+    assert [(s[0], s[1], s[2]) for s in book_segs] == [
+        ("First scene.", 2000, "scene"),
+        ("Second scene.", 4000, "scene"),
+        ("Third.", narration.PAUSES["end"], "end"),
+    ]
+
+    custom = narration.voiced_segments(
+        None,
+        "Scene one.\n\noOo\n\nScene two.",
+        tokens,
+        scene_separators=["oOo"],
+    )
+    assert [(s[0], s[1], s[2]) for s in custom] == [
+        ("Scene one.", 2000, "scene"),
+        ("Scene two.", narration.PAUSES["end"], "end"),
+    ]

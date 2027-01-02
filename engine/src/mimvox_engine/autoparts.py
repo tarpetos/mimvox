@@ -7,6 +7,7 @@ import math
 import re
 from collections import Counter
 
+from . import marks
 from .dataset.text import count_words
 
 LONG_WORDS = 4000  # ~28 min at 145 wpm
@@ -119,7 +120,11 @@ def _by_headings(paras: list[str]) -> list[tuple[str | None, list[str]]] | None:
 
 
 def _scenes(paras: list[str]) -> list[list[str]] | None:
-    cuts = [i for i, p in enumerate(paras) if _SEPARATOR.match(p) and any(not c.isspace() for c in p)]
+    cuts = [
+        i
+        for i, p in enumerate(paras)
+        if marks.is_pause_only(p) is not None or (_SEPARATOR.match(p) and any(not c.isspace() for c in p))
+    ]
     if not cuts:
         return None
     scenes, start = [], 0
@@ -140,11 +145,11 @@ def _group(scenes: list[list[str]]) -> list[list[str]]:
         if cur and cur_w >= MIN_WORDS and cur_w + w > TARGET_WORDS * 1.3:
             parts.append(cur)
             cur, cur_w = [], 0
-        cur = cur + sc
+        cur = [*cur, "[pause]", *sc] if cur else list(sc)
         cur_w += w
     if cur:
         if parts and cur_w < MIN_WORDS:
-            parts[-1] = parts[-1] + cur
+            parts[-1] = [*parts[-1], "[pause]", *cur]
         else:
             parts.append(cur)
     return parts

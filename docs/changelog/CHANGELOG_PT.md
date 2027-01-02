@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* **Marcas de pausa e separadores de cena:** escreva [pause] (2 segundos) ou [pause 5s] (sua duração) em **Falar** ou **Livro** para inserir silêncio com qualquer modelo. Os livros também transformam separadores de cena automaticamente em pausas de 2 segundos, mostram quantos foram encontrados e permitem adicionar separadores personalizados.
 * **O tamanho certo no XFCE:** em uma área de trabalho XFCE com a escala das janelas em 2x, como em uma tela 4K, o
   Mimvox aparecia com metade do tamanho. Agora ele segue essa configuração.
 * **Ortografia americana:** os textos em inglês do aplicativo, dos guias e do site agora usam somente o inglês

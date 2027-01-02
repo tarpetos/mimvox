@@ -1265,6 +1265,13 @@
                 "said"
               ]
             }
+          },
+          "scene_separators": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Additional standalone lines to treat as scene breaks (2-second pause)"
           }
         },
         "required": [
@@ -1859,6 +1866,13 @@
                 "said"
               ]
             }
+          },
+          "scene_separators": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Additional standalone lines to treat as scene breaks (2-second pause)"
           }
         },
         "required": [
@@ -2412,6 +2426,13 @@
                 "said"
               ]
             }
+          },
+          "scene_separators": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Additional standalone lines to treat as scene breaks (2-second pause)"
           }
         }
       },
@@ -2546,6 +2567,13 @@
                 "said"
               ]
             }
+          },
+          "scene_separators": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Additional standalone lines to treat as scene breaks (2-second pause)"
           }
         },
         "required": [
@@ -2941,6 +2969,13 @@
                 "said"
               ]
             }
+          },
+          "scene_separators": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Additional standalone lines to treat as scene breaks (2-second pause)"
           }
         },
         "required": [
@@ -7451,6 +7486,10 @@
                 }
               }
             }
+          },
+          "scene_breaks": {
+            "type": "integer",
+            "description": "Number of scene breaks found across the chapters"
           }
         },
         "required": [

@@ -2671,5 +2671,18 @@
   "normox.places.one": "{n} punto",
   "normox.places.other": "{n} punti",
   "normox.to_check.one": "{n} da controllare",
-  "normox.to_check.other": "{n} da controllare"
+  "normox.to_check.other": "{n} da controllare",
+  "speak.marks_pauses": "Pause",
+  "speak.marks_pauses_help": "Silenzio in quel punto (funziona con ogni modello)",
+  "speak.mark_pause": "Pausa (2 s)",
+  "speak.mark_pause_long": "Pausa lunga (5 s)",
+  "speak.guide_pauses": "Le pause inseriscono silenzio in quel punto. Scrivi [pause] per 2 secondi o [pause 5s] per la durata desiderata. Ogni modello le usa.",
+  "speak.guide_pauses_example": "La porta si chiuse. [pause] Poi risuonarono dei passi.",
+  "book.scenes_title": "Pause di scena",
+  "book.scenes_none": "Nessun separatore di scena trovato. Aggiungine uno se il libro usa un simbolo diverso.",
+  "book.scenes_add": "Aggiungi separatore",
+  "book.scenes_save": "Aggiungi",
+  "book.scenes_placeholder": "es. oOo",
+  "book.scenes_count.one": "{n} pausa di scena trovata",
+  "book.scenes_count.other": "{n} pause di scena trovate"
 }

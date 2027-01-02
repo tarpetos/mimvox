@@ -57,9 +57,11 @@ _CONNECT_S, _TIMEOUT_S, _TRIES = 10.0, 20.0, 2
 _AGAIN_S = 300.0
 
 _CJK = "\u3040-\u30ff\u3400-\u9fff"
-# A style mark or ARPAbet phonemes, as in "[laugh]" and "[B EY1 S]": one token that never changes.
+# A style/pause mark or ARPAbet phonemes, as in "[laugh]", "[pause 5s]" and "[B EY1 S]": one token that never changes.
 # Right after a digit it is a unit: "4.5[m]".
-_PROTECTED = r"(?<!\d)\[(?:[A-Za-z]+|[A-Z]{1,2}[0-2]?(?: [A-Z]{1,2}[0-2]?)*)\]"
+_PROTECTED = (
+    r"(?<!\d)\[(?:[A-Za-z]+|[Pp][Aa][Uu][Ss][Ee]\s+\d+(?:\.\d+)?\s*[Ss]|[A-Z]{1,2}[0-2]?(?: [A-Z]{1,2}[0-2]?)*)\]"
+)
 # \w leaves out the vowel signs and accents that stand after a letter.
 _SIGNS = "\u0300-\u036f\u0591-\u05c7\u064b-\u065f\u0900-\u0963\u0966-\u109f\u1780-\u17d3"
 _TOKEN = re.compile(rf"{_PROTECTED}|[{_CJK}]|(?:[^\W{_CJK}]|[{_SIGNS}])+|[^\w\s]")

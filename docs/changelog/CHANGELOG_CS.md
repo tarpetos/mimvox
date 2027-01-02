@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* **Značky pauz a oddělovače scén:** napište [pause] (2 sekundy) nebo [pause 5s] (vlastní délka) v **Speak** nebo **Book** pro vložení ticha v každém modelu. Knihy také automaticky mění oddělovače scén na dvousekundové pauzy, zobrazují jejich počet a umožňují přidat vlastní oddělovače.
 * **Správná velikost v XFCE:** v prostředí XFCE s měřítkem oken nastaveným na 2x, například na 4K obrazovce, se Mimvox
   zobrazoval v poloviční velikosti. Teď se tímto nastavením řídí.
 * **Americký pravopis:** anglické texty aplikace, návodů a webu teď používají jen americkou angličtinu. Příkaz, který na

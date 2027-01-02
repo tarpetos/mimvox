@@ -299,3 +299,37 @@ def test_joining_characters_stay_where_they_are_spelling(raw, clean):
     from mimvox_engine import textimport
 
     assert textimport._clean(raw) == clean
+
+
+def test_scene_separators_become_pause_marks_across_formats(tmp_path, import_book):
+    txt = "Chapter 1\n\nFirst scene.\n\n* * *\n\nSecond scene.\n\n~~~\n\nThird scene.\n\n❖\n\nFourth scene."
+    r_txt = import_book(text_file(tmp_path / "scenes.txt", txt))
+    assert r_txt["scene_breaks"] == 3
+    assert r_txt["chapters"][0]["text"].count("[pause]") == 3
+
+    md = "# Chapter 1\n\nMorning scene.\n\n---\n\nEvening scene.\n"
+    r_md = import_book(text_file(tmp_path / "scenes.md", md))
+    assert r_md["scene_breaks"] == 1
+    assert "[pause]" in r_md["chapters"][0]["text"]
+
+    html_doc = "<html><body><h1>Chapter 1</h1><p>Before break.</p><hr><p>After break.</p></body></html>"
+    r_html = import_book(text_file(tmp_path / "scenes.html", html_doc))
+    assert r_html["scene_breaks"] == 1
+    assert "[pause]" in r_html["chapters"][0]["text"]
+
+    from pathlib import Path
+
+    fb2_path = Path(
+        fb2(
+            tmp_path / "scenes.fb2",
+            "<book-title>Scenes</book-title><lang>en</lang>",
+            [("Chapter 1", ["First scene."])],
+        )
+    )
+    xml = fb2_path.read_text(encoding="utf-8").replace(
+        "<p>First scene.</p>", "<p>First scene.</p><empty-line/><p>Second scene.</p>"
+    )
+    fb2_path.write_text(xml, encoding="utf-8")
+    r_fb2 = import_book(str(fb2_path))
+    assert r_fb2["scene_breaks"] == 1
+    assert "[pause]" in r_fb2["chapters"][0]["text"]

@@ -24,7 +24,7 @@ from typing import Any
 from urllib.parse import unquote
 from xml.etree import ElementTree as ET
 
-from . import autoparts, config
+from . import autoparts, config, marks
 from .dataset import lang
 from .dataset.text import WPM, count_units, count_words, est_seconds
 from .i18n import t, tn
@@ -119,6 +119,55 @@ _WORDISH = re.compile(r"[^\W_]")
 
 def _clean(text: str) -> str:
     return _WS.sub(" ", _JOINERS.sub("", unicodedata.normalize("NFC", text)).translate(_TRANS)).strip()
+
+
+SCENE_BREAK = "[pause]"
+_SINGLE_ORNAMENTS = frozenset("#*~§⁂❖❦❧✦✧★☆◆◇●○■□▪▫♦♣♠♥※✽✾✿❀❁❂❃❄❅❆❇❈❉❊❋")
+_ELLIPSIS_ONLY = re.compile(r"^(?:\.\s*){2,}|^…+$")
+
+
+def _is_scene_separator(text: str) -> bool:
+    """Standalone symbol-only line between scenes (e.g. ``***``, ``* * *``, ``~~~``, ``❖``)."""
+    s = text.strip()
+    if not s or len(s) > 40 or _WORDISH.search(s):
+        return False
+    compact = re.sub(r"\s+", "", s)
+    if not compact or _ELLIPSIS_ONLY.fullmatch(compact):
+        return False
+    if len(compact) == 1:
+        return compact in _SINGLE_ORNAMENTS or unicodedata.category(compact) == "So"
+    return True
+
+
+def _clean_chapter_paras(raw: Iterable[str]) -> list[str]:
+    """Keep spoken paragraphs and turn standalone scene separators between them into ``SCENE_BREAK``."""
+    out: list[str] = []
+    for item in raw:
+        p = _clean(item)
+        if not p:
+            continue
+        if p == SCENE_BREAK or marks.is_pause_only(p) is not None or _is_scene_separator(p):
+            mark = p if marks.is_pause_only(p) is not None else SCENE_BREAK
+            if out and marks.is_pause_only(out[-1]) is None:
+                out.append(mark)
+            continue
+        if count_words(p):
+            out.append(p)
+    while out and marks.is_pause_only(out[-1]) is not None:
+        out.pop()
+    return out
+
+
+def count_scene_breaks(text: str) -> int:
+    return sum(1 for p in text.split("\n\n") if marks.is_pause_only(p) is not None)
+
+
+def _spoken_words(text: str) -> int:
+    return count_words(marks.strip_pauses(text))
+
+
+def _spoken_units(text: str, code: str | None) -> int:
+    return count_units(marks.strip_pauses(text), code)
 
 
 def _key(text: str) -> str:
@@ -361,10 +410,12 @@ def _finish(book: _Book, fallback_title: str) -> tuple[str, list[dict[str, str]]
     carry_text = False
     for ch in chapters:
         ctitle = _tidy_title(ch.title)
-        paras = [p for p in (_clean(x) for x in ch.paras) if p and count_words(p)]
+        paras = _clean_chapter_paras(ch.paras)
         paras = _strip_title(ctitle, paras) if ctitle else paras
+        while paras and marks.is_pause_only(paras[0]) is not None:
+            paras.pop(0)
         lead = [p for p in (_clean(x) for x in ch.lead) if p and count_words(p)]
-        if ch.part and sum(count_words(x) for x in paras) < PART_WORDS:
+        if ch.part and sum(_spoken_words(x) for x in paras) < PART_WORDS:
             carry = carry + lead + ([ctitle] if ctitle else []) + paras
             carry_text = carry_text or bool(paras)
             continue
@@ -886,6 +937,7 @@ def _markdown_book(text: str) -> _Book:
             continue
         if re.fullmatch(r"([-*_])(\s*\1){2,}", s):  # horizontal rule
             flush()
+            blocks.append(("p", 0, SCENE_BREAK))
             continue
         if re.match(r"^\[\^?[^\]]+\]:\s*\S", s):  # reference / footnote definitions
             flush()
@@ -1030,6 +1082,10 @@ class _HtmlBlocks(HTMLParser):
                 self._buf.append(" ")
             else:
                 self._flush()
+        elif tag == "hr":
+            if not self._heading:
+                self._flush()
+                self.blocks.append(("p", 0, SCENE_BREAK))
         elif tag in _BLOCK_TAGS:
             if not self._heading:
                 self._flush()
@@ -1731,6 +1787,8 @@ def _fb2_paras(children: Iterable[ET.Element], out: list[str]) -> None:
             text = _fb2_inline(c)
             if text:
                 out.append(text)
+        elif name == "empty-line":
+            out.append(SCENE_BREAK)
         elif name in ("poem", "stanza", "epigraph", "cite", "title", "table", "tr", "annotation"):
             _fb2_paras(list(c), out)
 
@@ -2521,14 +2579,14 @@ def text_import(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
     wpm = language.wpm if language else WPM
     out_chapters = []
     for ch in chapters:
-        words = count_words(ch["text"])
+        words = _spoken_words(ch["text"])
         out_chapters.append(
             {
                 "title": ch["title"],
                 "text": ch["text"],
                 "words": words,
                 "chars": len(ch["text"]),
-                "est_s": est_seconds(count_units(ch["text"], code), wpm),
+                "est_s": est_seconds(_spoken_units(ch["text"], code), wpm),
             }
         )
     # only a suggestion unless split is "auto": the app applies it on request
@@ -2541,9 +2599,9 @@ def text_import(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
                 {
                     "title": c["title"],
                     "text": c["text"],
-                    "words": count_words(c["text"]),
+                    "words": _spoken_words(c["text"]),
                     "chars": len(c["text"]),
-                    "est_s": est_seconds(count_units(c["text"], code), wpm),
+                    "est_s": est_seconds(_spoken_units(c["text"], code), wpm),
                 }
                 for c in suggested["chapters"]
             ],
@@ -2551,6 +2609,7 @@ def text_import(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
     if split == "auto" and parts is not None:
         out_chapters, parts = parts["chapters"], None
     words = sum(c["words"] for c in out_chapters)
+    scene_breaks = sum(count_scene_breaks(c["text"]) for c in out_chapters)
     meta: _Meta = book["meta"]
     return {
         "path": path,
@@ -2564,6 +2623,7 @@ def text_import(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
         "words": words,
         "chars": sum(c["chars"] for c in out_chapters),
         "est_s": sum(c["est_s"] for c in out_chapters),
+        "scene_breaks": scene_breaks,
         "chapters": out_chapters,
         "parts": parts,
         "warnings": book["warnings"],

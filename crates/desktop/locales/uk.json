@@ -2755,5 +2755,19 @@
   "normox.places.many": "{n} місць",
   "normox.to_check.one": "{n} на перевірку",
   "normox.to_check.few": "{n} на перевірку",
-  "normox.to_check.many": "{n} на перевірку"
+  "normox.to_check.many": "{n} на перевірку",
+  "speak.marks_pauses": "Паузи",
+  "speak.marks_pauses_help": "Тиша в цьому місці (працює з кожною моделлю)",
+  "speak.mark_pause": "Пауза (2 с)",
+  "speak.mark_pause_long": "Довга пауза (5 с)",
+  "speak.guide_pauses": "Паузи вставляють тишу в цьому місці. Напишіть [pause] для 2 секунд або [pause 5s] для власної довжини. Працюють з кожною моделлю.",
+  "speak.guide_pauses_example": "Двері зачинилися. [pause] Потім пролунали кроки.",
+  "book.scenes_title": "Паузи між сценами",
+  "book.scenes_none": "Роздільників сцен не знайдено. Додайте свій, якщо книга використовує інший знак.",
+  "book.scenes_add": "Додати роздільник",
+  "book.scenes_save": "Додати",
+  "book.scenes_placeholder": "напр. oOo",
+  "book.scenes_count.one": "Знайдено {n} паузу між сценами",
+  "book.scenes_count.few": "Знайдено {n} паузи між сценами",
+  "book.scenes_count.many": "Знайдено {n} пауз між сценами"
 }

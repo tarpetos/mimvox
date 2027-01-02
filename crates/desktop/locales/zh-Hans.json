@@ -2587,5 +2587,17 @@
   "normox.off": "关",
   "normox.bring_back": "恢复",
   "normox.places.other": "{n} 处",
-  "normox.to_check.other": "{n} 处待确认"
+  "normox.to_check.other": "{n} 处待确认",
+  "speak.marks_pauses": "停顿",
+  "speak.marks_pauses_help": "在该位置插入静音（适用于所有模型）",
+  "speak.mark_pause": "停顿（2 秒）",
+  "speak.mark_pause_long": "长停顿（5 秒）",
+  "speak.guide_pauses": "停顿会在该位置插入静音。写 [pause] 表示 2 秒，或写 [pause 5s] 自定义时长。所有模型都支持。",
+  "speak.guide_pauses_example": "门关上了。[pause] 随后传来脚步声。",
+  "book.scenes_title": "场景停顿",
+  "book.scenes_none": "未找到场景分隔符。如果书中使用了自定义符号，可以在此添加。",
+  "book.scenes_add": "添加分隔符",
+  "book.scenes_save": "添加",
+  "book.scenes_placeholder": "例如 oOo",
+  "book.scenes_count.other": "找到 {n} 处场景停顿"
 }

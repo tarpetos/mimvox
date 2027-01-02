@@ -2457,3 +2457,25 @@ def test_a_file_of_another_format_is_not_taken(licensed, tmp_path):
             take(licensed, bid, src, "The first text.")
         assert (refused.value.code, refused.value.reason) == ("bad_request", "other_format")
     assert take(licensed, bid, cloud_file(tmp_path / "away", "chapter.WAV"), "The first text.")["chapters_done"] == 1
+
+
+def test_book_scene_separators_setting_turns_custom_lines_into_scene_pauses(data):
+    chapters = [{"title": "Chapter 1", "text": "Scene one.\n\noOo\n\nScene two.", "words": 5}]
+    settings = {
+        "voice_id": "v",
+        "language": "en",
+        "read_titles": False,
+        "output_format": "wav",
+        "m4b": False,
+        "scene_separators": ["oOo"],
+    }
+    bid = book._create(data, "Scenes", None, None, chapters, settings)["id"]
+    b, st = book._load(data, bid)
+    segs = book._prepare_chapter_locked(data, bid, 0, b, st, Backend().count_tokens, None)
+    assert [(s[0], s[1], s[2]) for s in segs] == [
+        ("Scene one.", 2000, "scene"),
+        ("Scene two.", narration.PAUSES["end"], "end"),
+    ]
+    assert book._scene_separators({"scene_separators": ["  oOo  ", "", "oOo"]}) == ["oOo"]
+    with pytest.raises(EngineError):
+        book._scene_separators({"scene_separators": "oOo"})

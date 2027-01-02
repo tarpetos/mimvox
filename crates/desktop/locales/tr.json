@@ -2671,5 +2671,18 @@
   "normox.places.one": "{n} yer",
   "normox.places.other": "{n} yer",
   "normox.to_check.one": "{n} kontrol edilecek",
-  "normox.to_check.other": "{n} kontrol edilecek"
+  "normox.to_check.other": "{n} kontrol edilecek",
+  "speak.marks_pauses": "Duraklamalar",
+  "speak.marks_pauses_help": "O noktada sessizlik (her modelle çalışır)",
+  "speak.mark_pause": "Duraklama (2 sn)",
+  "speak.mark_pause_long": "Uzun duraklama (5 sn)",
+  "speak.guide_pauses": "Duraklamalar o noktaya sessizlik ekler. 2 saniye için [pause], kendi süreniz için [pause 5s] yazın. Her model bunları kullanır.",
+  "speak.guide_pauses_example": "Kapı kapandı. [pause] Ardından ayak sesleri duyuldu.",
+  "book.scenes_title": "Sahne duraklamaları",
+  "book.scenes_none": "Sahne ayırıcı bulunamadı. Kitabınız farklı bir işaret kullanıyorsa ekleyin.",
+  "book.scenes_add": "Ayırıcı ekle",
+  "book.scenes_save": "Ekle",
+  "book.scenes_placeholder": "örn. oOo",
+  "book.scenes_count.one": "{n} sahne duraklaması bulundu",
+  "book.scenes_count.other": "{n} sahne duraklaması bulundu"
 }

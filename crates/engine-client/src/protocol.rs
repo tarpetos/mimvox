@@ -1587,6 +1587,8 @@ pub struct TextImport {
     pub words: u32,
     #[serde(default, deserialize_with = "de::f32_or_zero")]
     pub est_s: f32,
+    #[serde(default, deserialize_with = "de::u32_or_zero")]
+    pub scene_breaks: u32,
     #[serde(default)]
     pub chapters: Vec<TextChapter>,
     /// A suggested split when chapters are missing or very long.
@@ -1856,6 +1858,8 @@ pub struct BookParams<'a> {
     pub normox: bool,
     /// What was picked where Normox is not sure: a list of `{before, was, after, said}`.
     pub readings: Value,
+    /// User-added standalone lines that also count as scene breaks.
+    pub scene_separators: &'a [String],
     /// `auto` or a `SpeechModel` id.
     pub model: &'a str,
     /// Character voices: the men's and the women's lines; the narrator reads the rest.
@@ -1975,6 +1979,9 @@ pub fn book_start(p: &BookParams<'_>) -> Request {
         "read_titles": p.read_titles,
     });
     let mut params = with_accent(params, p.accent);
+    if !p.scene_separators.is_empty() {
+        params["scene_separators"] = json!(p.scene_separators);
+    }
     if p.men.is_some() || p.women.is_some() {
         params["voices"] = json!({ "men": p.men, "women": p.women });
         params["cast"] = json!(p.cast.as_str());

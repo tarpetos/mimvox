@@ -2671,5 +2671,18 @@
   "normox.places.one": "{n} Stelle",
   "normox.places.other": "{n} Stellen",
   "normox.to_check.one": "{n} zu prüfen",
-  "normox.to_check.other": "{n} zu prüfen"
+  "normox.to_check.other": "{n} zu prüfen",
+  "speak.marks_pauses": "Pausen",
+  "speak.marks_pauses_help": "Stille an dieser Stelle (funktioniert mit jedem Modell)",
+  "speak.mark_pause": "Pause (2 s)",
+  "speak.mark_pause_long": "Lange Pause (5 s)",
+  "speak.guide_pauses": "Pausen fügen an dieser Stelle Stille ein. Schreiben Sie [pause] für 2 Sekunden oder [pause 5s] für eine eigene Länge. Jedes Modell nutzt sie.",
+  "speak.guide_pauses_example": "Die Tür schloss sich. [pause] Dann hallten Schritte.",
+  "book.scenes_title": "Szenenpausen",
+  "book.scenes_none": "Keine Szenentrenner gefunden. Fügen Sie einen hinzu, wenn Ihr Buch ein eigenes Zeichen nutzt.",
+  "book.scenes_add": "Trenner hinzufügen",
+  "book.scenes_save": "Hinzufügen",
+  "book.scenes_placeholder": "z. B. oOo",
+  "book.scenes_count.one": "{n} Szenenpause gefunden",
+  "book.scenes_count.other": "{n} Szenenpausen gefunden"
 }
