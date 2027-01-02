@@ -11,7 +11,7 @@ Facts and the owners' standing choices only; the order of a release is in the `a
 | Team id | 73L32W9C88 |
 | Store platforms | macOS only: Apple silicon, macOS 14 or later. No iPad version is planned |
 | In-app purchase | `com.hevlich.mimvox.commercial`, non-consumable, Family Sharing off |
-| Languages of the listing | English and Ukrainian drafted; the app itself has 16 |
+| Languages of the listing | English in the store; Ukrainian drafted, not added yet. The app itself has 16 |
 
 ## GitHub release
 
@@ -38,7 +38,7 @@ Facts and the owners' standing choices only; the order of a release is in the `a
 
 - Manual release after the approval. No phased release for the first version.
 - Merging, tagging, submitting and releasing each wait for an owner's word, every time.
-- Countries: to be decided; the suggestion is all but mainland China.
+- Countries: all but mainland China (174), as set in App Store Connect.
 - No attribution lines in commits or pull requests.
 - The reviewer's test address and code stay out of every repository.
 - Screenshots and texts are shown to an owner before they are uploaded.
@@ -50,9 +50,18 @@ Texts: `docs/app-store/listing.md`, `docs/app-store/review-notes.md`.
 - 0.13.2 (build 3), sent 2026-12-20 with the in-app purchase: refused the same day by the automated check for
   non-public or deprecated names (Guideline 2.5.1).
 - 0.13.3 (build 4), sent again 2026-12-21 in the same submission, with the notes and a recording of the app.
+- 0.13.3 (build 4): refused 2027-01-02, after an expedited review was asked for, for the word "Mac" in the subtitle
+  (Guideline 5.2.5). The subtitle became "Your voice, on your computer"; the promotional text and two sentences of the
+  description now say "your computer" too. The same build went back the same day in the same submission, with an
+  answer to the reviewer.
+- After this review: respell the purchase's reference name and display name, which the store still has as "Commercial
+  licence". Its names cannot be edited while it is in a submission.
 
 ## Lessons
 
 - 2026-12-19: Applio wrote its training logs into the read-only app; only a run inside the sandbox showed it.
 - 2026-12-20: the names App Review refused all came from the bundled Python packages (Tk, pyarrow's S3 part, scipy
   on Accelerate), none from our own binaries. `check-mas.sh` now looks through every library of the bundle.
+- 2027-01-02: App Review refused "Mac" in the subtitle. The line of the description that says what the app needs was
+  not named. A version that was refused goes back with "Update Review" on its page, then "Resubmit to App Review" on
+  the submission's page.
