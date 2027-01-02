@@ -415,7 +415,7 @@ fn a_job_canceled_before_it_is_started_gives_the_row_back_only_with_all_its_cred
     }
 }
 
-const UNKNOWN: &str = "The cloud does not know this job any more, so nobody can say whether it was made and paid for. \
+const UNKNOWN: &str = "The cloud does not know this job anymore, so nobody can say whether it was made and paid for. \
                        Look at your credits before you make it again.";
 
 /// The files are sent, and the answer to `start` was lost.

@@ -1056,7 +1056,7 @@
       {
        "sel": "import-consent",
        "name": "Your voice, or permission",
-       "what": "Tick it only if it is true: import your own voice, or one whose owner gave you explicit permission. **Import** stays grayed out without it.",
+       "what": "Select it only if it is true: import your own voice, or one whose owner gave you explicit permission. **Import** stays grayed out without it.",
        "more": "consent-privacy#whose-voice"
       },
       {
@@ -1066,7 +1066,7 @@
       },
       {
        "sel": "import-submit",
-       "what": "Copies the files into the voice's folder. The voice becomes the active one, shows as **Trained** and needs no training. The button needs a name, a model, a clip and the tick.",
+       "what": "Copies the files into the voice's folder. The voice becomes the active one, shows as **Trained** and needs no training. The button needs a name, a model, a clip and the select.",
        "more": "import-voice-model#import"
       }
      ]

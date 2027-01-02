@@ -356,7 +356,7 @@ def _bare(line: str, start: int, end: int, said: str, at: int) -> _Change:
 def _changes(line: str, said: str) -> Iterator[_Change]:
     """What to replace in ``line`` to get ``said``, as whole words."""
     old, new = (list(_TOKEN.finditer(text.translate(_APOSTROPHES))) for text in (line, said))
-    # The same end first, else the dot of an abbreviation is matched with the full stop of the sentence.
+    # The same end first, else the dot of an abbreviation is matched with the period of the sentence.
     pairs = enumerate(zip(reversed(old), reversed(new), strict=False))
     end = next((i for i, (a, b) in pairs if a[0] != b[0]), min(len(old), len(new)))
     texts = [[m[0] for m in tokens[: len(tokens) - end]] for tokens in (old, new)]
@@ -389,7 +389,7 @@ def _changes(line: str, said: str) -> Iterator[_Change]:
 
 
 def _other(said: str, chosen: str, reading: str) -> str | None:
-    """``said`` with another ``reading``, which begins a sentence or stands beside a full stop as the chosen one did."""
+    """``said`` with another ``reading``, which begins a sentence or stands beside a period as the chosen one did."""
     if chosen not in said and chosen:
         chosen, reading = chosen[0].upper() + chosen[1:], reading[:1].upper() + reading[1:]
     return said.replace(chosen, reading, 1) if chosen and chosen in said else None

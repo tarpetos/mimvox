@@ -15,7 +15,7 @@ fn after_a_restart(s: &mut AppState, name: &str) -> Value {
     saved["items"].as_array().unwrap().last().unwrap()["kind"].clone()
 }
 
-fn tick(s: &mut AppState, chapters: &[usize]) {
+fn select(s: &mut AppState, chapters: &[usize]) {
     d(s).chapters.iter_mut().enumerate().for_each(|(i, c)| c.include = chapters.contains(&i));
 }
 
@@ -57,14 +57,14 @@ fn same_from_the_queue(app: fn() -> AppState, press: Press, kind: &str, method: 
 
 #[test]
 fn a_book_begun_in_the_middle_from_the_queue_tells_the_places_of_its_chapters() {
-    let press: Press = |s| (tick(s, &[2, 4]), read_book(s)).1;
+    let press: Press = |s| (select(s, &[2, 4]), read_book(s)).1;
     let start = same_from_the_queue(app, press, "book", "book.start");
     assert_eq!((places(&start), &start["total"]), (vec![3, 5], &json!(CHAPTERS.len())));
 }
 
 #[test]
 fn chapters_added_from_the_queue_tell_their_places_and_those_the_book_has() {
-    let press: Press = |s| (tick(s, &[0, 1, 2, 3]), read_book(s)).1;
+    let press: Press = |s| (select(s, &[0, 1, 2, 3]), read_book(s)).1;
     let add = same_from_the_queue(read_in_the_middle, press, "book_more", "book.add");
     assert_eq!((places(&add), &add["numbers"], &add["total"]), (vec![1, 2, 4], &json!([3, 5]), &json!(CHAPTERS.len())));
 }
@@ -92,7 +92,7 @@ fn resume_on_a_row_tells_the_places_as_the_book_screen_does() {
 #[test]
 fn a_book_tried_again_tells_the_places_it_was_added_with() {
     let mut s = app();
-    tick(&mut s, &[2, 4]);
+    select(&mut s, &[2, 4]);
     read_book(&mut s);
     let first = sent(&s, "book.start");
     answer(&mut s, "book.start", Err(EngineError::new("internal", "No.")));

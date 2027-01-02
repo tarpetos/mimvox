@@ -1161,7 +1161,7 @@ pub fn scenes() -> &'static [super::Scene] {
         ("book-where-begun-left", super::book::scene_where_begun_left),
         ("book-cloud-reads-left", super::book::scene_cloud_reads_left),
         ("book-begun-left", super::book::scene_begun_left),
-        ("book-begun-unticked", super::book::scene_begun_unticked),
+        ("book-begun-deselected", super::book::scene_begun_deselected),
         ("book-m4b-missing", super::book::scene_m4b_missing),
         ("book-where-finished", super::book::scene_where_finished),
         ("redub-where-review", redub::scene_where_review),

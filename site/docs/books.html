@@ -43,13 +43,13 @@
       <ol class="steps">
         <li>Open <strong>Speak</strong> and switch to <strong>Book</strong> at the top right of the text box.</li>
         <li>Press <strong>Open book…</strong>, or drop the file on the window.</li>
-        <li>Check the list of chapters. Untick what you do not want read, such as a table of contents or notes.</li>
+        <li>Check the list of chapters. Deselect what you do not want read, such as a table of contents or notes.</li>
         <li>Under <strong>Voices</strong>, keep <strong>One voice</strong> and choose the voice for the <strong>Narrator</strong>. Set the language and the rest of the <strong>Style</strong> panel as for <a href="speak">Speak</a>.</li>
-        <li>In the <strong>Output</strong> panel, choose the format under <strong>Save as</strong>. Tick <strong>Also make an M4B audiobook</strong> if you want one file for an audiobook player.</li>
+        <li>In the <strong>Output</strong> panel, choose the format under <strong>Save as</strong>. Select <strong>Also make an M4B audiobook</strong> if you want one file for an audiobook player.</li>
         <li>Press <strong>Read the book</strong>. While something else is being made or waits, the button reads <strong>Add to queue</strong>, and the book is read when its turn comes.</li>
         <li>When it is done, press <strong>Open folder</strong> to see the files.</li>
       </ol>
-      <figure class="shot"><img src="../screenshots/book.png" alt="Book mode reading Moby-Dick: chapter 4 of 9, 41%, ready in about 20 minutes. The first three chapters have a check mark and a play button. On the right are the Style panel, the Output panel with both boxes ticked, and Your books." loading="lazy"><figcaption>Three chapters are read and can be played; the fourth is being read.</figcaption></figure>
+      <figure class="shot"><img src="../screenshots/book.png" alt="Book mode reading Moby-Dick: chapter 4 of 9, 41%, ready in about 20 minutes. The first three chapters have a check mark and a play button. On the right are the Style panel, the Output panel with both boxes checked, and Your books." loading="lazy"><figcaption>Three chapters are read and can be played; the fourth is being read.</figcaption></figure>
 
       <p>With a commercial license, a book with one voice can also be read on rented graphics cards: see <a href="commercial-mode#cloud">Long jobs in the Mimvox cloud</a>.</p>
 
@@ -63,14 +63,14 @@
       <h2 id="chapters">Set up the chapters</h2>
       <p>Mimvox finds the chapters in the table of contents of an EPUB, the headings of a DOCX, ODT, FB2, Markdown or HTML file, the bookmarks of a PDF, or lines such as <em>Chapter 1</em>, <em>CHAPTER IV</em> or <em>Розділ 1</em> in a text file.</p>
       <ul>
-        <li><strong>Choose:</strong> tick the chapters to read. <strong>Select all</strong> and <strong>Deselect all</strong> are at the top of the list.</li>
+        <li><strong>Choose:</strong> select the chapters to read. <strong>Select all</strong> and <strong>Deselect all</strong> are at the top of the list.</li>
         <li><strong>Rename:</strong> click the title.</li>
         <li><strong>Split:</strong> the split button cuts a chapter in two at the paragraph nearest its middle. A chapter that is a single paragraph cannot be split.</li>
         <li><strong>Join:</strong> the join button joins the next chapter into this one.</li>
         <li><strong>Remove:</strong> the trash button takes the chapter out of the book.</li>
       </ul>
-      <p>The totals above the list show the ticked chapters, their words, about how long the audio will be and how long it takes to make. Before this computer has read a first chapter, the time to make is a rough range when OmniVoice reads the book on an NVIDIA card or on the processor. Otherwise the panel says <em>After chapter 1</em>. After that chapter, the time follows the measured speed.</p>
-      <p>Your work is kept: close the app, and the book opens again with your chapters, names and ticks. The <strong>×</strong> (<strong>Close this file</strong>) only puts the book away. It stays in <strong>Your books</strong>, and a click opens it as you left it.</p>
+      <p>The totals above the list show the selected chapters, their words, about how long the audio will be and how long it takes to make. Before this computer has read a first chapter, the time to make is a rough range when OmniVoice reads the book on an NVIDIA card or on the processor. Otherwise the panel says <em>After chapter 1</em>. After that chapter, the time follows the measured speed.</p>
+      <p>Your work is kept: close the app, and the book opens again with your chapters, names and check marks. The <strong>×</strong> (<strong>Close this file</strong>) only puts the book away. It stays in <strong>Your books</strong>, and a click opens it as you left it.</p>
 
       <h3 id="split">No chapters, or very long ones</h3>
       <p>Many files have no chapter marks that Mimvox can see, and a whole novella comes in as one chapter of two hours. Then press <strong>Split automatically</strong> at the bottom of the totals. <strong>Undo split</strong> puts the chapters of the file back, and also undoes any renaming or joining done since.</p>
@@ -90,7 +90,7 @@
       <p>Turn on the switch in the <strong>Normox</strong> panel, and numbers, dates, units and abbreviations are said as words, in the form the sentence needs. The book's own text keeps its digits. The text that follows a chapter as it plays shows the words.</p>
       <p>In 11 languages Normox can tell where it is not sure: Czech, English, French, German, Italian, Polish, Portuguese, Russian, Spanish, Turkish and Ukrainian. Check those places before the book is read:</p>
       <ol class="steps">
-        <li>Press <strong>Check</strong> next to <strong>Unsure places</strong>. The list shows such places in the ticked chapters, each with the words around it.</li>
+        <li>Press <strong>Check</strong> next to <strong>Unsure places</strong>. The list shows such places in the selected chapters, each with the words around it.</li>
         <li>Pick another reading, or press <strong>Type my own</strong>. Where you choose nothing, Mimvox says the marked reading.</li>
       </ol>
       <p>Your choices stay with the book after a restart. What is already read keeps its sound until you read the chapter again. The list does not hold every mistake: Normox can also be wrong where it is sure. More about it is in <a href="normox">Numbers, dates and units as words</a>.</p>
@@ -99,10 +99,10 @@
       <p>Every chapter becomes its own file in the book's folder, <code>outputs/books/</code> and the title of the book, in <a href="data-folder">your data folder</a>.</p>
       <ul>
         <li><strong>Save as</strong> chooses the format of the chapters: WAV, MP3, FLAC, OGG, Opus, M4A or AIFF.</li>
-        <li><strong>Also make an M4B audiobook</strong> adds one file with chapter marks, for audiobook players. It is made when all the ticked chapters are read, also when you tick the box while the book is read.</li>
+        <li><strong>Also make an M4B audiobook</strong> adds one file with chapter marks, for audiobook players. It is made when all the selected chapters are read, also when you select the box while the book is read.</li>
         <li><strong>Read chapter titles</strong> reads the title aloud, then pauses, before the text. When the text already opens with its title, within its first few short lines, the title is not read twice.</li>
       </ul>
-      <p>A file name starts with the number of the chapter in the whole list, also when other chapters are not ticked. A book of chapters 3 and 5 has the files <code>03 - …</code> and <code>05 - …</code>.</p>
+      <p>A file name starts with the number of the chapter in the whole list, also when other chapters are not selected. A book of chapters 3 and 5 has the files <code>03 - …</code> and <code>05 - …</code>.</p>
 
       <h2 id="progress">Follow the progress and listen</h2>
       <p>While the book is read, the panel shows <em>Chapter k of n</em>, the percentage, how much audio is made out of the expected total, when it will be ready, and the speed. <em>20× faster than real time</em> means that an hour of audio takes three minutes. All of it is about the chapters being read now, not those read before.</p>
@@ -112,7 +112,7 @@
       <h2 id="pause">Pause, resume or cancel</h2>
       <ul>
         <li><strong>Pause</strong> stops at once and frees the graphics card for other work.</li>
-        <li><strong>Resume</strong> continues from the sentence where it stopped. If you unticked chapters meanwhile, it goes on without them.</li>
+        <li><strong>Resume</strong> continues from the sentence where it stopped. If you deselected chapters meanwhile, it goes on without them.</li>
         <li><strong>Cancel</strong> stops and drops the unfinished chapter. The finished chapters stay. If you go on later, that chapter starts again.</li>
       </ul>
       <p>If the app closes while a book is read, the book is marked <em>Interrupted</em> at the next start. Press <strong>Resume</strong>.</p>
@@ -125,8 +125,8 @@
       <h2 id="more-chapters">Read more chapters later</h2>
       <ol class="steps">
         <li>Open the book from <strong>Your books</strong>.</li>
-        <li>Tick the chapters you want now.</li>
-        <li>Press <strong>Read the book</strong>. The ticked chapters that are not read yet go into the same book and folder, with the voices set now.</li>
+        <li>Select the chapters you want now.</li>
+        <li>Press <strong>Read the book</strong>. The selected chapters that are not read yet go into the same book and folder, with the voices set now.</li>
       </ol>
       <p>The M4B then has all chapters in the order of the list.</p>
       <details class="fold">
@@ -164,7 +164,7 @@
       <h2 id="example">Example: an EPUB to MP3 chapters</h2>
       <ol class="steps">
         <li>In <strong>Speak</strong>, switch to <strong>Book</strong>, press <strong>Open book…</strong> and choose <code>Meditations.epub</code>. Three chapters appear, and the language says <em>English (detected)</em>.</li>
-        <li>In <strong>Output</strong>, set <strong>Save as</strong> to <strong>MP3</strong> and tick <strong>Also make an M4B audiobook</strong>.</li>
+        <li>In <strong>Output</strong>, set <strong>Save as</strong> to <strong>MP3</strong> and select <strong>Also make an M4B audiobook</strong>.</li>
         <li>Press <strong>Read the book</strong>. When it finishes, your data folder has:</li>
       </ol>
       <pre><code>outputs/books/Meditations (excerpts)/
@@ -177,9 +177,9 @@
       <h3 id="m4b-missing">The M4B is not there</h3>
       <p>The Book screen says what it waits for:</p>
       <ul>
-        <li><strong>Chapters are not read yet.</strong> The screen names them. Read them, or untick them.</li>
+        <li><strong>Chapters are not read yet.</strong> The screen names them. Read them, or deselect them.</li>
         <li><strong>Only the M4B is missing.</strong> Press the button the message names, for example <strong>Read the book</strong>. It makes the M4B alone, and no chapter is read again.</li>
-        <li><strong>ffmpeg cannot make it.</strong> The M4B needs ffmpeg (the program that writes sound files) with AAC. Without it, untick <strong>Also make an M4B audiobook</strong> to finish the book.</li>
+        <li><strong>ffmpeg cannot make it.</strong> The M4B needs ffmpeg (the program that writes sound files) with AAC. Without it, deselect <strong>Also make an M4B audiobook</strong> to finish the book.</li>
       </ul>
       <h3 id="memory-wait">Waiting for free memory…</h3>
       <p>The computer ran short of memory. Reading goes on by itself from the same sentence. Closing other programs helps.</p>

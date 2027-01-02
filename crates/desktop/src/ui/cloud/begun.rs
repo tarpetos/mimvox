@@ -45,7 +45,7 @@ enum Checked {
     Cut {
         is_there: bool,
     },
-    /// What it was made from is not known any more.
+    /// What it was made from is not known anymore.
     Unknown,
 }
 

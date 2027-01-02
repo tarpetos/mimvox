@@ -261,7 +261,7 @@ ffmpeg, plus the speech worker's `separate_vocals` (Mel-Band RoFormer) when back
   the job runs, "Cleaning" / "Removing background music" · File k of n · name, a progress bar and Cancel. Under the
   well, a "Remove background music" checkbox with the hint "Cleaner reference from videos with music; a little slower."
   sends `remove_music` true / false; it is remembered as `remove_music` in `settings.json`, and until the user sets it
-  it is ticked when the engine reports `device.backend` `cuda`, `rocm` or `xpu`. Dropping files anywhere on the Voices screen
+  it is selected when the engine reports `device.backend` `cuda`, `rocm` or `xpu`. Dropping files anywhere on the Voices screen
   starts the job for the active voice (the well lights up while files hover). When done: "12 files combined · 7:32 ·
   reference set: 11.4 s from file 3", "Background music removed from 9 of 12 files." (or "Background music not
   removed: <music_reason>." in the warning color; nothing when it was turned off), a play button for the new

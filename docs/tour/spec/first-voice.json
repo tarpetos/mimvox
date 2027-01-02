@@ -65,7 +65,7 @@
       },
       {
        "sel": "components-all",
-       "what": "Ticks every part but ZONOS3-Small, up to 70 GB in all. When everything is ticked, the button says **Only what is required** and keeps the speech engine and one voice-cloning model, 10 to 13 GB with OmniVoice.",
+       "what": "Selects every part but ZONOS3-Small, up to 70 GB in all. When everything is selected, the button says **Only what is required** and keeps the speech engine and one voice-cloning model, 10 to 13 GB with OmniVoice.",
        "more": "install#parts"
       },
       {
@@ -101,7 +101,7 @@
    "area": "First start",
    "title": "More parts to install",
    "scene": "onboarding-setup.mid",
-   "about": "The middle of the welcome page: the picture shows the rest of the list of parts. Tick what you want; anything left out can be installed later, if this computer can run it.",
+   "about": "The middle of the welcome page: the picture shows the rest of the list of parts. Select what you want; anything left out can be installed later, if this computer can run it.",
    "ignore": [
     "language-pill"
    ],
@@ -163,17 +163,17 @@
       },
       {
        "sel": "=Omnilingual ASR",
-       "what": "Writes down speech in 19 languages that Whisper gets wrong, such as Georgian, Burmese, Khmer and Lao. About 3.9 GB, not ticked at first.",
+       "what": "Writes down speech in 19 languages that Whisper gets wrong, such as Georgian, Burmese, Khmer and Lao. About 3.9 GB, not selected at first.",
        "more": "install#more-parts"
       },
       {
        "sel": "=Speech, music and effects",
-       "what": "Splits a recording in Edit into tracks: each speaker, the music and the other sounds. About 1.5 GB, not ticked at first.",
+       "what": "Splits a recording in Edit into tracks: each speaker, the music and the other sounds. About 1.5 GB, not selected at first.",
        "more": "install#more-parts"
       },
       {
        "sel": "=Better noise removal",
-       "what": "Cleaner recordings than the built-in noise removal gives. About 0.3 GB, not ticked at first. It needs a graphics card.",
+       "what": "Cleaner recordings than the built-in noise removal gives. About 0.3 GB, not selected at first. It needs a graphics card.",
        "more": "recording-quality#better-noise"
       },
       {
@@ -234,7 +234,7 @@
         "=This folder does not exist yet: setup creates it."
        ],
        "name": "Free space",
-       "what": "The free space on that drive. The line turns yellow when the parts you ticked need more. If the folder cannot be used, the reason stands here and **Run setup** is grayed out.",
+       "what": "The free space on that drive. The line turns yellow when the parts you selected need more. If the folder cannot be used, the reason stands here and **Run setup** is grayed out.",
        "more": "install#location"
       }
      ]
@@ -244,7 +244,7 @@
      "pins": [
       {
        "sel": "Run setup",
-       "what": "Downloads and installs the ticked parts into this folder. You can leave it running. What you leave out can be installed later, if this computer can run it.",
+       "what": "Downloads and installs the selected parts into this folder. You can leave it running. What you leave out can be installed later, if this computer can run it.",
        "go": "first-start-setup",
        "name": "Run setup"
       },
@@ -293,13 +293,13 @@
      "pins": [
       {
        "sel": "components-all",
-       "what": "Ticks every part in the list.",
+       "what": "Selects every part in the list.",
        "more": "helpers#set-up"
       },
       {
        "sel": "n~Voice-cloning models.*",
        "name": "Voice-cloning models",
-       "what": "Tick the model that you use on your main computer. At least one stays ticked. OmniVoice is not in the list, because Commercial mode does not allow it.",
+       "what": "Select the model that you use on your main computer. At least one stays selected. OmniVoice is not in the list, because Commercial mode does not allow it.",
        "more": "helpers#need"
       },
       {
@@ -323,7 +323,7 @@
    "area": "First start",
    "title": "Setup is running",
    "scene": "onboarding-setup-running",
-   "about": "Setup downloads and installs the parts you ticked. You can leave it running and come back.",
+   "about": "Setup downloads and installs the parts you selected. You can leave it running and come back.",
    "ignore": [
     "language-pill"
    ],
@@ -344,7 +344,7 @@
         "=Finishing"
        ],
        "name": "Steps",
-       "what": "Each part has its own step. A tick means that it is done.",
+       "what": "Each part has its own step. A check mark means that it is done.",
        "more": "install#setup"
       },
       {
@@ -1755,7 +1755,7 @@
       "Run setup"
      ],
      "title": "Run setup",
-     "text": "You need a microphone, a quiet room, the internet, and free disk space: 10 to 13 GB for the engine and one voice model, 5 to 10 GB for **Voice training**, and 4 GB to spare.\nOn the welcome page tick the parts you want, scroll to the end, check **Install location** and press **Run setup**.\nIf Mimvox is set up already, open **Voice**, then **Record**, and begin with the step about the language.",
+     "text": "You need a microphone, a quiet room, the internet, and free disk space: 10 to 13 GB for the engine and one voice model, 5 to 10 GB for **Voice training**, and 4 GB to spare.\nOn the welcome page select the parts you want, scroll to the end, check **Install location** and press **Run setup**.\nIf Mimvox is set up already, open **Voice**, then **Record**, and begin with the step about the language.",
      "more": "install#setup"
     },
     {

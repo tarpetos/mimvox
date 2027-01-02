@@ -67,7 +67,7 @@
             {
               "sel": "~receiver-trained-.*",
               "name": "Send my trained voices there",
-              "what": "On at first. The voice's model then goes there encrypted, without your recordings, and is deleted there after the computers disconnect. The helper does the last step for it too, if **Voice training** is installed there. Untick it to keep trained voices on this computer.",
+              "what": "On at first. The voice's model then goes there encrypted, without your recordings, and is deleted there after the computers disconnect. The helper does the last step for it too, if **Voice training** is installed there. Deselect it to keep trained voices on this computer.",
               "more": "helpers#trained-voices"
             },
             {
@@ -169,7 +169,7 @@
       "area": "Helpers",
       "title": "Remove a helper",
       "scene": "receivers_remove",
-      "about": "The question after you press the bin next to a computer.",
+      "about": "The question after you press the trash can next to a computer.",
       "region": [
         780,
         470,
@@ -288,7 +288,7 @@
             {
               "sel": "=Not used now",
               "name": "Not used now",
-              "what": "The computer waits for Commercial mode. Its switch and its tick are gray until then.",
+              "what": "The computer waits for Commercial mode. Its switch and its check mark are gray until then.",
               "more": "helpers#stop"
             },
             {
@@ -446,12 +446,12 @@
                 "n~The speech engine is not installed yet\\."
               ],
               "name": "State of the engine",
-              "what": "Setup downloads the speech engine and the models you tick. If it stops, it goes on where it stopped.",
+              "what": "Setup downloads the speech engine and the models you select. If it stops, it goes on where it stopped.",
               "more": "install#setup"
             },
             {
               "sel": "components-all",
-              "what": "Ticks all parts that a helper can use. The button then says **Only what is required** and takes the extra ticks away again.",
+              "what": "Selects all parts that a helper can use. The button then says **Only what is required** and takes the extra check marks away again.",
               "more": "install#parts"
             },
             {
@@ -464,7 +464,7 @@
                 "n~Voice cloning in 53.*"
               ],
               "name": "Voice models",
-              "what": "Tick the model that you use on your main computer: both need the same one. At least one stays ticked. The rest of the page, with **Run setup**, is further down.",
+              "what": "Select the model that you use on your main computer: both need the same one. At least one stays selected. The rest of the page, with **Run setup**, is further down.",
               "more": "helpers#need"
             }
           ]

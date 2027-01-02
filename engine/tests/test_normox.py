@@ -161,7 +161,7 @@ def test_the_changes_give_what_normox_says(models):
 
 
 def test_it_reads_before_the_text_is_cut():
-    """segment_text ends a segment at the full stop of "ca.", and the words after it are what Normox needs."""
+    """segment_text ends a segment at the period of "ca.", and the words after it are what Normox needs."""
     seen = []
 
     def read(text, within=None):

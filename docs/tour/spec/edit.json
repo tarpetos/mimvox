@@ -332,7 +332,7 @@
             {
               "sel": "~lang-(?!scrim|menu|list).*",
               "name": "A language",
-              "what": "Click to choose it. The common ones are at the top, and a tick marks the one in use. Bosnian is translated as Croatian.",
+              "what": "Click to choose it. The common ones are at the top, and a check mark shows the one in use. Bosnian is translated as Croatian.",
               "more": "dub-video#translation"
             }
           ]
@@ -529,7 +529,7 @@
       "area": "Edit",
       "title": "Review before dubbing",
       "scene": "redub_dub_review",
-      "about": "The dub waits here when **Review text before dubbing** was ticked. Nothing has been spoken yet.",
+      "about": "The dub waits here when **Review text before dubbing** was selected. Nothing has been spoken yet.",
       "region": [
         16,
         222,
@@ -1031,12 +1031,12 @@
           "pins": [
             {
               "sel": "=Translate the transcript",
-              "what": "Tick it, pick a language your voice speaks beside **To**, then transcribe again.",
+              "what": "Select it, pick a language your voice speaks beside **To**, then transcribe again.",
               "more": "convert-respeak#problems"
             },
             {
               "sel": "transcribe",
-              "what": "Writes the speech down once more, with the translation if it is ticked. This replaces your edits.",
+              "what": "Writes the speech down once more, with the translation if it is selected. This replaces your edits.",
               "more": "convert-respeak#respeak"
             },
             {
@@ -1623,7 +1623,7 @@
             {
               "sel": "checkbox",
               "name": "Subtitles",
-              "what": "Tick it to show the spoken text in the picture. A result of **Convert voice** has no text, so its video gets none.",
+              "what": "Select it to show the spoken text in the picture. A result of **Convert voice** has no text, so its video gets none.",
               "more": "results#video"
             },
             {
@@ -1928,7 +1928,7 @@
           "scene": "redub_dub_ready",
           "sel": "=Review text before dubbing",
           "title": "Ask to see the text first",
-          "text": "Tick **Review text before dubbing**. Machine translation makes mistakes, most often with names and slang. With the tick, the job stops before anything is spoken.\nWithout it, the dub is made in one go.",
+          "text": "Select **Review text before dubbing**. Machine translation makes mistakes, most often with names and slang. With this box checked, the job stops before anything is spoken.\nWithout it, the dub is made in one go.",
           "more": "dub-video#review"
         },
         {
@@ -2112,7 +2112,7 @@
             "cancel-transcribe"
           ],
           "title": "Get the text",
-          "text": "Leave **Spoken language** on **Auto-detect**, or set it. To hear the text in another language, tick **Translate the transcript**. That needs the Translation module, about 1.6 GB.\nThen press **Transcribe**. The picture shows the moment after: the progress is where the button was, and **Cancel** stops it.",
+          "text": "Leave **Spoken language** on **Auto-detect**, or set it. To hear the text in another language, select **Translate the transcript**. That needs the Translation module, about 1.6 GB.\nThen press **Transcribe**. The picture shows the moment after: the progress is where the button was, and **Cancel** stops it.",
           "more": "convert-respeak#respeak"
         },
         {
@@ -2129,7 +2129,7 @@
           "scene": "redub_respeak_timing_keep",
           "sel": "redub-fold-panel",
           "title": "Choose the timing",
-          "text": "Press **Change** on the **Output** line. For an audio file **Keep original timing** is off at first: your natural pace, and the length may change. Tick it to fit each line into its original time. Speech may then be sped up.\nA video result always keeps the timing.",
+          "text": "Press **Change** on the **Output** line. For an audio file **Keep original timing** is off at first: your natural pace, and the length may change. Select it to fit each line into its original time. Speech may then be sped up.\nA video result always keeps the timing.",
           "more": "dub-video#timing"
         },
         {

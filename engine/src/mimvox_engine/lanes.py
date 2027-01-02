@@ -203,7 +203,7 @@ class Lane:
         """Its block ended, one way or another."""
 
     def work_over(self) -> None:
-        """No block is asked for any more."""
+        """No block is asked for anymore."""
 
     def resting(self) -> bool:
         return _now() < self.rests_until

@@ -95,7 +95,7 @@ pub struct Count {
     pub all: usize,
     /// The places in the request of those that did not come and can be sent alone.
     pub left: Vec<u32>,
-    /// A chapter that arrived is not in the folder any more: the cloud may still give it again.
+    /// A chapter that arrived is not in the folder anymore: the cloud may still give it again.
     pub has_moved: bool,
     /// The one file of the whole book is there, or was not asked for.
     pub has_m4b: bool,

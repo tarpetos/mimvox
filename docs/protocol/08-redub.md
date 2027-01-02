@@ -207,7 +207,7 @@ GPU meanwhile (`not_ready` with the `reason` `paused`; the preload is not done a
      edits the translation -> `redub.render` (`mode:"respeak"`, `translated:true`, `target_language`);
   3. same-language re-speak: `redub.transcribe` -> edit -> `redub.render` (`mode:"respeak"`, `language` from the transcript;
      any language the speech model speaks);
-  4. `redub.render` with `mode: "convert"` straight away;
+  4. `redub.render` with `mode: "convert"` right away;
   5. video with subtitles: `redub.transcribe` -> edit -> `redub.render` (`mode:"subtitles"`, `language` from the
      transcript; the app's "Pictures: Black / Photos" choice as `images` (over a video too, in place of its picture)
      and "Fade in and between photos" as `transitions` (for a video "Video / Black / Photos", Black sent as `picture:"black"`); the file, the edited transcript and the photos are kept in
@@ -216,11 +216,11 @@ GPU meanwhile (`not_ready` with the `reason` `paused`; the preload is not done a
   the engine's `languages`; Re-speak has "Spoken language" and "Translate the transcript" with "To". With both
   translators installed (`hello` `translators`) Translate & dub also offers "Translation quality: Better (7B) /
   Faster (1.8B)", sent as `translator` with `redub.dub` and with a translating `redub.transcribe` (without the choice the
-  app sends `null`). Both Translate & dub and Re-speak have "Keep original timing" (sent as `timing`: `keep` when ticked,
+  app sends `null`). Both Translate & dub and Re-speak have "Keep original timing" (sent as `timing`: `keep` when selected,
   `natural` when not), with the hint "Fits each phrase into the original timing; may speed up speech." or "Natural
   pace; the result can be longer." (for a video it adds that the result is audio only and stays in sync, or drifts
-  out of sync). It is ticked by default for a video (`redub.probe` `has_video`; by the file extension until the probe
-  answers; with no file yet) and unticked for an audio file; once the user changes it, the choice is remembered per
+  out of sync). It is selected by default for a video (`redub.probe` `has_video`; by the file extension until the probe
+  answers; with no file yet) and deselected for an audio file; once the user changes it, the choice is remembered per
   kind of file in `settings.json` (`redub_timing`: `{"audio":"keep|natural","video":"keep|natural"}`, only the kinds
   the user set). The choices are remembered in `settings.json` (`redub_language`, `redub_target`, `redub_translator`). Badges read "Ukrainian · from English"; a render of a
   translated text sends `translated:true` and `target_language`, a same-language one `language`.
@@ -229,9 +229,9 @@ GPU meanwhile (`not_ready` with the `reason` `paused`; the preload is not done a
   `redub_keep_background`), sent as `output` and `keep_background` with `redub.dub` / `redub.render` (an audio source
   sends `output:"audio"`, `keep_background:false`); `redub.prepare` gets `separate:true` when the job will need the
   stems. With the video output Translate & dub and Re-speak also show **"Subtitles in <language>"** (default off;
-  `redub_subtitles`) with **Bottom / Top** beside it once ticked (`redub_subtitle_position: "bottom"|"top"`), sent as
+  `redub_subtitles`) with **Bottom / Top** beside it once selected (`redub_subtitle_position: "bottom"|"top"`), sent as
   `subtitles` and `subtitle_position`; a `subtitle_note` is shown as a warning toast. With the video output "Keep
-  original timing" is shown ticked and locked ("A video result always keeps the
+  original timing" is shown selected and locked ("A video result always keeps the
   original timing ..."). The Done card and the history rows play the audio result (`path_play`) with the player,
   the player bar shows `video_path`'s picture in step with the audio, "Show in folder" selects the video (the audio sits next to it
   under the same name), "Export as..." converts the audio; a history row of a video result has a "Video" badge. A

@@ -566,7 +566,7 @@ impl Line {
                 Some(entry) if entry.starts > i.starts => newer.push(key),
                 Some(_) => return true,
                 None => {
-                    let gone = EngineError::new("cancelled", "The job is not in this queue any more.");
+                    let gone = EngineError::new("cancelled", "The job is not in this queue anymore.");
                     ended.extend(i.id.clone().map(|id| (id, gone)));
                 }
             }

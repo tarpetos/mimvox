@@ -1124,7 +1124,7 @@ fn what_the_user_looks_at_is_asked_for_again_once_it_is_old() {
 
 #[test]
 fn a_press_after_the_last_card_was_taken_is_refused_once() {
-    const TAKEN: &str = "No graphics card is free any more, so nothing was sent. Look at the wait and choose again.";
+    const TAKEN: &str = "No graphics card is free anymore, so nothing was sent. Look at the wait and choose again.";
     let (free, none, usual) = (supplied(3, None), supplied(0, None), supplied(0, Some(740)));
     for (told, now, is_refused) in [
         (free, none, true),

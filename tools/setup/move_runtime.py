@@ -394,7 +394,7 @@ def prepare(old: Path | None, new: Path, windows: bool, force: bool) -> tuple[Pa
     if old is None:
         raise MoveError("no current data directory found; pass --data-dir <current dir>")
     if _pathcheck().within(new, old) or _pathcheck().within(old, new):
-        raise MoveError("the new folder must not be inside the old one (or the other way round)")
+        raise MoveError("the new folder must not be inside the old one (or the other way around)")
     if not resume:
         if not (old / "runtime").is_dir() and not (old / "runtime.toml").is_file():
             raise MoveError(f"nothing to move: no runtime in {old}")

@@ -552,12 +552,12 @@
       },
       {
        "sel": "=Don't show again",
-       "what": "Tick it, and the card does not come back after you close it.",
+       "what": "Select it, and the card does not come back after you close it.",
        "more": "commercial-mode#price"
       },
       {
        "sel": "offer-close",
-       "what": "Closes the card. Without the tick it can come back after a day.",
+       "what": "Closes the card. Without the check mark it can come back after a day.",
        "more": "commercial-mode#price"
       },
       {

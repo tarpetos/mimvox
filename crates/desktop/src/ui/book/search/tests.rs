@@ -70,7 +70,7 @@ fn a_search_sends_the_chapters_of_its_press_and_brings_the_speakers() {
     d.chapters.truncate(2);
     frees(&mut s, id);
     let params = sent(&s, "book.cast");
-    assert_eq!(params["chapters"].as_array().unwrap().len(), CHAPTERS.len() - 1, "the ticked ones");
+    assert_eq!(params["chapters"].as_array().unwrap().len(), CHAPTERS.len() - 1, "the selected ones");
     assert_eq!((&params["cast"], params.get("again")), (&json!("fast"), None));
     answer(&mut s, "book.cast", job());
     assert!(finding_speakers(&s) && runs(&s));

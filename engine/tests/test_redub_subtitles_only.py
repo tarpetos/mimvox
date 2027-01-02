@@ -87,7 +87,7 @@ def photos(tmp_path):
         ([{"path": "a.png", "start": 0}, {"path": "b.png"}], "bad_request", "give every image a start, or none"),
         ([{"path": "a.png", "start": 1}, {"path": "b.png", "start": 2}], "bad_request", "the first image must start"),
         ([{"path": "a.png", "start": 0}, {"path": "b.png", "start": 0}], "bad_request", "image 2 must start after"),
-        ([{"path": "a.png"}, {"path": "gone.png"}], "not_found", "A picture is not there any more"),
+        ([{"path": "a.png"}, {"path": "gone.png"}], "not_found", "A picture is not there anymore"),
     ],
 )
 def test_bad_images(tmp_path, sound, photos, images, code, message):

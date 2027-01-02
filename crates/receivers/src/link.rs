@@ -622,7 +622,7 @@ impl Talk {
         }
     }
 
-    /// False when that block is not made any more.
+    /// False when that block is not made anymore.
     fn cancel(&mut self, link: &mut Link, id: u64) -> bool {
         if let Some(at) = link.asks.iter().position(|a| a.id == id) {
             if link.asks.remove(at).told {

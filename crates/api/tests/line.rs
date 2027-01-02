@@ -1377,7 +1377,7 @@ async fn a_job_of_commercial_mode_waits_for_a_lost_license_and_the_others_go_on(
     let mut events = rig.hub.subscribe();
     rig.hub.set_line_mode(LineMode::Commercial);
     let seen = until(&mut events, "queue.started", Some(&paid)).await;
-    assert_eq!(seen[0].data, json!({ "ahead": 0 }), "it waits for nothing any more");
+    assert_eq!(seen[0].data, json!({ "ahead": 0 }), "it waits for nothing anymore");
     assert_eq!(rig.asked("tts.generate").await[0]["text"], "Paid.");
 }
 

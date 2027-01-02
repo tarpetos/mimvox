@@ -1729,7 +1729,7 @@ fn volume_menu(s: &AppState, p: Palette) -> Option<El> {
     Some(el().key("pb-volume-layer").pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).child(scrim).child(panel))
 }
 
-/// Loop: two arrows chasing each other round a rounded rectangle.
+/// Loop: two arrows chasing each other around a rounded rectangle.
 static LOOP: rune::Icon = rune::Icon {
     name: "loop",
     view: 16.0,

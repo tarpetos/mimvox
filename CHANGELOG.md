@@ -57,9 +57,9 @@
 * **A warning before ZONOS3-Mini reads a text nobody understands:** this can happen when the voice speaks another
   language than the text, such as an English voice with a Ukrainian text. Speak and Edit now say so and suggest a
   reference clip in the language of the text or another model.
-* **A new installation takes less disk space:** setup now ticks only OmniVoice among the voice-cloning models; tick
+* **A new installation takes less disk space:** setup now selects only OmniVoice among the voice-cloning models; select
   others there, or install them later. What you have installed stays. In that list, OmniVoice and Ukrainian speech now
-  say that they are for non-commercial use only. If only the cloud is to make your speech, tick **No voice model now**.
+  say that they are for non-commercial use only. If only the cloud is to make your speech, select **No voice model now**.
 * **Chatterbox stops after the last word:** it often went on with noise or made-up words for up to three seconds after a
   sentence. Mimvox now cuts the speech at the pause after the last word, and makes the sentence again when there is no
   such pause.
@@ -105,7 +105,7 @@
 * **Repair in Settings > Modules:** when something does not work, one button makes the speech engine and the installed
   modules again and downloads only what is broken or missing. Your voices, books, results and settings stay as they are,
   and the old engine is replaced only once the new one works.
-* **Setup tidies up after itself:** after an update it deletes the downloaded packages that only an earlier version of
+* **Setup cleans up after itself:** after an update it deletes the downloaded packages that only an earlier version of
   Mimvox could use. They took up to several GB in the data folder.
 * **Normox reads English units right at the end of a sentence:** "The film runs 90 min. Then came 3 guests." was read
   with "ninety minute"; now it is "ninety minutes". The same goes for km, kg and other units. After this update the app
@@ -261,7 +261,7 @@
   now finish loading, and Pause and Cancel take effect at once.
 * **A canceled book is counted anew:** after **Cancel**, the deleted audio of unfinished chapters still counted when
   the book was read again, so its length and the time left were shown too long. Now only the audio that is there counts.
-* **Chapters read later keep the book's order:** when a book was started with some chapters unticked and they were read
+* **Chapters read later keep the book's order:** when a book was started with some chapters deselected and they were read
   later, the M4B could have its chapters in the wrong order, and a later chapter could replace the file of another one
   with the same title. A chapter's file now has its number in the book from the start: a book of chapters 3 and 5 has
   the files 03 and 05. An older book gets the right order when you go on with it or read one of its chapters again, if
@@ -286,7 +286,7 @@
   canceled or ffmpeg was missing, **Read the book** stayed off. It now makes the M4B alone, and no chapter is read
   again.
 * **Book says what the M4B waits for:** an M4B is made when every chapter of the book is read. Book now names the
-  chapters still missing, says how many unticked chapters are read too, and tells you when the ffmpeg of this computer
+  chapters still missing, says how many deselected chapters are read too, and tells you when the ffmpeg of this computer
   cannot make an M4B.
 * **An open book is asked for again:** when the engine could not give the book that is open, its chapters looked unread
   until Mimvox was restarted. Mimvox now asks for it again by itself.
@@ -316,11 +316,11 @@
   a voice of the book was deleted or may not be used: Mimvox now checks that first and keeps the old files.
 * **A computer that helps says what it does:** its window shows how much speech it has made for the other computer and
   how fast, and says when it loads the voice model or waits for the next part.
-* **A book reads only the chapters you tick:** untick chapters of a paused book and it goes on without them; its
-  progress, length and time left cover the ticked ones. While it is read, the Book screen shows what every computer
+* **A book reads only the chapters you select:** deselect chapters of a paused book and it goes on without them; its
+  progress, length and time left cover the selected ones. While it is read, the Book screen shows what every computer
   does, how much speech it made and how fast it is.
 * **A setup stopped at a bad moment can be repaired:** **Cancel** pressed while setup replaced packages could leave a
-  voice model that no longer started, and running setup again did not help. Now the next setup puts it right.
+  voice model that no longer started, and running setup again did not help. Now the next setup fixes it.
 
 ## 0.13.3
 
@@ -704,7 +704,7 @@
   Cyrillic user name ([#205](https://github.com/tarpetos/mimvox/issues/205)).
 * **A model that does not fit says so instead of crashing, on any hardware:** when a model runs out of graphics
   memory or RAM, it is unloaded and the app says which model could not run and what was short. Nothing is predicted
-  from fixed figures any more: no model is refused, or left out by setup, because of the size of the card or the RAM;
+  from fixed figures anymore: no model is refused, or left out by setup, because of the size of the card or the RAM;
   every model tries the card, then the processor. When RAM runs short is the operating system's call (Linux: its memory
   pressure; Windows: memory in use being evicted, and its commit limit), so a model that does not fit is stopped before
   the computer freezes, and the app keeps running. On a 4 GB laptop with 8 GB of RAM, where VoxCPM2 crashed four
@@ -801,7 +801,7 @@
 * **Books read in one, two or three voices:** with **Three voices**, the narrator, the men and the women each have
   their own voice; **Two voices** gives the second one to the men or the women. **Find who speaks** has a local
   language model (Gemma 4 12B through llama.cpp, the new *Character voices* part in **Settings** > **Modules**, 7.4 GB)
-  read the ticked chapters and say who says each line, in any language the speech models speak. **Fast** reads them
+  read the selected chapters and say who says each line, in any language the speech models speak. **Fast** reads them
   once (96% of 384 English lines right); **Careful** reads them twice and leaves the lines the two disagree on to the
   narrator. Lines it cannot place go to the narrator. For programs: `book.cast`, `book.cast_status`, and `voices`
   and `cast` in `book.start`.
@@ -811,11 +811,11 @@
   and changes it; Book warns when a role's voice was made for another role.
 * **Chapters analyzed once stay analyzed:** each line is known by its text, so chapters merged or split again need
   no new search; a brain marks the chapters Gemma has read (yellow: no dialogue, nothing to read), only the ones not
-  read yet are searched, and **Search again** reads the ticked ones anew.
+  read yet are searched, and **Search again** reads the selected ones anew.
 * **Every book has its own draft in the Book workspace:** Your books lists each book once as *Draft*, *In progress* or
   *Finished*; chapters read are marked with ✓, ▶ and ↻ (read again), more chapters can be read into the same book,
   chapters and drafts can be removed, and **Open folder** shows the files. Voices, accuracy and chapters are locked
-  while a book is read; Resume and ↻ take the settings set now; an M4B ticked during reading is made when it ends.
+  while a book is read; Resume and ↻ take the settings set now; an M4B selected during reading is made when it ends.
   While a book is read, Redub and training wait, and Subtitle video works beside it.
 * **HolosTTS is picked in Speak's Model menu** for Ukrainian, in place of the *Exact stress* checkbox, and reads
   without the zero-shot converter; *Closer voice* is gone, it made the Ukrainian r burr. Style shows only what
@@ -994,7 +994,7 @@
 * **Linux microphones:** the list shows each microphone once by its name (*HD-Audio Generic · ALC897 Analog*)
   instead of ALSA's plugins and device codes (*pipewire*, *hw:CARD=Generic,DEV=0*).
 * Speak's **Clear the text** button stays in place, disabled, when there is no text.
-* In setup's list, a part that cannot be unticked (the speech engine, the last voice-cloning model) keeps the same
+* In setup's list, a part that cannot be deselected (the speech engine, the last voice-cloning model) keeps the same
   checkbox, dimmed, instead of a smaller gray one.
 
 ## 0.6.0
@@ -1177,7 +1177,7 @@ Thanks to @shiwng for all of these (#53, #54, #55).
   minutes are cut between paragraphs where the story moves on, never inside a sentence. Parts are named *Частина 1*,
   *Part 1*... in the book's language.
 * **A book draft survives a restart:** an opened file with its chapters as you left them (split, joined, renamed,
-  ticked) comes back when you open the app again, until you read it or close it.
+  selected) comes back when you open the app again, until you read it or close it.
 * **Each book shows its voice:** the book list names the voice each book was read with (or *voice deleted*), the
   active voice's books first; on start the active voice's unfinished book opens.
 * **Listening to a book:** when a chapter ends in the player, the next one plays if it is made (not with loop on).
@@ -1259,7 +1259,7 @@ Thanks to @shiwng for all of these (#53, #54, #55).
   the card at 36 W), elsewhere the bar draws them over the cached rest of the window. The header, the background and
   each panel are drawn once and reused until they change; the big panels no longer blur the (already soft) light
   fields behind them; hover highlights settle faster.
-* **Player:** no Stop button any more (pause, the knob and Close cover it). The knob moves on by the clock between
+* **Player:** no Stop button anymore (pause, the knob and Close cover it). The knob moves on by the clock between
   the audio's position reports and takes a seek at once, so it neither hops back and forth nor jumps back after a
   drag.
 

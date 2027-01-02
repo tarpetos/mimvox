@@ -81,7 +81,7 @@ pub(super) fn runs(s: &AppState) -> bool {
     of_draft(s).is_some_and(|i| i.status == Status::Running)
 }
 
-/// Searches the ticked chapters now, or puts the search in line. `again`: also those that were searched before.
+/// Searches the selected chapters now, or puts the search in line. `again`: also those that were searched before.
 pub(super) fn add(s: &mut AppState, again: bool) {
     commit_rename(s);
     let Some(d) = s.book.draft.as_ref().filter(|_| of_draft(s).is_none()) else { return };
@@ -152,7 +152,7 @@ fn running(s: &AppState) -> Option<queue::Item> {
     s.queue.running().and_then(|id| s.queue.get(id)).filter(|i| i.kind == Kind::Cast).cloned()
 }
 
-/// Under the button of its book, while the same chapters are ticked.
+/// Under the button of its book, while the same chapters are selected.
 fn say_error(s: &mut AppState, item: &queue::Item, why: &str) {
     if let Some(path) = source(item) {
         change_cast(s, path, |c| c.error = Some(why.to_owned()));

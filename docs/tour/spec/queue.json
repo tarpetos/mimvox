@@ -184,7 +184,7 @@
             {
               "sel": "queue-pick-holos",
               "name": "The model it has",
-              "what": "The tick marks the model that will read the text now. HolosTTS shows only for Ukrainian.",
+              "what": "The check mark shows the model that will read the text now. HolosTTS shows only for Ukrainian.",
               "more": "voice-models#pick"
             },
             {
@@ -259,7 +259,7 @@
             {
               "sel": "queue-pick-omnivoice",
               "name": "The model it was made with",
-              "what": "The tick marks it. Press it to make the text once more with the same model.",
+              "what": "The check mark shows it. Press it to make the text once more with the same model.",
               "more": "queue#change-model"
             },
             {

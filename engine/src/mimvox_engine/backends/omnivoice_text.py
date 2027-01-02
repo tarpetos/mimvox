@@ -440,7 +440,7 @@ def _uk(text):
     text = _numbers.dates_and_groups(_ungroup(text), "uk")
     # abbreviations: plain words, or a \0 marker for units that agree with a number
     for pat, rep in _UK_ABBR:
-        # an abbreviation that ends a sentence keeps the full stop it shared with it
+        # an abbreviation that ends a sentence keeps the period it shared with it
         text = re.sub(
             r"(?<![\wʼ'’])" + pat + r"(?=\s*$|\s+[A-ZА-ЯІЇЄҐ])",
             rep + ("." if pat.endswith(".") else ""),

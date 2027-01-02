@@ -655,7 +655,7 @@ async def tts_generate(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     # The clip that will speak and its real language (a foreign one carries its accent into `lang`).
     ref_fields = await aio.run_io(reflang.fields, ref, lang, choice.accent == "native-us", backend.copies_accent)
     dropped = marks.dropped(text, backend.marks)
-    # Before the cut: segment_text ends a segment at the full stop of "ca." and "ul.", and Normox needs what follows it.
+    # Before the cut: segment_text ends a segment at the period of "ca." and "ul.", and Normox needs what follows it.
     if with_normox:
         await normox.prepare(ctx, lang)
     said = await normox.say(spoken, lang, with_normox)

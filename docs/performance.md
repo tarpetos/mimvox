@@ -248,7 +248,7 @@ On the 8 GB laptop the first request's voice-clone prompt took the worker from 3
   GPU gives back pages that only carried the weights to the card. On the CPU they are the weights, read in full at
   every step: a trim right after loading took the working set from 3.7 GB to 0 (all but 0.04 % of the weights' pages)
   and the first 16-step segment from 37-48 s to 54 s here, with 20 GB free and the pages still in RAM; on a full
-  machine they come back from the compression store or the page file. No trim on the CPU any more.
+  machine they come back from the compression store or the page file. No trim on the CPU anymore.
 - **The allocator.** PyTorch on Windows allocates CPU tensors with mimalloc, which decommits freed blocks 10 ms later:
   a 16-step segment took 6.6-9.2 million page faults (fresh zeroed pages for every activation). With
   `MIMALLOC_PURGE_DELAY=1000` it took 33-57 thousand and 37-39 s instead of 48-49 s, but held 10.6 GB instead of

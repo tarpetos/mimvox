@@ -299,7 +299,7 @@ segments, when read, have `kind: "title"`; a title read as one segment has the c
 file (name, format, detected language, encoding), the totals (chapters, words, about how long the audio is and how long
 it takes to make), the chapter list with include boxes, click-to-rename titles and split / join buttons, and **Read the
 book**. A read chapter shows its real length, the others an estimate that follows how the read ones came out. While it
-reads: chapter k of n (the ticked and read ones), percent, audio made, time left, the speed of now, what each computer
+reads: chapter k of n (the selected and read ones), percent, audio made, time left, the speed of now, what each computer
 does for it when others help (see [Receivers](11-receivers.md#methods-and-events-of-a-host)), and per chapter done
 (with a play button through the player bar) / in progress (part i of n) / waiting; **Pause**, **Cancel**, **Resume**
 and **Open folder**. The right column keeps the Style panel (the voice settings; Expressiveness has its own value for

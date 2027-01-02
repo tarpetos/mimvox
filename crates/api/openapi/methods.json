@@ -2313,7 +2313,7 @@
     {
       "name": "book.settings",
       "summary": "Change a book's settings",
-      "description": "Sets skip, voice_id, voices, cast, m4b, read_titles, exact_stress, normox or readings for what the book reads from now on, also while it is read, except that readings and skip given then are used only after a pause; an M4B ticked then is made when the reading ends. In Commercial mode a voice for non-commercial use is bad_request with reason personal_voice, and one whose origin is not known with reason voice_origin_unknown and its id as detail: answer with voices.rename and designed_by.",
+      "description": "Sets skip, voice_id, voices, cast, m4b, read_titles, exact_stress, normox or readings for what the book reads from now on, also while it is read, except that readings and skip given then are used only after a pause; an M4B selected then is made when the reading ends. In Commercial mode a voice for non-commercial use is bad_request with reason personal_voice, and one whose origin is not known with reason voice_origin_unknown and its id as detail: answer with voices.rename and designed_by.",
       "job": false,
       "events": [],
       "params": {
@@ -2462,7 +2462,7 @@
           },
           "skip": {
             "type": "array",
-            "description": "Indexes of the chapters not to read now; a chapter that is read is ignored. The book is done once the others are read. Kept until another list comes, so a request without it leaves out the same ones, and [] reads every chapter; a finished book goes on with a chapter that is not in the list any more",
+            "description": "Indexes of the chapters not to read now; a chapter that is read is ignored. The book is done once the others are read. Kept until another list comes, so a request without it leaves out the same ones, and [] reads every chapter; a finished book goes on with a chapter that is not in the list anymore",
             "items": {
               "type": "integer",
               "minimum": 0

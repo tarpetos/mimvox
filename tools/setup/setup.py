@@ -2789,7 +2789,7 @@ class Setup:
             if match and match.group(1) not in keep:
                 found.setdefault(match.group(1), []).append(entry)
         for version, entries in sorted(found.items()):
-            say(f"Removing Python {version} from {self.python_dir}: no environment uses it any more.")
+            say(f"Removing Python {version} from {self.python_dir}: no environment uses it anymore.")
             try:
                 for entry in sorted(entries, key=lambda p: not (p.is_symlink() or _is_junction(p))):
                     if entry.is_symlink() or _is_junction(entry):
@@ -2800,7 +2800,7 @@ class Setup:
                 warn(f"Python {version} could not be removed ({error}); it only takes some disk space.")
 
     def prune_package_cache(self) -> None:
-        """Deletes what no uv of this version can use any more: packages an earlier uv keeps in its own folders."""
+        """Deletes what no uv of this version can use anymore: packages an earlier uv keeps in its own folders."""
         cache = self.package_cache
         if not cache.is_dir() or not _pathcheck().same(Path(self.env()["UV_CACHE_DIR"]), cache):
             return
