@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import os
 import re
 import shutil
 import time
@@ -13,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import soundfile as sf
 
 from . import (
     accent,
@@ -28,13 +30,10 @@ from . import (
     speech,
     tts,
     voices,
-    watermark,
     zsvc,
 )
 from . import audio_util as au
-from .backends import SynthParams
 from .i18n import t
-from .lanes import LANES, Conversion
 from .registry import Context, EngineError, failure, method
 
 log = logging.getLogger("mimvox.dialogue")
@@ -44,6 +43,7 @@ GAP_DEFAULT_MS = 350.0
 GAP_MAX_MS = 10_000.0
 PAUSE_MAX_MS = 30_000.0
 TRACK_MODES = ("combined", "folder", "multichannel")
+_BLOCK = 65536
 _BAD_NAME = re.compile(r'[<>:"/\\|?*\x00-\x1f]+')
 
 
@@ -84,15 +84,28 @@ class _LineSpec:
     choice: accent.Choice
     zs: zsvc.Bound | None
     pause_ms: int | None
+    with_normox: bool
     segs: list[tts.Segment]
 
 
-def _pick(line: dict[str, Any], params: dict[str, Any], key: str, default: Any = None) -> Any:
-    v = line.get(key)
-    if v is not None:
-        return v
-    v = params.get(key)
-    return default if v is None else v
+def _merge_line(params: dict[str, Any], item: dict[str, Any]) -> dict[str, Any]:
+    return {
+        **{k: v for k, v in params.items() if k != "lines" and v is not None},
+        **{k: v for k, v in item.items() if v is not None},
+    }
+
+
+def _line_choice(
+    spec: _LineSpec, choice: accent.Choice | None = None, native: accent.Native | None = None
+) -> dict[str, Any]:
+    ch = choice or spec.choice
+    return {
+        "line": spec.index,
+        "voice_id": spec.voice_id,
+        "model": spec.backend.name,
+        **ch.fields(),
+        **(native.fields() if native else {}),
+    }
 
 
 def _unique_stem(data: config.DataDir, ext: str | None = None) -> str:
@@ -102,7 +115,7 @@ def _unique_stem(data: config.DataDir, ext: str | None = None) -> str:
 
     def taken(nm: str) -> bool:
         if ext is None:
-            return (data.outputs / nm).exists()
+            return (data.outputs / nm).exists() or (data.outputs / f"{nm}{results.SIDECAR}").exists()
         return (data.outputs / f"{nm}.{ext}").exists() or (play_dir / f"{nm}.wav").exists()
 
     while taken(name):
@@ -111,20 +124,82 @@ def _unique_stem(data: config.DataDir, ext: str | None = None) -> str:
     return name
 
 
+def _write_zeros(out: sf.SoundFile, count: int, zeros: np.ndarray) -> None:
+    while count > 0:
+        n = min(len(zeros), count)
+        out.write(zeros[:n])
+        count -= n
+
+
+def _write_mono_mix(path: Path, chunks: list[np.ndarray], total_samples: int, ref_path: Path | None = None) -> None:
+    """Write all sequential chunks as one mono WAV in blocks (full loudness, no channel averaging)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_name(f"{path.name}.part-{os.getpid()}")
+    part.open("wb").close()
+    try:
+        with sf.SoundFile(part, "w", au.OUT_SR, 1, "PCM_16", format="WAV") as out:
+            if tag := au.tag_text(True):
+                out.comment = tag
+            for x in chunks:
+                for offset in range(0, len(x), _BLOCK):
+                    out.write(np.clip(x[offset : offset + _BLOCK], -1.0, 1.0))
+        if ref_path is not None:
+            with contextlib.suppress(OSError):
+                st = ref_path.stat()
+                os.utime(part, ns=(st.st_atime_ns, st.st_mtime_ns))
+        part.replace(path)
+    except sf.LibsndfileError as exc:
+        au.no_room(path, total_samples * 2, exc)
+        raise
+    finally:
+        part.unlink(missing_ok=True)
+
+
+def _save_combined(data: config.DataDir, chunks: list[np.ndarray], out_fmt: str) -> tuple[dict[str, Any], float]:
+    full = np.concatenate(chunks)
+    return media.save_result(data, full, au.OUT_SR, "dialogue_", out_fmt), au.duration_s(full)
+
+
 def _save_multichannel(
     data: config.DataDir,
-    channels: np.ndarray,
+    chunks: list[np.ndarray],
+    spoken_samples: list[int],
+    seg_speakers: list[int],
     speakers: list[dict[str, str]],
+    total_samples: int,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     data.outputs.mkdir(parents=True, exist_ok=True)
     name = _unique_stem(data, "wav")
     path = data.outputs / f"{name}.wav"
-    au.write_wav(path, channels, au.OUT_SR, ai_generated=True)
-    if channels.shape[0] <= 2:
+    n_ch = len(speakers)
+    part = path.with_name(f"{path.name}.part-{os.getpid()}")
+    part.open("wb").close()
+    buf = np.zeros((_BLOCK, n_ch), dtype=np.float32)
+    try:
+        with sf.SoundFile(part, "w", au.OUT_SR, n_ch, "PCM_16", format="WAV") as out:
+            if tag := au.tag_text(True):
+                out.comment = tag
+            for x, n_spoken, spk_i in zip(chunks, spoken_samples, seg_speakers, strict=True):
+                for offset in range(0, len(x), _BLOCK):
+                    n = min(_BLOCK, len(x) - offset)
+                    block = buf[:n]
+                    block.fill(0.0)
+                    if offset < n_spoken:
+                        spoken_end = min(n, n_spoken - offset)
+                        block[:spoken_end, spk_i] = np.clip(x[offset : offset + spoken_end], -1.0, 1.0)
+                    out.write(block)
+        part.replace(path)
+    except sf.LibsndfileError as exc:
+        au.no_room(path, total_samples * n_ch * 2, exc)
+        raise
+    finally:
+        part.unlink(missing_ok=True)
+
+    if n_ch == 1:
         play = path
     else:
         play = data.tmp / media.PLAY_DIR / f"{name}.wav"
-        au.write_wav(play, np.clip(channels.sum(axis=0), -1.0, 1.0), au.OUT_SR, ai_generated=True)
+        _write_mono_mix(play, chunks, total_samples, path)
     saved = {"path": path, "path_play": play, "format": "wav"}
     tracks = [
         {"channel": i + 1, "voice_id": spk["voice_id"], "voice_name": spk["voice_name"], "path": path}
@@ -135,9 +210,12 @@ def _save_multichannel(
 
 def _save_folder(
     data: config.DataDir,
-    channels: np.ndarray,
+    chunks: list[np.ndarray],
+    spoken_samples: list[int],
+    seg_speakers: list[int],
     speakers: list[dict[str, str]],
     out_fmt: str,
+    total_samples: int,
 ) -> tuple[dict[str, Any], Path, list[dict[str, Any]]]:
     data.outputs.mkdir(parents=True, exist_ok=True)
     folder = data.outputs / _unique_stem(data, None)
@@ -145,6 +223,7 @@ def _save_folder(
     ext = media._EXPORT[out_fmt]["ext"]
     pathcheck.remove_tree(tmp_folder, ignore_errors=True)
     tmp_folder.mkdir(parents=True, exist_ok=True)
+    zeros = np.zeros(_BLOCK, dtype=np.float32)
     try:
         entries: list[dict[str, Any]] = []
         used_names: set[str] = set()
@@ -156,7 +235,21 @@ def _save_folder(
                 k += 1
             used_names.add(stem.lower())
             wav_tmp = tmp_folder / f"{stem}.wav"
-            au.write_wav(wav_tmp, channels[i], au.OUT_SR, ai_generated=True)
+            try:
+                with sf.SoundFile(wav_tmp, "w", au.OUT_SR, 1, "PCM_16", format="WAV") as out:
+                    if tag := au.tag_text(True):
+                        out.comment = tag
+                    for x, n_spoken, spk_i in zip(chunks, spoken_samples, seg_speakers, strict=True):
+                        if spk_i == i:
+                            for offset in range(0, n_spoken, _BLOCK):
+                                end = min(n_spoken, offset + _BLOCK)
+                                out.write(np.clip(x[offset:end], -1.0, 1.0))
+                            _write_zeros(out, len(x) - n_spoken, zeros)
+                        else:
+                            _write_zeros(out, len(x), zeros)
+            except sf.LibsndfileError as exc:
+                au.no_room(wav_tmp, total_samples * 2, exc)
+                raise
             final_fmt = out_fmt
             if out_fmt == "wav":
                 final_name = f"{stem}.wav"
@@ -184,12 +277,13 @@ def _save_folder(
         pathcheck.remove_tree(tmp_folder, ignore_errors=True)
         raise
     first = entries[0]["path"]
-    if entries[0]["format"] == "wav":
+    if len(speakers) == 1 and entries[0]["format"] == "wav":
         play = first
     else:
-        play = data.tmp / media.PLAY_DIR / f"{folder.name}_01.wav"
-        au.write_wav(play, channels[0], au.OUT_SR, ai_generated=True)
-    saved = {"path": first, "path_play": play, "format": entries[0]["format"]}
+        play = data.tmp / media.PLAY_DIR / f"{folder.name}.wav"
+        newest = max((e["path"] for e in entries), key=lambda p: p.stat().st_mtime_ns)
+        _write_mono_mix(play, chunks, total_samples, newest)
+    saved = {"path": first, "path_play": play, "format": entries[0]["format"], "folder": folder}
     return saved, folder, entries
 
 
@@ -250,10 +344,7 @@ async def tts_dialogue(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
         vid = str(item["voice_id"])
         text = str(item["text"])
         meta, ref, pth, idx, has_pth = voice_cache[vid]
-        merged = {
-            **{k: params[k] for k in params if k != "lines"},
-            **item,
-        }
+        merged = _merge_line(params, item)
         if not merged.get("language"):
             merged["language"] = str(meta.get("language") or "en")
         temperature = tts._num(merged, "expressiveness", 0.8, 0.1, 1.5)
@@ -310,6 +401,7 @@ async def tts_dialogue(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
                 choice=choice,
                 zs=zs,
                 pause_ms=pause_ms,
+                with_normox=with_normox,
                 segs=[],
             )
         )
@@ -321,9 +413,8 @@ async def tts_dialogue(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
         await normox.prepare(ctx, lang)
 
     total_segs = 0
-    for spec, item in zip(specs, raw_lines, strict=True):
-        with_normox = normox.asked({**params, **item})
-        said = await normox.say(spec.text, spec.lang, with_normox)
+    for spec in specs:
+        said = await normox.say(spec.text, spec.lang, spec.with_normox)
         segs = tts.segment_text(said, spec.backend.count_tokens, supported=spec.backend.marks)
         if not segs:
             raise EngineError("bad_request", t("tts.nothing_to_say"))
@@ -346,6 +437,7 @@ async def tts_dialogue(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
         "speakers": speaker_order,
         "tracks_mode": tracks_mode,
         "dropped_marks": dropped,
+        "line_choices": [_line_choice(s) for s in specs],
     }
 
 
@@ -370,7 +462,6 @@ async def _run_dialogue(
         await aio.run_io(tts._prepare_jobdir, data, jobdir)
         await speech.yield_gpu()
 
-        # Prepare native-us reference overrides once per unique (ref, choice, voice_match).
         native_cache: dict[tuple[Path, accent.Choice, float], accent.Native | None] = {}
         for spec in specs:
             if spec.choice.accent == "native-us":
@@ -378,8 +469,23 @@ async def _run_dialogue(
                 if key not in native_cache:
                     native_cache[key] = await aio.run_io(accent.prepare, spec.choice, spec.ref, spec.voice_match)
 
-        work_items: list[tuple[_LineSpec, int, tts.Segment, int]] = []
-        for line_i, spec in enumerate(specs):
+        resolved: list[tuple[accent.Choice, accent.Native | None, zsvc.Bound | None]] = []
+        for spec in specs:
+            choice = spec.choice
+            zs = spec.zs
+            native = native_cache.get((spec.ref, choice, spec.voice_match)) if choice.accent == "native-us" else None
+            if choice.accent == "native-us" and native is None:
+                choice = accent.Choice("own", choice.native_voice, "unavailable")
+                if spec.choice.converter == "zero-shot":
+                    zs = None
+            resolved.append((choice, native, zs))
+
+        line_choices = [
+            _line_choice(spec, choice, native) for spec, (choice, native, _zs) in zip(specs, resolved, strict=True)
+        ]
+
+        flat: list[tuple[_LineSpec, accent.Native | None, zsvc.Bound | None, tts.Segment, int]] = []
+        for line_i, (spec, (_choice, native, zs)) in enumerate(zip(specs, resolved, strict=True)):
             last_line = line_i == len(specs) - 1
             for seg_i, seg in enumerate(spec.segs):
                 last_seg = seg_i == len(spec.segs) - 1
@@ -389,64 +495,47 @@ async def _run_dialogue(
                     pause = spec.pause_ms if spec.pause_ms is not None else gap_ms
                 else:
                     pause = seg.pause
-                work_items.append((spec, seg_i, seg, pause))
+                flat.append((spec, native, zs, seg, pause))
 
-        total_segs = len(work_items)
-        speaker_idx = {s["voice_id"]: i for i, s in enumerate(speakers)}
-        chunks: list[np.ndarray] = []
-        spoken_samples: list[int] = []
-        ready_at: list[float] = []
-        short: list[str] = []
-        timeline_rows: list[dict[str, Any]] = []
-        sample_cursor = 0
-
-        for i, (spec, _seg_i, seg, pause) in enumerate(work_items):
-            choice = spec.choice
-            zs = spec.zs
-            native = native_cache.get((spec.ref, choice, spec.voice_match)) if choice.accent == "native-us" else None
-            if choice.accent == "native-us" and native is None:
-                choice = accent.Choice("own", choice.native_voice, "unavailable")
-                if spec.choice.converter == "zero-shot":
-                    zs = None
+        total_segs = len(flat)
+        work_items: list[tts.WorkSegment] = []
+        for i, (spec, native, zs, seg, pause) in enumerate(flat):
             synth_ref, ref_text, pitch = (
                 (native.ref.path, native.ref.text, native.pitch) if native else (spec.ref, None, 0)
             )
             index_rate = native.index_rate if native is not None else spec.rvc_rate
-            conversion: Conversion | None = None
-            if zs is not None:
-                conversion = zsvc.Conversion(zs)
-            elif spec.worker is not None:
-                conversion = rvc.Conversion(spec.worker, spec.pth, spec.idx, index_rate, pitch)
-            turn = zs.turn if zs is not None else None
-            backends.UNSAID.set(unsaid := [])
-            path = await LANES.synthesize(
-                spec.backend,
-                seg.text,
-                spec.lang,
-                synth_ref,
-                SynthParams(
-                    out_path=jobdir / f"s{i}_tts.wav",
+            work_items.append(
+                tts.WorkSegment(
+                    index=i,
+                    text=seg.text,
+                    lang=spec.lang,
+                    backend=spec.backend,
+                    ref=synth_ref,
+                    reference_text=ref_text,
                     temperature=spec.temperature,
                     quality=spec.quality,
                     duration_factor=spec.duration_factor * marks.speed_factor(seg.speed),
-                    first=(i == 0),
-                    reference_text=ref_text,
                     style=seg.style,
-                ),
-                turn,
-                conversion=conversion,
+                    pause=pause,
+                    last=(i == total_segs - 1),
+                    zs=zs,
+                    worker=spec.worker,
+                    pth=spec.pth,
+                    idx=spec.idx,
+                    index_rate=index_rate,
+                    pitch=pitch,
+                    extra_chunk={"line": spec.index, "voice_id": spec.voice_id},
+                )
             )
-            if unsaid:
-                short.append(seg.text)
-            src: str | Path = path
-            if conversion is not None:
-                src = await conversion.finish(path, jobdir / f"s{i}_{'rvc' if zs is None else 'vc'}.wav")
-            await tts.one_loudness(src, seg.text, seg.style)
-            await watermark.mark(src)
-            last = i == total_segs - 1
-            x, chunk_path, dur, n_spoken = await aio.run_io(tts._chunk_from, src, i, last, pause, jobdir)
-            chunks.append(x)
-            spoken_samples.append(n_spoken)
+
+        chunks, spoken_samples, short_indices, _ = await tts.speak_segments(ctx, job, jobdir, work_items, t_start)
+
+        speaker_idx = {s["voice_id"]: i for i, s in enumerate(speakers)}
+        timeline_rows: list[dict[str, Any]] = []
+        seg_speakers: list[int] = []
+        sample_cursor = 0
+        for (spec, _native, _zs, seg, _pause), x, n_spoken in zip(flat, chunks, spoken_samples, strict=True):
+            seg_speakers.append(speaker_idx[spec.voice_id])
             timeline_rows.append(
                 {
                     "start": round(sample_cursor / au.OUT_SR, 3),
@@ -458,48 +547,29 @@ async def _run_dialogue(
                 }
             )
             sample_cursor += len(x)
-            LANES.count(path, dur)
-            now = time.time() - t_start
-            ready_at.append(now)
-            rtf = tts._rtf(ready_at, spoken_samples, 1)
-            ctx.emit(
-                "tts.chunk",
-                {
-                    "index": i,
-                    "line": spec.index,
-                    "voice_id": spec.voice_id,
-                    "path": chunk_path,
-                    "duration_s": dur,
-                    "segments": total_segs,
-                    "ready_s": round(now, 2),
-                    "rtf": round(rtf, 2),
-                },
-                job=job,
-            )
 
+        short = [flat[i][3].text for i in sorted(short_indices)]
         elapsed_s = round(time.time() - t_start, 2)
         unsaid_field = {"unsaid": short} if short else {}
-        preview_text = " ".join(s.text for s in specs)[:500]
+        full_text = "\n".join(s.text for s in specs)
+        base_about: dict[str, Any] = {
+            "kind": "speak",
+            "mode": "dialogue",
+            "tracks_mode": tracks_mode,
+            "voice_id": speakers[0]["voice_id"],
+            "voice_name": ", ".join(s["voice_name"] for s in speakers),
+            "speakers": speakers,
+            "text": full_text,
+            "language": specs[0].lang,
+            "elapsed_s": elapsed_s,
+            "segments": timeline_rows,
+            **unsaid_field,
+            "ai_generated": True,
+        }
 
         if tracks_mode == "combined":
-            full = np.concatenate(chunks)
-            saved = await aio.finish_or_stop(aio.run_io(media.save_result, data, full, au.OUT_SR, "dialogue_", out_fmt))
-            duration_s = au.duration_s(full)
-            about = {
-                "kind": "speak",
-                "mode": "dialogue",
-                "voice_id": speakers[0]["voice_id"],
-                "voice_name": ", ".join(s["voice_name"] for s in speakers),
-                "speakers": speakers,
-                "text": preview_text,
-                "language": specs[0].lang,
-                "duration_s": duration_s,
-                "elapsed_s": elapsed_s,
-                "segments": timeline_rows,
-                **unsaid_field,
-                "ai_generated": True,
-            }
-            await aio.finish_or_stop(aio.run_io(results.record, saved, about))
+            saved, duration_s = await aio.finish_or_stop(aio.run_io(_save_combined, data, chunks, out_fmt))
+            await aio.finish_or_stop(aio.run_io(results.record, saved, {**base_about, "duration_s": duration_s}))
             finish(
                 "tts.done",
                 {
@@ -508,65 +578,50 @@ async def _run_dialogue(
                     "elapsed_s": elapsed_s,
                     "speakers": speakers,
                     "tracks_mode": "combined",
+                    "line_choices": line_choices,
+                    **unsaid_field,
+                },
+            )
+        elif tracks_mode == "multichannel":
+            duration_s = round(sample_cursor / float(au.OUT_SR), 3)
+            saved, track_entries = await aio.finish_or_stop(
+                aio.run_io(_save_multichannel, data, chunks, spoken_samples, seg_speakers, speakers, sample_cursor)
+            )
+            about = {**base_about, "tracks": track_entries, "duration_s": duration_s}
+            await aio.finish_or_stop(aio.run_io(results.record, saved, about))
+            finish(
+                "tts.done",
+                {
+                    **saved,
+                    "duration_s": duration_s,
+                    "elapsed_s": elapsed_s,
+                    "speakers": speakers,
+                    "tracks_mode": "multichannel",
+                    "tracks": track_entries,
+                    "line_choices": line_choices,
                     **unsaid_field,
                 },
             )
         else:
-            channels = np.zeros((len(speakers), sample_cursor), dtype=np.float32)
-            at = 0
-            for (spec, _seg_i, _seg, _pause), x, n_spoken in zip(work_items, chunks, spoken_samples, strict=True):
-                channels[speaker_idx[spec.voice_id], at : at + n_spoken] = x[:n_spoken]
-                at += len(x)
-            duration_s = au.duration_s(channels)
-            if tracks_mode == "multichannel":
-                saved, track_entries = await aio.finish_or_stop(
-                    aio.run_io(_save_multichannel, data, channels, speakers)
-                )
-                about = {
-                    "kind": "speak",
-                    "mode": "dialogue",
-                    "voice_id": speakers[0]["voice_id"],
-                    "voice_name": ", ".join(s["voice_name"] for s in speakers),
-                    "speakers": speakers,
-                    "tracks": track_entries,
-                    "text": preview_text,
-                    "language": specs[0].lang,
+            duration_s = round(sample_cursor / float(au.OUT_SR), 3)
+            saved, folder, track_entries = await aio.finish_or_stop(
+                aio.run_io(_save_folder, data, chunks, spoken_samples, seg_speakers, speakers, out_fmt, sample_cursor)
+            )
+            about = {**base_about, "folder": folder, "tracks": track_entries, "duration_s": duration_s}
+            await aio.finish_or_stop(aio.run_io(results.record, saved, about))
+            finish(
+                "tts.done",
+                {
+                    **saved,
                     "duration_s": duration_s,
                     "elapsed_s": elapsed_s,
-                    "segments": timeline_rows,
+                    "speakers": speakers,
+                    "tracks_mode": "folder",
+                    "tracks": track_entries,
+                    "line_choices": line_choices,
                     **unsaid_field,
-                    "ai_generated": True,
-                }
-                await aio.finish_or_stop(aio.run_io(results.record, saved, about))
-                finish(
-                    "tts.done",
-                    {
-                        **saved,
-                        "duration_s": duration_s,
-                        "elapsed_s": elapsed_s,
-                        "speakers": speakers,
-                        "tracks_mode": "multichannel",
-                        "tracks": track_entries,
-                        **unsaid_field,
-                    },
-                )
-            else:
-                saved, folder, track_entries = await aio.finish_or_stop(
-                    aio.run_io(_save_folder, data, channels, speakers, out_fmt)
-                )
-                finish(
-                    "tts.done",
-                    {
-                        **saved,
-                        "folder": folder,
-                        "duration_s": duration_s,
-                        "elapsed_s": elapsed_s,
-                        "speakers": speakers,
-                        "tracks_mode": "folder",
-                        "tracks": track_entries,
-                        **unsaid_field,
-                    },
-                )
+                },
+            )
         log.info(
             "dialogue job %s done (%s, %d lines, %d speakers) in %.1fs",
             job,
@@ -581,5 +636,3 @@ async def _run_dialogue(
         finish("tts.error", failure(exc, t("tts.failed")))
     finally:
         tts.release_job(job)
-        with contextlib.suppress(OSError):
-            pathcheck.remove_tree(jobdir, ignore_errors=True)

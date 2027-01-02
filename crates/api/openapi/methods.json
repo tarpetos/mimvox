@@ -5505,7 +5505,7 @@
     {
       "name": "outputs.delete",
       "summary": "Delete a saved result",
-      "description": "Deletes the result file, files of the same name with other extensions and its sidecar, and path_play when given. Any path outside <data>/outputs or <data>/tmp/play, relative or a folder refuses the whole request with bad_request; a file that cannot be removed is internal.",
+      "description": "Deletes the result file, files of the same name with other extensions and its sidecar, and path_play when given. For a tts.dialogue folder result (passed as the folder or a track inside it), removes the folder and its sidecar together. Any path outside <data>/outputs or <data>/tmp/play, relative or any other folder refuses the whole request with bad_request; a file that cannot be removed is internal.",
       "job": false,
       "params": {
         "type": "object",
@@ -5677,14 +5677,19 @@
                 },
                 "mode": {
                   "type": "string",
-                  "description": "Redub mode (from the sidecar)",
+                  "description": "Redub mode, or dialogue for tts.dialogue (from the sidecar)",
                   "enum": [
                     "dub",
                     "convert",
                     "respeak",
                     "subtitles",
-                    "tracks"
+                    "tracks",
+                    "dialogue"
                   ]
+                },
+                "folder": {
+                  "type": "string",
+                  "description": "Output folder of a tts.dialogue folder result"
                 },
                 "source_name": {
                   "type": "string",
@@ -5725,7 +5730,7 @@
     {
       "name": "outputs.play",
       "summary": "Get a playable WAV for a saved result",
-      "description": "Returns path_play: path itself for a WAV, else a decoded copy in <data>/tmp/play, reused for the session unless the file changed since. path must be absolute and inside <data>/outputs (bad_request); a missing file is not_found; an undecodable one bad_request or internal.",
+      "description": "Returns path_play: path itself for a mono/stereo non-dialogue WAV, a mono sum mix in <data>/tmp/play for a multi-speaker dialogue (multichannel or folder), else a decoded copy in <data>/tmp/play, reused for the session unless the file changed since. path must be absolute and inside <data>/outputs (bad_request); a missing file is not_found; an undecodable one bad_request or internal.",
       "job": false,
       "params": {
         "type": "object",
@@ -8008,7 +8013,7 @@
     {
       "name": "tts.dialogue",
       "summary": "Generate a multi-speaker dialogue from lines with voices",
-      "description": "Speaks a sequence of lines with their assigned voices and answers {job, lines, segments, speakers, tracks_mode, dropped_marks}; audio arrives as tts.chunk events, then tts.done or tts.error. tracks selects one combined recording (combined), a folder of time-aligned files per speaker (folder), or one multichannel WAV with a channel per speaker (multichannel). Uses the one generation slot (cancel with tts.cancel). Errors: bad_request, not_found, not_ready, busy, no_memory.",
+      "description": "Speaks a sequence of lines with their assigned voices and answers {job, lines, segments, speakers, tracks_mode, dropped_marks, line_choices}; audio arrives as tts.chunk events, then tts.done or tts.error. tracks selects one combined recording (combined), a folder of time-aligned files per speaker (folder), or one multichannel WAV with a channel per speaker (multichannel). Uses the one generation slot (cancel with tts.cancel). Errors: bad_request, not_found, not_ready, busy, no_memory.",
       "job": true,
       "events": [
         "tts.chunk",
@@ -8239,6 +8244,57 @@
             "items": {
               "type": "string"
             }
+          },
+          "line_choices": {
+            "type": "array",
+            "description": "Per-line model and accent resolution in line order",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "integer",
+                  "description": "Line index (0-based)"
+                },
+                "voice_id": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "string",
+                  "description": "Chosen speech model for this line"
+                },
+                "accent": {
+                  "type": "string",
+                  "enum": [
+                    "own",
+                    "native-us"
+                  ]
+                },
+                "accent_converter": {
+                  "type": "string",
+                  "enum": [
+                    "rvc",
+                    "zero-shot"
+                  ]
+                },
+                "accent_fallback": {
+                  "type": "string",
+                  "enum": [
+                    "not_english",
+                    "no_converter",
+                    "unavailable"
+                  ]
+                },
+                "accent_note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "line",
+                "voice_id",
+                "model",
+                "accent"
+              ]
+            }
           }
         },
         "required": [
@@ -8246,7 +8302,8 @@
           "lines",
           "segments",
           "speakers",
-          "tracks_mode"
+          "tracks_mode",
+          "line_choices"
         ]
       }
     },
@@ -13482,6 +13539,65 @@
                   "type": "string"
                 }
               }
+            }
+          },
+          "line_choices": {
+            "type": "array",
+            "description": "Per-line model and final accent resolution in a tts.dialogue result",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "integer"
+                },
+                "voice_id": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "string"
+                },
+                "accent": {
+                  "type": "string",
+                  "enum": [
+                    "own",
+                    "native-us"
+                  ]
+                },
+                "accent_converter": {
+                  "type": "string",
+                  "enum": [
+                    "rvc",
+                    "zero-shot"
+                  ]
+                },
+                "accent_fallback": {
+                  "type": "string",
+                  "enum": [
+                    "not_english",
+                    "no_converter",
+                    "unavailable"
+                  ]
+                },
+                "accent_note": {
+                  "type": "string"
+                },
+                "native_voice": {
+                  "type": "string",
+                  "enum": [
+                    "male",
+                    "female"
+                  ]
+                },
+                "pitch": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "line",
+                "voice_id",
+                "model",
+                "accent"
+              ]
             }
           }
         },

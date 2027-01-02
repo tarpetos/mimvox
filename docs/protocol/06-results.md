@@ -24,7 +24,11 @@
   `licence` is the license the result was made under, `"MVX-0427193"`, or `null` in Personal mode and for a
   sidecar written before the field existed. A subtitles result of the user's own sound is `ai_generated:false`; one
   of generated speech takes `ai_generated:true` and the `licence` of its source)
-  plus, for Speak, `"text"` (the whole text), and for Redub `"mode"`
+  plus, for Speak, `"text"` (the whole text), for `tts.dialogue` (also `kind: "speak"`) `"mode": "dialogue"`,
+  `"tracks_mode"` (`combined` | `folder` | `multichannel`), `"speakers"` (`[{"voice_id","voice_name"}, ...]`),
+  `"folder"` (for `folder`, with the sidecar written beside the folder as `<folder>.result.json`), `"tracks"` (for
+  `folder` and `multichannel`: `[{"channel","voice_id","voice_name","path",...}, ...]`), `"text"` (all lines) and
+  `"segments"` entries that also carry `"line"`, `"voice_id"` and `"voice_name"`, and for Redub `"mode"`
   (`dub` | `convert` | `respeak` | `subtitles` | `tracks`; a `redub.render` with `"result_mode":"dub"` records `dub`),
   `"source_name"` (the source file's name), `"to"` (the language spoken: a dub's target, a respeak's text language)
   and `"language"` (a dub: the detected source language; a respeak or subtitles: the text language; a convert:
@@ -105,7 +109,9 @@ it at once. What an answer means:
   file where another mark was read.
 
 ## `outputs.list` (the saved results, after a restart too)
-- `books/` and other folders in `<data>/outputs` are skipped.
+- `books/` and other folders in `<data>/outputs` without a matching `<folder>.result.json` sidecar are skipped. A
+  `tts.dialogue` folder result with a sidecar is listed with `path` set to its first track file and `folder` to the
+  folder.
 - One entry per result: the files with one stem are one entry (`edit_<stamp>.mp3` + `edit_<stamp>.mp4` + its
   sidecar).
 - A result saved before sidecars (`legacy: true`) is recognized by its name only: `<YYYYMMDD_HHMMSS>[_N]` is Speak,
@@ -130,14 +136,19 @@ it at once. What an answer means:
 - The decoded copy keeps the file's channels and is made once, in `<data>/tmp/play/<stem>.wav`, for a file in a
   subfolder of `outputs` (a book's chapter) in a folder of its own there (tmp is emptied at every engine start). It is
   made again when the file was written since (edited in another program): a copy older than its file is not used. A
-  video path plays its first audio track. `path` is resolved through symlinks before it is checked.
+  video path plays its first audio track. For a multi-speaker `tts.dialogue` result (`multichannel` or `folder`),
+  `outputs.list` returns the cached mono sum mix in `<data>/tmp/play/` (or `null` after a restart) and `outputs.play`
+  builds that mono sum mix by summing speakers without channel averaging so each voice stays at full loudness. `path`
+  is resolved through symlinks before it is checked.
 - **App side:** the play button of a take and Redub's "Result" ask for it when their play path is not a WAV on disk
   (a result from an earlier session, or after an engine restart), then play the answer and keep it for the card.
 
 ## `outputs.delete` (delete a saved result)
 - Every path is resolved first (symlinks and `..` included) and checked before anything is removed, so one path outside
   the two folders deletes nothing. A Redub of a video saves `edit_<stamp>.<audio ext>` and `edit_<stamp>.<video ext>`
-  side by side: they go together, with the sidecar. A file held open by another program on Windows is `internal`.
+  side by side: they go together, with the sidecar. A `tts.dialogue` folder result (passed as the folder or as a track
+  inside it) removes the folder, its `<folder>.result.json` sidecar and `path_play` together; any other folder is
+  refused with `bad_request`. A file held open by another program on Windows is `internal`.
 - **App side:** the trash button on a Speak take card and on a Redub Results row asks "Delete this result?" inline,
   stops the result if it is playing, sends this request and drops the entry from the list when the answer arrives (an
   error leaves it and shows a toast).

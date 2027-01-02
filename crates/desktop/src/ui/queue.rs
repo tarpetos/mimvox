@@ -2490,6 +2490,7 @@ mod run_tests {
     #[test]
     fn a_design_of_the_api_is_named_as_one() {
         crate::i18n::set_for_thread(crate::i18n::Lang::En);
+        assert_eq!(view::api_work("tts.dialogue").0, Some(t("tab.speak")));
         assert_eq!(view::api_work("voices.design").0, Some(t("tab.design")));
         assert_eq!(view::api_work("voices.make_reference").0, Some(t("refclip.title")));
     }

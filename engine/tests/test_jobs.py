@@ -15,11 +15,13 @@ import numpy as np
 import pytest
 import soundfile as sf
 from mimvox_engine import (
+    accent,
     aio,
     backends,
     book,
     config,
     design,
+    dialogue,
     i18n,
     licensing,
     media,
@@ -110,6 +112,38 @@ def tts_generate(srv, monkeypatch):
     return tts.start_exclusive(srv, body)
 
 
+def tts_dialogue(srv, monkeypatch):
+    backend = Backend()
+    backend.synthesize = srv.block
+    data = config.data_dir(srv)
+    spec = dialogue._LineSpec(
+        index=0,
+        voice_id="v",
+        voice_name="Voice",
+        text="Hello.",
+        lang="en",
+        backend=backend,
+        ref=Path(),
+        pth=Path(),
+        idx=Path(),
+        worker=None,
+        rvc_rate=0.0,
+        voice_match=0.0,
+        temperature=0.8,
+        quality="fast",
+        duration_factor=1.0,
+        choice=accent.Choice("own"),
+        zs=None,
+        pause_ms=None,
+        with_normox=False,
+        segs=[types.SimpleNamespace(text="Hello.", speed=None, style=None, pause=0)],
+    )
+    speakers = [{"voice_id": "v", "voice_name": "Voice"}]
+    return tts.start_exclusive(
+        srv, lambda j: dialogue._run_dialogue(srv, j, data, [spec], speakers, 350, "wav", "combined")
+    )
+
+
 def book_start(srv, monkeypatch):
     backend = Backend()
     backend.synthesize = srv.block
@@ -194,6 +228,7 @@ def _async(fn):
 
 JOBS = {
     "tts.generate": (tts_generate, "tts.error"),
+    "tts.dialogue": (tts_dialogue, "tts.error"),
     "book.start": (book_start, "book.paused"),
     "book.resume": (book_start, "book.paused"),
     "book.cast": (book_cast, "book.cast_error"),

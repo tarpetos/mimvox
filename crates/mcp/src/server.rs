@@ -310,9 +310,8 @@ impl DialogueTracks {
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct DialogueLine {
-    /// Voice id or name (case-insensitive); default: the first voice of list_voices.
-    #[serde(default)]
-    pub voice: Option<String>,
+    /// Voice id or name (case-insensitive) from list_voices.
+    pub voice: String,
     /// Text for this speaker to say; speech marks work as in speak.
     pub text: String,
     /// ISO 639-1 language override for this line.
@@ -1888,21 +1887,20 @@ impl Mimvox {
         }
         let voices = self.voices().await?;
         let names = || voices.iter().filter_map(|v| v["name"].as_str()).collect::<Vec<_>>().join(", ");
-        let resolve = |wanted: Option<&str>| -> Result<&Value, ApiError> {
-            match wanted.map(str::trim).filter(|w| !w.is_empty()) {
-                Some(w) => voices
-                    .iter()
-                    .find(|v| v["id"].as_str() == Some(w))
-                    .or_else(|| voices.iter().find(|v| v["name"].as_str().is_some_and(|n| n.eq_ignore_ascii_case(w))))
-                    .ok_or_else(|| ApiError::new("not_found", format!("no voice {w:?}; the voices are: {}", names()))),
-                None => voices.first().ok_or_else(|| {
-                    ApiError::new("not_found", "there are no voices yet: make one in the Mimvox app first")
-                }),
+        let resolve = |wanted: &str| -> Result<&Value, ApiError> {
+            let w = wanted.trim();
+            if w.is_empty() {
+                return Err(ApiError::new("bad_request", "each dialogue line requires a non-empty 'voice'"));
             }
+            voices
+                .iter()
+                .find(|v| v["id"].as_str() == Some(w))
+                .or_else(|| voices.iter().find(|v| v["name"].as_str().is_some_and(|n| n.eq_ignore_ascii_case(w))))
+                .ok_or_else(|| ApiError::new("not_found", format!("no voice {w:?}; the voices are: {}", names())))
         };
         let mut lines = Vec::with_capacity(args.lines.len());
         for line in args.lines {
-            let voice = resolve(line.voice.as_deref())?;
+            let voice = resolve(&line.voice)?;
             let mut item = json!({ "voice_id": voice["id"], "text": line.text });
             put(
                 &mut item,
@@ -1968,6 +1966,11 @@ impl Mimvox {
         }
         if !tracks_out.is_empty() {
             summary["tracks"] = Value::Array(tracks_out);
+        }
+        if let Some(choices) = result.get("line_choices").or_else(|| started.get("line_choices"))
+            && !choices.is_null()
+        {
+            summary["line_choices"] = choices.clone();
         }
         let mut content = vec![ContentBlock::text(summary.to_string())];
         let mut size = None;

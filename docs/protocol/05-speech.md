@@ -29,19 +29,6 @@
 - Defaults: OmniVoice fp16, 32 steps (16 for `fast` and segment 0), guidance scale 2.0, reference cut to 7-12 s of
   whole sentences; RVC rmvpe, protect 0.33, pitch 0.
 - A `tts.chunk`'s `rtf < 1` means generation is faster than playback.
-
-## `tts.dialogue`
-- Speaks an ordered list of `{voice_id, text, ...}` lines (1-500) in one job on the generation slot (canceled with
-  `tts.cancel`), emitting `tts.chunk` per synthesized segment (with `line` and `voice_id`) and ending with `tts.done`
-  or `tts.error`.
-- Per-line voicing options (`language`, `model`, `expressiveness`, `voice_match`, `speed`, `quality`, `accent`,
-  `native_voice`, `exact_stress`, `normox`, `pause_ms`) override the top-level defaults; `gap_ms` sets the default
-  silence between lines (default 350 ms).
-- `tracks`: `"combined"` (default) writes one recording in `<data>/outputs/`; `"folder"` writes one time-aligned
-  file per speaker of identical duration in `<data>/outputs/dialogue_<stamp>/`; `"multichannel"` writes one
-  multichannel WAV with one channel per speaker in order of first appearance (requires `output_format: "wav"`).
-- Every unique voice is checked for Commercial mode before the job starts, and every saved file carries the AI tag
-  and license of the mode it was made in.
 - **App side (not part of the wire protocol).** Speak sends `tts.generate` from a queue the app keeps in
   `<data>/queue.json`. An item holds the request's `params` as they were when the user added it. Only a change of the
   item's model in the Queue tab, possible while the item waits, or after it failed or was stopped, builds them again:
@@ -65,6 +52,25 @@
   - The item notes that it was added in Commercial mode (`commercial`). When that mode ended without the user switching it
     off, an item with the note whose result would need the license is not sent until the mode is back; the items after it
     are.
+
+## `tts.dialogue`
+- Speaks an ordered list of `{voice_id, text, ...}` lines (1-500) in one job on the generation slot (canceled with
+  `tts.cancel`), emitting `tts.chunk` per synthesized segment (with `line` and `voice_id`) in order and ending with
+  `tts.done` or `tts.error`.
+- Per-line voicing options (`language`, `model`, `expressiveness`, `voice_match`, `speed`, `quality`, `accent`,
+  `native_voice`, `exact_stress`, `normox`, `pause_ms`) override the top-level defaults (`null` values fall back to the
+  top-level default); `gap_ms` sets the default silence between lines (default 350 ms).
+- When lines use more than one speech model, segments are grouped by model during synthesis so each model loads once,
+  then reordered back into line order for `tts.chunk` and the saved result.
+- Both the answer and `tts.done` return `line_choices` with the chosen `model`, `accent` and any `accent_fallback` /
+  `accent_note` per line.
+- `tracks`: `"combined"` (default) writes one recording in `<data>/outputs/`; `"folder"` writes one time-aligned
+  file per speaker of identical duration in `<data>/outputs/dialogue_<stamp>/` with a sidecar
+  `dialogue_<stamp>.result.json` beside it; `"multichannel"` writes one multichannel WAV with one channel per speaker
+  in order of first appearance (requires `output_format: "wav"`). Multi-speaker `"multichannel"` and `"folder"` results
+  also build a mono sum mix in `<data>/tmp/play/` so every speaker plays at full loudness.
+- Every unique voice is checked for Commercial mode before the job starts, and every saved file carries the AI tag
+  and license of the mode it was made in.
 
 ## One loudness
 Speak and books bring every segment to one loudness (`backends/even.py`), whichever model and computer made it: after the

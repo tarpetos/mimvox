@@ -164,6 +164,9 @@ def dialogue_job(data_dir, job, params):
         )
     out = data_dir / "outputs"
     out.mkdir(parents=True, exist_ok=True)
+    line_choices = [
+        {"line": i, "voice_id": line["voice_id"], "model": "omnivoice", "accent": "own"} for i, line in enumerate(lines)
+    ]
     if tracks_mode == "folder":
         folder = out / f"dialogue_{job}"
         folder.mkdir(parents=True, exist_ok=True)
@@ -182,6 +185,7 @@ def dialogue_job(data_dir, job, params):
             "speakers": speakers,
             "tracks_mode": "folder",
             "tracks": tracks,
+            "line_choices": line_choices,
         }
     elif tracks_mode == "multichannel":
         final = out / f"dialogue_{job}.wav"
@@ -196,6 +200,7 @@ def dialogue_job(data_dir, job, params):
             "speakers": speakers,
             "tracks_mode": "multichannel",
             "tracks": tracks,
+            "line_choices": line_choices,
         }
     else:
         final = out / f"dialogue_{job}.wav"
@@ -208,6 +213,7 @@ def dialogue_job(data_dir, job, params):
             "elapsed_s": time.time() - started,
             "speakers": speakers,
             "tracks_mode": "combined",
+            "line_choices": line_choices,
         }
     send({"event": "tts.done", "job": job, "data": done})
 
@@ -1000,6 +1006,10 @@ def handle(data_dir, req):
                 "speakers": speakers,
                 "tracks_mode": params.get("tracks") or "combined",
                 "dropped_marks": [],
+                "line_choices": [
+                    {"line": i, "voice_id": line["voice_id"], "model": "omnivoice", "accent": "own"}
+                    for i, line in enumerate(lines)
+                ],
             }
         elif method == "voices.design":
             threading.Thread(target=design_job, args=(data_dir, rid, params), daemon=True).start()

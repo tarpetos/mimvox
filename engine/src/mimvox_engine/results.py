@@ -41,6 +41,18 @@ def sidecar_path(result_path: str | Path) -> Path:
     return p.with_name(p.stem + SIDECAR)
 
 
+def _sidecar_for(result_path: str | Path) -> Path:
+    """Sidecar beside ``result_path``, or beside its parent folder for a track of a folder dialogue."""
+    p = Path(result_path)
+    side = sidecar_path(p)
+    if side.is_file():
+        return side
+    parent_side = sidecar_path(p.parent)
+    if parent_side.is_file() and (_read_sidecar(parent_side) or {}).get("folder"):
+        return parent_side
+    return side
+
+
 def segments(lines: Iterable[tuple[float, float, str]]) -> list[dict[str, Any]]:
     return [{"start": round(start, 3), "end": round(end, 3), "text": text} for start, end, text in lines]
 
@@ -50,6 +62,7 @@ def record(saved: dict[str, Any], fields: dict[str, Any]) -> None:
     if not saved.get("path"):
         return
     path = Path(saved["path"])
+    folder = Path(saved["folder"]) if saved.get("folder") else None
     out: dict[str, Any] = {
         "version": 1,
         "created": round(time.time(), 3),
@@ -60,9 +73,11 @@ def record(saved: dict[str, Any], fields: dict[str, Any]) -> None:
         "format": saved.get("format") or path.suffix.lstrip(".").lower(),
         "path": path,
     }
+    if folder is not None:
+        out["folder"] = folder
     if fields.get("video_path") in (None, ""):
         out["video_path"] = None
-    dest = sidecar_path(path)
+    dest = sidecar_path(folder or path)
     tmp = dest.with_name(f"{dest.name}.{os.getpid()}.tmp")
     try:
         with tmp.open("w", encoding="utf-8", newline="\n") as fh:
@@ -83,13 +98,13 @@ def record(saved: dict[str, Any], fields: dict[str, Any]) -> None:
 
 def ai_generated(result_path: str | Path) -> bool:
     """Blocking. Whether the sidecar of ``result_path`` (or of the video with its name) says it is generated speech."""
-    side = sidecar_path(result_path)
+    side = _sidecar_for(result_path)
     return side.is_file() and bool((_read_sidecar(side) or {}).get("ai_generated"))
 
 
 def made_under(result_path: str | Path) -> tuple[int, ...]:
     """Blocking. The licenses its sidecar names: none for Personal, also for a sidecar without the field."""
-    side = sidecar_path(result_path)
+    side = _sidecar_for(result_path)
     return licensing.numbers((_read_sidecar(side) or {}).get("licence")) if side.is_file() else ()
 
 
@@ -121,7 +136,7 @@ BookIn = Callable[[Path], tuple[set[str], bool] | None]
 def made_personal(result_path: str | Path, book_in: BookIn = book_in) -> bool | None:
     """Blocking. Its sidecar says Mimvox made its speech without a license, or it is a result from before there were
     tags and sidecars. None for a sidecar that cannot be read."""
-    side = sidecar_path(result_path)
+    side = _sidecar_for(result_path)
     if not side.is_file():
         return before_sidecars(result_path, book_in)
     found = _read_sidecar(side)
@@ -135,7 +150,7 @@ def made_personal(result_path: str | Path, book_in: BookIn = book_in) -> bool | 
 def before_sidecars(path: str | Path, book_in: BookIn = book_in) -> bool:
     """Blocking. Mimvox's Personal speech from before there were tags and sidecars."""
     path = Path(path).resolve()
-    if sidecar_path(path).is_file():
+    if _sidecar_for(path).is_file():
         return False
     if _old_result(path):
         return True
@@ -168,6 +183,7 @@ class _Group:
     def __init__(self) -> None:
         self.audio: list[tuple[Path, os.stat_result]] = []
         self.video: list[tuple[Path, os.stat_result]] = []
+        self.folder: tuple[Path, os.stat_result] | None = None
         self.sidecar: Path | None = None
 
 
@@ -182,9 +198,12 @@ def _scan(outputs: Path) -> dict[str, _Group]:
         if name.startswith(".") or name.endswith(".tmp") or ".part" in name:
             continue
         try:
+            st = e.stat()
+            if e.is_dir():
+                groups.setdefault(name, _Group()).folder = (e, st)
+                continue
             if not e.is_file():
                 continue
-            st = e.stat()
         except OSError:
             continue
         if name.endswith(SIDECAR):
@@ -196,6 +215,26 @@ def _scan(outputs: Path) -> dict[str, _Group]:
         elif media.is_video(name):
             groups.setdefault(e.stem, _Group()).video.append((e, st))
     return groups
+
+
+def _folder_tracks(folder: Path, side: dict[str, Any] | None) -> list[tuple[Path, os.stat_result]]:
+    """Track files inside a folder result, resolved by name inside ``folder`` so a moved data dir still works."""
+    found: list[tuple[Path, os.stat_result]] = []
+    seen: set[Path] = set()
+    for tr in (side or {}).get("tracks") or []:
+        if isinstance(tr, dict) and tr.get("path"):
+            cand = folder / Path(str(tr["path"])).name
+            with contextlib.suppress(OSError):
+                if cand.is_file() and cand not in seen:
+                    found.append((cand, cand.stat()))
+                    seen.add(cand)
+    if found:
+        return found
+    with contextlib.suppress(OSError):
+        found.extend(
+            (p, p.stat()) for p in sorted(folder.iterdir()) if p.is_file() and p.suffix.lower().lstrip(".") in _AUDIO
+        )
+    return found
 
 
 def _pick(files: list[tuple[Path, os.stat_result]], name: str | None = None) -> tuple[Path, os.stat_result] | None:
@@ -215,13 +254,20 @@ def _entry(stem: str, g: _Group) -> dict[str, Any] | None:
         audio = _pick(g.audio, Path(str(side.get("path") or "")).name)
         video = _pick(g.video, Path(str(side.get("video_path") or "")).name)
         main = audio or video
+        folder: Path | None = None
+        if main is None and g.folder is not None:
+            tracks = _folder_tracks(g.folder[0], side)
+            if not tracks:
+                return None
+            main = tracks[0]
+            folder = g.folder[0]
         if main is None:
             return None
         e: dict[str, Any] = {
             "id": stem,
             "kind": side["kind"],
             "legacy": False,
-            "name": main[0].name,
+            "name": folder.name if folder is not None else main[0].name,
             "created": _num(side.get("created")) or main[1].st_mtime,
             "path": main[0],
             "video_path": video[0] if video else None,
@@ -231,7 +277,10 @@ def _entry(stem: str, g: _Group) -> dict[str, Any] | None:
             "licence": licensing.read_label(side.get("licence")),
             "ai_generated": _ai_generated(side),
             "_stat": main[1],
+            "_side": side,
         }
+        if folder is not None:
+            e["folder"] = folder
         for k in _FIELDS:
             if side.get(k) not in (None, ""):
                 e[k] = side[k]
@@ -286,9 +335,39 @@ def _duration(path: Path, st: os.stat_result) -> float | None:
     return d
 
 
-def _play_cached(data: config.DataDir, path: Path) -> Path | None:
+def _is_dialogue_mix(side: dict[str, Any] | None) -> bool:
+    """Multi-speaker dialogue (multichannel or folder) needs a mono sum mix rather than playing channels averaged."""
+    return bool(side and side.get("mode") == "dialogue" and len(side.get("tracks") or []) > 1)
+
+
+def _is_folder_dialogue(side: dict[str, Any] | None) -> bool:
+    return bool(side and (side.get("tracks_mode") == "folder" or side.get("folder")))
+
+
+def _dialogue_play_dst(data: config.DataDir, path: Path, side: dict[str, Any]) -> Path:
+    if _is_folder_dialogue(side):
+        return data.tmp / media.PLAY_DIR / f"{path.parent.name}.wav"
+    return _play_dst(data, path)
+
+
+def _dialogue_mtime(path: Path, side: dict[str, Any]) -> float:
+    if _is_folder_dialogue(side):
+        tracks = _folder_tracks(path.parent, side)
+        if tracks:
+            return max(st.st_mtime for _p, st in tracks)
+    return path.stat().st_mtime
+
+
+def _play_cached(data: config.DataDir, path: Path, side: dict[str, Any] | None = None) -> Path | None:
     """Without decoding: the WAV itself, or its copy in tmp (emptied at every engine start) unless ``path`` was written
-    again since."""
+    again since. Multi-speaker dialogues never play raw multichannel WAVs directly."""
+    if _is_dialogue_mix(side):
+        assert side is not None
+        dst = _dialogue_play_dst(data, path, side)
+        with contextlib.suppress(OSError):
+            if dst.stat().st_mtime >= _dialogue_mtime(path, side):
+                return dst
+        return None
     if path.name.lower().endswith(".wav"):
         return path
     dst = _play_dst(data, path)
@@ -296,6 +375,85 @@ def _play_cached(data: config.DataDir, path: Path) -> Path | None:
         if dst.stat().st_mtime >= path.stat().st_mtime:
             return dst
     return None
+
+
+def _mix_multichannel_wav(src: Path, dst: Path) -> Path:
+    """Sum all channels of a multichannel dialogue WAV in blocks into a full-loudness mono WAV."""
+    import numpy as np
+    import soundfile as sf
+
+    dated = src.stat()
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    part = dst.with_name(f"{dst.name}.part-{os.getpid()}-{threading.get_ident()}.wav")
+    try:
+        with sf.SoundFile(src, "r") as inp, sf.SoundFile(part, "w", inp.samplerate, 1, "PCM_16", format="WAV") as out:
+            if inp.comment:
+                out.comment = inp.comment
+            for block in inp.blocks(blocksize=65536, dtype="float32", always_2d=True):
+                out.write(np.clip(block.sum(axis=1), -1.0, 1.0))
+        with contextlib.suppress(OSError):
+            os.utime(part, ns=(dated.st_atime_ns, dated.st_mtime_ns))
+        part.replace(dst)
+    finally:
+        with contextlib.suppress(OSError):
+            part.unlink(missing_ok=True)
+    return dst
+
+
+def _mix_folder_tracks(folder: Path, side: dict[str, Any], dst: Path) -> Path:
+    """Sum all speaker track files in a dialogue folder in blocks into a full-loudness mono WAV."""
+    import numpy as np
+    import soundfile as sf
+
+    tracks = _folder_tracks(folder, side)
+    if not tracks:
+        raise EngineError("not_found", t("results.gone"))
+    newest_ns = max(st.st_mtime_ns for _p, st in tracks)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    part = dst.with_name(f"{dst.name}.part-{os.getpid()}-{threading.get_ident()}.wav")
+    decoded_tmps: list[Path] = []
+    sources: list[Path] = []
+    try:
+        for i, (p, _st) in enumerate(tracks):
+            try:
+                info = sf.info(p)
+                if info.samplerate == PLAY_SR:
+                    sources.append(p)
+                    continue
+            except Exception:
+                pass
+            tmp_wav = dst.with_name(f"{dst.name}.trk{i}-{os.getpid()}-{threading.get_ident()}.wav")
+            media.play_wav(p, tmp_wav, PLAY_SR, channels=1)
+            decoded_tmps.append(tmp_wav)
+            sources.append(tmp_wav)
+
+        with contextlib.ExitStack() as stack:
+            readers = [stack.enter_context(sf.SoundFile(src, "r")) for src in sources]
+            out = stack.enter_context(sf.SoundFile(part, "w", PLAY_SR, 1, "PCM_16", format="WAV"))
+            comment = next((r.comment for r in readers if r.comment), "")
+            if comment:
+                out.comment = comment
+            while True:
+                blocks = [r.read(65536, dtype="float32", always_2d=True) for r in readers]
+                n = max((b.shape[0] for b in blocks), default=0)
+                if n == 0:
+                    break
+                mix = np.zeros(n, dtype=np.float32)
+                for b in blocks:
+                    if b.shape[0]:
+                        mono = b[:, 0] if b.shape[1] == 1 else b.sum(axis=1)
+                        mix[: b.shape[0]] += mono
+                out.write(np.clip(mix, -1.0, 1.0))
+        with contextlib.suppress(OSError):
+            os.utime(part, ns=(newest_ns, newest_ns))
+        part.replace(dst)
+    finally:
+        with contextlib.suppress(OSError):
+            part.unlink(missing_ok=True)
+        for tmp_wav in decoded_tmps:
+            with contextlib.suppress(OSError):
+                tmp_wav.unlink(missing_ok=True)
+    return dst
 
 
 def _play_dst(data: config.DataDir, path: Path) -> Path:
@@ -322,9 +480,10 @@ def list_results(
     page, more = entries[:limit], len(entries) > limit
     for e in page:
         st = e.pop("_stat", None)
+        side = e.pop("_side", None)
         if e["duration_s"] is None and st is not None:
             e["duration_s"] = _duration(e["path"], st)
-        e["path_play"] = _play_cached(data, e["path"])
+        e["path_play"] = _play_cached(data, e["path"], side)
     return {"results": page, "more": more}
 
 
@@ -352,13 +511,41 @@ def playable(data: config.DataDir, path: Any) -> dict[str, str]:
     real = pathcheck.full(path)
     if not media._inside(real, data.outputs):
         raise EngineError("bad_request", "only results in the outputs folder can be played this way")
-    if not real.is_file():
+    side: dict[str, Any] | None = None
+    target = real
+    if real.is_dir():
+        side_file = sidecar_path(real)
+        side = _read_sidecar(side_file) if side_file.is_file() else None
+        if not _is_folder_dialogue(side):
+            raise EngineError("not_found", t("results.gone"))
+        tracks = _folder_tracks(real, side)
+        if not tracks:
+            raise EngineError("not_found", t("results.gone"))
+        target = tracks[0][0]
+    elif real.is_file():
+        side_file = _sidecar_for(real)
+        if side_file.is_file():
+            side = _read_sidecar(side_file)
+    else:
         raise EngineError("not_found", t("results.gone"))
-    cached = _play_cached(data, real)
+
+    if _is_dialogue_mix(side):
+        assert side is not None
+        cached = _play_cached(data, target, side)
+        if cached:
+            return {"path": path, "path_play": cached}
+        dst = _dialogue_play_dst(data, target, side)
+        if _is_folder_dialogue(side):
+            _mix_folder_tracks(target.parent, side, dst)
+        else:
+            _mix_multichannel_wav(target, dst)
+        return {"path": path, "path_play": dst}
+
+    cached = _play_cached(data, target)
     if cached:
         return {"path": path, "path_play": cached if cached != real else path}
-    dst = _play_dst(data, real)
-    media.play_wav(real, dst, PLAY_SR)
+    dst = _play_dst(data, target)
+    media.play_wav(target, dst, PLAY_SR)
     return {"path": path, "path_play": dst}
 
 

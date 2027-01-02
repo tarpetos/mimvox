@@ -1838,49 +1838,111 @@ async fn dialogue_combined_and_per_speaker_tracks() {
     let api = api(None).await;
     let mut mcp = Mcp::start(&api.url, &api.data, &[], &[]).await;
 
+    let tmp = tempfile::tempdir().unwrap();
+    let clip = tmp.path().join("second.wav");
+    write_wav(&clip, 1.0);
+    let created = mcp.ok("create_voice", json!({ "name": "Second voice", "paths": [clip] })).await;
+    let second_id = created["voice"]["id"].as_str().unwrap().to_string();
+
+    // Missing `voice` (e.g. an assistant passing `voice_id` instead) must be refused.
+    let bad = mcp
+        .request(
+            "tools/call",
+            json!({
+                "name": "dialogue",
+                "arguments": { "lines": [{ "voice_id": "fake-voice", "text": "Wrong field." }] }
+            }),
+        )
+        .await;
+    assert!(bad.get("error").is_some() || bad["result"]["isError"] == true, "{bad}");
+    assert_eq!(
+        code(&mcp.err("dialogue", json!({ "lines": [{ "voice": " ", "text": "Blank voice." }] })).await),
+        "bad_request"
+    );
+
     let combined = mcp
         .call(
             "dialogue",
             json!({
                 "lines": [
                     { "voice": "FAKE VOICE", "text": "Hello." },
-                    { "voice": "fake-voice", "text": "World.", "pause_ms": 500 }
+                    { "voice": second_id, "text": "World.", "pause_ms": 500 }
                 ],
                 "gap_ms": 200
             }),
         )
         .await;
     assert_eq!(combined["isError"], false, "{combined}");
+    assert_eq!(
+        sent(&api.data, "tts.dialogue"),
+        json!({
+            "lines": [
+                { "voice_id": "fake-voice", "text": "Hello." },
+                { "voice_id": second_id, "text": "World.", "pause_ms": 500.0 }
+            ],
+            "gap_ms": 200.0
+        })
+    );
     let sc = &combined["structuredContent"];
     assert_eq!(sc["tracks_mode"], "combined");
-    assert_eq!(sc["speakers"][0]["voice_id"], "fake-voice");
+    assert_eq!(
+        sc["speakers"].as_array().unwrap().iter().map(|s| s["voice_id"].as_str().unwrap()).collect::<Vec<_>>(),
+        ["fake-voice", second_id.as_str()]
+    );
     assert!(combined["content"].as_array().unwrap().iter().any(|c| c["type"] == "audio"));
 
     let folder = mcp
         .ok(
             "dialogue",
             json!({
-                "lines": [{ "voice": "fake-voice", "text": "Line one." }],
+                "lines": [
+                    { "voice": "fake-voice", "text": "Line one." },
+                    { "voice": "second voice", "text": "Line two." }
+                ],
                 "tracks": "folder",
                 "include_audio": false
             }),
         )
         .await;
+    assert_eq!(
+        sent(&api.data, "tts.dialogue"),
+        json!({
+            "lines": [
+                { "voice_id": "fake-voice", "text": "Line one." },
+                { "voice_id": second_id, "text": "Line two." }
+            ],
+            "tracks": "folder"
+        })
+    );
     assert_eq!(folder["tracks_mode"], "folder");
     assert!(folder["folder"].as_str().is_some_and(|p| Path::new(p).is_dir()));
-    assert_eq!(folder["tracks"].as_array().unwrap().len(), 1);
+    assert_eq!(folder["tracks"].as_array().unwrap().len(), 2);
     assert!(folder["tracks"][0]["uri"].as_str().unwrap().starts_with("mimvox://file/"));
 
     let multi = mcp
         .ok(
             "dialogue",
             json!({
-                "lines": [{ "voice": "fake-voice", "text": "Channel one." }],
+                "lines": [
+                    { "voice": "fake-voice", "text": "Channel one." },
+                    { "voice": second_id, "text": "Channel two." }
+                ],
                 "tracks": "multichannel",
                 "include_audio": false
             }),
         )
         .await;
+    assert_eq!(
+        sent(&api.data, "tts.dialogue"),
+        json!({
+            "lines": [
+                { "voice_id": "fake-voice", "text": "Channel one." },
+                { "voice_id": second_id, "text": "Channel two." }
+            ],
+            "tracks": "multichannel"
+        })
+    );
     assert_eq!(multi["tracks_mode"], "multichannel");
     assert_eq!(multi["tracks"][0]["channel"], 1);
+    assert_eq!(multi["tracks"][1]["channel"], 2);
 }
