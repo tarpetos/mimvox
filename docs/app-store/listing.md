@@ -1,7 +1,8 @@
 # The App Store page of Mimvox
 
 Limits: name and subtitle 30 characters, promotional text 170, keywords 100, description 4000. No price and no other
-shop in any of them.
+shop in any of them. No name of an Apple product in the name, the subtitle or the promotional text: "Mac" in the
+subtitle was refused (Guideline 5.2.5). The description names the Mac only where it says what the app needs.
 
 ## App information
 
@@ -43,17 +44,17 @@ shop in any of them.
 
 ## English
 
-**Subtitle:** Your voice, on your own Mac
+**Subtitle:** Your voice, on your computer
 
 **Promotional text:** Clone your voice from a short recording and let it read texts, books and videos in many languages.
-Everything runs on your Mac.
+Everything runs on your computer.
 
 **Keywords:** text to speech,voice clone,tts,audiobook,narrator,dubbing,translate video,voiceover,subtitles,speech
 
 **Description:**
 
-> Mimvox reads your texts aloud in your own voice. Record yourself for a minute, and the voice is ready. Nothing is sent
-> anywhere: the voice models run on your Mac.
+> Mimvox reads your texts aloud in your own voice. Record yourself for a minute, and the voice is ready. Your recordings
+> and texts are not sent anywhere: the voice models run on your computer.
 >
 > SPEAK
 > Type or paste a text, choose a voice and a language, and listen. Save the result as WAV, MP3 and other formats.
@@ -70,7 +71,7 @@ Everything runs on your Mac.
 > Turn one recording into another voice, or describe a voice that does not exist yet.
 >
 > TRAIN YOUR VOICE
-> For the closest match, train the voice on more recordings. That happens on your Mac too.
+> For the closest match, train the voice on more recordings. That happens on your computer too.
 >
 > PRIVATE BY DESIGN
 > No account, no ads, no analytics. Your recordings, texts and results stay on your computer.
@@ -91,17 +92,19 @@ Everything runs on your Mac.
 
 ## Ukrainian
 
-**Subtitle:** Ваш голос на вашому Mac
+Not in the store yet: the page has English only.
+
+**Subtitle:** Ваш голос на вашому комп'ютері
 
 **Promotional text:** Створіть свій голос із короткого запису, і він читатиме тексти, книжки та відео багатьма мовами.
-Усе працює на вашому Mac.
+Усе працює на вашому комп'ютері.
 
 **Keywords:** озвучення,голос,синтез мовлення,аудіокнига,диктор,дубляж,переклад відео,субтитри,клон голосу
 
 **Description:**
 
-> Mimvox читає ваші тексти вашим власним голосом. Запишіть себе протягом хвилини, і голос готовий. Нічого нікуди не
-> надсилається: голосові моделі працюють на вашому Mac.
+> Mimvox читає ваші тексти вашим власним голосом. Запишіть себе протягом хвилини, і голос готовий. Ваші записи й тексти
+> нікуди не надсилаються: голосові моделі працюють на вашому комп'ютері.
 >
 > ОЗВУЧУЙТЕ
 > Введіть або вставте текст, виберіть голос і мову та слухайте. Зберігайте результат у WAV, MP3 та інших форматах.
@@ -117,7 +120,7 @@ Everything runs on your Mac.
 > Перетворіть запис на інший голос або опишіть голос, якого ще немає.
 >
 > НАВЧАЙТЕ СВІЙ ГОЛОС
-> Для найбільшої схожості навчіть голос на більшій кількості записів. Це теж відбувається на вашому Mac.
+> Для найбільшої схожості навчіть голос на більшій кількості записів. Це теж відбувається на вашому комп'ютері.
 >
 > ПРИВАТНО
 > Без облікового запису, реклами й аналітики. Ваші записи, тексти й результати залишаються на вашому комп'ютері.
