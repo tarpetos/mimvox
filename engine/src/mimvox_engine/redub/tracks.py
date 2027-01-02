@@ -21,7 +21,7 @@ from typing import Any, NamedTuple
 import numpy as np
 import soundfile as sf
 
-from .. import aio, components, config, dubmix, licensing, media, pathcheck, paths, results, speech
+from .. import aio, components, config, dubmix, licensing, media, pathcheck, paths, results, speaker_tracks, speech
 from .. import audio_util as au
 from ..i18n import t
 from ..registry import Context, EngineError, method
@@ -347,19 +347,116 @@ async def redub_tracks_preview(ctx: Context, params: dict[str, Any]) -> dict[str
     return await aio.run_io(make)
 
 
+def _track_label(track: dict[str, Any], index: int) -> str:
+    raw = track.get("name")
+    if isinstance(raw, str) and raw.strip():
+        return raw.strip()
+    clips = track.get("clips") or []
+    if clips and isinstance(clips[0], dict) and isinstance(clips[0].get("file"), str):
+        stem = Path(clips[0]["file"]).stem.replace("-", " ").replace("_", " ").strip()
+        if stem:
+            return stem.title()
+    return f"Track {index + 1}"
+
+
+def _per_track_clips(folder: Path, info: dict[str, Any], params: dict[str, Any]) -> list[tuple[str, list[Clip]]]:
+    """Each unmuted non-empty track as ``(label, clips)``."""
+    tracks = params.get("tracks")
+    if not isinstance(tracks, list) or not all(isinstance(x, dict) for x in tracks):
+        raise EngineError("bad_request", "'tracks' must be a list of tracks with their clips")
+    out: list[tuple[str, list[Clip]]] = []
+    total_clips = 0
+    for idx, track in enumerate(tracks):
+        clips = track.get("clips")
+        if not isinstance(clips, list) or not all(isinstance(c, dict) for c in clips):
+            raise EngineError("bad_request", "'clips' must be a list")
+        if track.get("muted"):
+            continue
+        row: list[Clip] = []
+        for c in clips:
+            if not isinstance(c.get("file"), str) or c["file"] not in info["tags"]:
+                raise EngineError("bad_request", "'file' of a clip must be a file of this project")
+            clip = Clip(folder / c["file"], *(_samples(c, k) for k in ("start_s", "offset_s", "length_s")))
+            if clip.length:
+                row.append(clip)
+        if row:
+            total_clips += len(row)
+            out.append((_track_label(track, idx), row))
+    if total_clips > MAX_CLIPS:
+        raise EngineError("bad_request", f"at most {MAX_CLIPS} clips")
+    if not out:
+        raise EngineError("bad_request", t("redub.tracks_silent"))
+    return out
+
+
+def _render_stems(info: dict[str, Any], grouped: list[tuple[str, list[Clip]]]) -> list[tuple[str, np.ndarray]]:
+    all_clips = [c for _, cs in grouped for c in cs]
+    total = _total(info, all_clips)
+    out: list[tuple[str, np.ndarray]] = []
+    for label, clips in grouped:
+        channels = 1
+        for file in {c.file for c in clips}:
+            channels = max(channels, sf.info(file).channels)
+        out.append((label, _sum(clips, 0, total, channels)))
+    return out
+
+
 @method("redub.tracks_export")
 async def redub_tracks_export(ctx: Context, params: dict[str, Any]) -> dict[str, Any]:
     data = config.data_dir(ctx)
     folder, info = await aio.run_io(_project, data, params)
-    clips = await aio.run_io(_clips, folder, info, params)
+    layout = params.get("layout") or "mix"
+    if not isinstance(layout, str) or layout not in ("mix", *speaker_tracks.LAYOUTS):
+        raise EngineError("bad_request", '\'layout\' must be "mix", "folder", or "multichannel"')
+    if layout != "mix" and params.get("output") == "video":
+        raise EngineError("bad_request", "per-track export does not support video output")
+    grouped = await aio.run_io(_per_track_clips, folder, info, params)
+    clips = [c for _, cs in grouped for c in cs]
     tags = [info["tags"][c.file.name] for c in clips]
     licensing.check_tags(tags)
     out_fmt = await aio.run_io(media.output_format, params)
+    if layout == "multichannel" and out_fmt != "wav":
+        raise EngineError("bad_request", '\'layout\' "multichannel" requires "wav" output_format')
     source = Path(info["source"])
     if params.get("output") == "video":
         source = await aio.run_io(config.input_file, info["source"], "path", t("redub.file_gone"))
     out = await aio.run_io(video.options, {"output": params.get("output"), "keep_background": False}, source)
     tag = media.join_tags(tags)
+
+    if layout != "mix":
+
+        async def work_stems(job: str, finish: Any) -> None:
+            t0 = time.time()
+            emit = transcribe.Emit(ctx, job, ranges([("mix", 50.0), ("save", 50.0)]))
+            emit.stage("mix", 0)
+            stems = await aio.run_io(_render_stems, info, grouped)
+            emit.stage("save", 0)
+            stamp = time.strftime("%Y%m%d_%H%M%S")
+            dest = await aio.run_io(speaker_tracks._unique_dest, data.outputs, f"{media.EDIT_PREFIX}{stamp}", layout)
+            written = await aio.finish_or_stop(
+                aio.run_io(speaker_tracks.write_tracks, stems, SR, layout, dest, out_fmt, "high", tag or False)
+            )
+            emit.stage("save", 100)
+            elapsed = round(time.time() - t0, 2)
+            play = written["path"]
+            if written["format"] != "wav" or (layout == "multichannel" and written.get("channels", 1) > 2):
+                play = data.tmp / media.PLAY_DIR / f"{dest.stem}.wav"
+                mix_audio = await aio.run_io(_mix, info, clips)
+                await aio.run_io(au.write_wav, play, mix_audio, SR, tag or False)
+            log.info("job %s (tracks export %s): %.1fs -> %s", job, layout, written["duration_s"], dest)
+            finish(
+                "redub.done",
+                {
+                    **written,
+                    "path_play": play,
+                    "mode": "tracks",
+                    "source_name": source.name,
+                    "elapsed_s": elapsed,
+                    "video_path": None,
+                },
+            )
+
+        return {"job": _reg_job(ctx, work_stems, speech_job=True, exclusive=False)}
 
     async def work(job: str, finish: Any) -> None:
         t0 = time.time()

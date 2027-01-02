@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* **Ekspor satu trek per pembicara:** dialog, buku, dub, dan proyek trek Studio kini dapat disimpan sebagai satu trek tersinkronisasi per pembicara, dalam folder file atau satu WAV multikanal (`tracks.export_speakers`, `redub.tracks_export` dengan `layout`, dan MCP `export_speaker_tracks`).
 * **Ukuran yang benar di XFCE:** pada desktop XFCE dengan penskalaan jendela 2x, misalnya di layar 4K, Mimvox tampil
   setengah dari ukuran seharusnya. Kini ia mengikuti setelan itu.
 * **Ejaan Amerika:** teks bahasa Inggris di aplikasi, panduan, dan situs web kini hanya memakai bahasa Inggris Amerika.

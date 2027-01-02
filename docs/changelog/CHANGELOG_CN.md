@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* **按说话人导出独立音轨：** 对话、有声书、配音和工作室音轨项目现在可以按说话人导出为时间对齐的独立音轨，支持文件夹或多声道 WAV（`tracks.export_speakers`、带 `layout` 的 `redub.tracks_export` 以及 MCP `export_speaker_tracks`）。
 * **在 XFCE 上大小正确：** 在窗口缩放设为 2 倍的 XFCE 桌面上（例如 4K 屏幕），Mimvox 以前只显示为一半大小。现在它会遵循该设置。
 * **美式拼写：** 应用、指南和网站的英文文本现在统一使用美式英语。在服务器上加载许可证的命令现在是 `mimvox-server license`；旧的拼写仍然可用。
 

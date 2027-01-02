@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* **Exporter une piste par locuteur :** les dialogues, livres, doublages et projets de pistes du Studio peuvent désormais être enregistrés en une piste synchronisée par locuteur, sous forme de dossier de fichiers ou de WAV multicanal (`tracks.export_speakers`, `redub.tracks_export` avec `layout`, MCP `export_speaker_tracks`).
 * **La bonne taille sous XFCE :** sur un bureau XFCE dont l'échelle des fenêtres est réglée sur 2x, par exemple avec un
   écran 4K, Mimvox s'affichait deux fois trop petit. Il suit maintenant ce réglage.
 * **Orthographe américaine :** les textes anglais de l'application, des guides et du site n'utilisent plus que l'anglais

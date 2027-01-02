@@ -59,7 +59,8 @@ and the women's lines their own voices; book_status, pause_book, resume_book and
 export_video turns results into a video (one result, or book chapters joined into one episode with a picture and \
 subtitles per chapter), transcribe turns speech into timed lines, subtitle_video burns subtitles into a video, \
 export_subtitles saves them as a subtitle file (SRT, WebVTT, SBV), dub_video translates a video and dubs it in a voice, respeak speaks a file's (edited) lines again in a voice and \
-convert_voice turns its speech into another voice. list_results, export_audio and delete_result handle the saved \
+convert_voice turns its speech into another voice. export_speaker_tracks saves a dialogue, book or dub as one \
+time-aligned track per speaker (folder or multichannel WAV). list_results, export_audio and delete_result handle the saved \
 results. Mimvox makes one thing at a time and the rest waits in its queue: ask for several things in a row. A call waits \
 for its own job, in the queue too, at most timeout_s; job_status without a job shows the queue and cancel_job takes a \
 job out. This server is a client of the Mimvox local HTTP API (on in Mimvox Settings, API, or `mimvox serve`). \
@@ -79,7 +80,7 @@ presets.list; text.analyze, text.import, text.language, text.normox (numbers as 
 text.stress; \
 recording.check, recording.live; dataset.add, dataset.remove, dataset.summary, dataset.clean; train.start, train.pause, \
 train.resume, train.cancel; tts.generate, tts.cancel, tts.languages; outputs.list, outputs.play, outputs.delete; \
-formats.list, audio.export; book.cast, book.cast_status, book.cast_cancel, book.unsure (numbers Normox may say wrong), book.start, book.add, book.settings (the \
+formats.list, audio.export, tracks.export_speakers; book.cast, book.cast_status, book.cast_cancel, book.unsure (numbers Normox may say wrong), book.start, book.add, book.settings (the \
 voices and options a book reads on with), book.resume, book.pause, book.cancel, book.list, book.get, book.delete, \
 book.reread, book.play; redub.probe, redub.prepare, redub.transcribe, redub.dub, redub.render (modes convert, respeak, \
  subtitles), redub.tracks, redub.tracks_add, redub.tracks_voice, redub.tracks_preview, redub.tracks_export, redub.cancel; \
@@ -1071,11 +1072,35 @@ pub struct ChangeTrackVoiceArgs {
 
 #[derive(Debug, Deserialize, Serialize, JsonSchema)]
 pub struct MixTrack {
+    /// Optional label for this track when exporting per-track stems.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     /// Leave the whole track out.
     #[serde(default)]
     pub muted: bool,
     /// The pieces of sound on the track; a part of the recording that no clip covers is silent.
     pub clips: Vec<MixClip>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum TracksExportLayout {
+    /// One combined mix (default).
+    Mix,
+    /// A folder of time-aligned files, one per unmuted track.
+    Folder,
+    /// One multichannel WAV with one channel per unmuted track (requires wav format).
+    Multichannel,
+}
+
+impl TracksExportLayout {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Mix => "mix",
+            Self::Folder => "folder",
+            Self::Multichannel => "multichannel",
+        }
+    }
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -1084,16 +1109,79 @@ pub struct ExportTracksArgs {
     pub project: String,
     /// The tracks as they should sound.
     pub tracks: Vec<MixTrack>,
-    /// video keeps the original picture; default audio.
+    /// video keeps the original picture (layout mix only); default audio.
     #[serde(default)]
     pub output: Option<Output>,
-    /// Audio format of the saved file; default wav.
+    /// mix (default), folder (one time-aligned file per track), or multichannel (one multichannel WAV).
+    #[serde(default)]
+    pub layout: Option<TracksExportLayout>,
+    /// Audio format of the saved file(s); default wav.
     #[serde(default)]
     pub format: Option<AudioFormat>,
     /// Seconds to wait, the time in the queue included (default 1800); after that the job goes on and wait_job
     /// follows it.
     #[serde(default)]
     pub timeout_s: Option<u64>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum SpeakerTracksLayout {
+    /// A folder with one time-aligned file per speaker.
+    Folder,
+    /// One multichannel WAV with one channel per speaker.
+    Multichannel,
+}
+
+impl SpeakerTracksLayout {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Folder => "folder",
+            Self::Multichannel => "multichannel",
+        }
+    }
+}
+
+#[derive(Debug, Deserialize, Serialize, JsonSchema)]
+pub struct SpeakerSegment {
+    /// Start time in seconds.
+    pub start: f64,
+    /// End time in seconds.
+    pub end: f64,
+    /// Speaker label (e.g. "Host", "Alice").
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub speaker: Option<String>,
+    /// Optional voice id or role label.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub role: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct ExportSpeakerTracksArgs {
+    /// Absolute path of a dialogue, dub, or audio file on the API's machine (give either path or book_id).
+    #[serde(default)]
+    pub path: Option<String>,
+    /// Book id whose finished chapter(s) to export by speaker role (give either path or book_id).
+    #[serde(default)]
+    pub book_id: Option<String>,
+    /// 0-based chapter index when exporting a book; omit to export all finished chapters.
+    #[serde(default)]
+    pub chapter: Option<u64>,
+    /// folder (default: one time-aligned file per speaker) or multichannel (one multichannel WAV).
+    #[serde(default)]
+    pub layout: Option<SpeakerTracksLayout>,
+    /// Audio format for folder output; default wav (multichannel requires wav).
+    #[serde(default)]
+    pub format: Option<AudioFormat>,
+    /// Lossy format quality: high (default), standard or small.
+    #[serde(default)]
+    pub quality: Option<ExportQuality>,
+    /// Optional absolute destination folder (for folder layout) or WAV file path (for multichannel).
+    #[serde(default)]
+    pub dest: Option<String>,
+    /// Optional speaker-attributed segments overriding the file's sidecar.
+    #[serde(default)]
+    pub segments: Option<Vec<SpeakerSegment>>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -2774,14 +2862,87 @@ impl Mimvox {
         let mut params = json!({ "project": args.project, "tracks": args.tracks });
         put(
             &mut params,
-            [("output", args.output.map(|o| json!(o))), ("output_format", args.format.map(|f| json!(f.as_str())))],
+            [
+                ("output", args.output.map(|o| json!(o))),
+                ("layout", args.layout.map(|l| json!(l.as_str()))),
+                ("output_format", args.format.map(|f| json!(f.as_str()))),
+            ],
         );
         let timeout = timeout_of(args.timeout_s, VIDEO_TIMEOUT_S);
         let (job, ran) = self.run_job("redub.tracks_export", params, "redub.cancel", timeout, progress, cancel).await?;
-        let Ran::Done(r) = ran else {
+        let Ran::Done(mut r) = ran else {
             return Ok(ok(self.still_running(&job, "mixing", "").await));
         };
+        if r.get("tracks").and_then(Value::as_array).is_some() {
+            let mut paths = Vec::new();
+            for tr in r["tracks"].as_array_mut().into_iter().flatten() {
+                if let Some(p) = tr["path"].as_str().map(str::to_owned) {
+                    tr["uri"] = json!(file_uri(&p));
+                    if !paths.iter().any(|seen| seen == &p) {
+                        paths.push(p);
+                    }
+                }
+            }
+            let refs: Vec<&str> = paths.iter().map(String::as_str).collect();
+            let mut summary = json!({
+                "job": job,
+                "state": "done",
+                "layout": r["layout"],
+                "path": r["path"],
+                "uri": r["path"].as_str().map(file_uri),
+                "format": r["format"],
+                "duration_s": r["duration_s"],
+                "elapsed_s": r["elapsed_s"],
+                "tracks": r["tracks"],
+            });
+            if let Some(folder) = r["folder"].as_str() {
+                summary["folder"] = json!(folder);
+            }
+            return Ok(with_links(summary, &refs));
+        }
         Ok(redub_answer(&job, None, r, json!({})))
+    }
+
+    async fn export_speaker_tracks_inner(&self, args: ExportSpeakerTracksArgs) -> Result<CallToolResult, ApiError> {
+        let mut params = json!({});
+        put(
+            &mut params,
+            [
+                ("path", args.path.map(Value::from)),
+                ("book_id", args.book_id.map(Value::from)),
+                ("chapter", args.chapter.map(Value::from)),
+                ("layout", args.layout.map(|l| json!(l.as_str()))),
+                ("format", args.format.map(|f| json!(f.as_str()))),
+                ("quality", args.quality.map(|q| json!(q))),
+                ("dest", args.dest.map(Value::from)),
+                ("segments", args.segments.map(|s| json!(s))),
+            ],
+        );
+        let mut r = self.api.rpc("tracks.export_speakers", params).await?;
+        let mut links: Vec<String> = Vec::new();
+        let add_uri = |obj: &mut Value, links: &mut Vec<String>| {
+            if let Some(p) = obj["path"].as_str().map(str::to_owned) {
+                obj["uri"] = json!(file_uri(&p));
+                if !links.iter().any(|seen| seen == &p) {
+                    links.push(p);
+                }
+            }
+        };
+        for tr in r["tracks"].as_array_mut().into_iter().flatten() {
+            add_uri(tr, &mut links);
+        }
+        for ch in r["chapters"].as_array_mut().into_iter().flatten() {
+            for tr in ch["tracks"].as_array_mut().into_iter().flatten() {
+                add_uri(tr, &mut links);
+            }
+        }
+        if links.is_empty() {
+            add_uri(&mut r, &mut links);
+        } else if let Some(p) = r["path"].as_str() {
+            r["uri"] = json!(file_uri(p));
+        }
+        let refs: Vec<&str> = links.iter().map(String::as_str).collect();
+        Ok(with_links(r, &refs))
     }
 
     async fn export_audio_inner(&self, args: ExportAudioArgs) -> Result<CallToolResult, ApiError> {
@@ -3633,12 +3794,11 @@ impl Mimvox {
         Ok(self.change_track_voice_inner(args, progress.as_mut(), &cancel).await.unwrap_or_else(|e| fail(&e)))
     }
 
-    #[tool(
-        description = "Mix the tracks of split_tracks as edited and save the mix: mute a track, leave a part out by \
-                          giving clips on both sides of it, place added audio or a changed voice with a clip of its \
-                          file. For a video output video keeps the original picture. Waits for redub.done and returns \
-                          the paths with mimvox://file/ links. Canceling the call stops the job."
-    )]
+    #[tool(description = "Mix the tracks of split_tracks as edited and save the mix (layout: mix), or export each \
+                          unmuted track separately as equal-length files in a folder (layout: folder) or as one \
+                          multichannel WAV (layout: multichannel) for mixing in a DAW or video editor. For a video \
+                          output video keeps the original picture (mix only). Waits for redub.done and returns the \
+                          paths with mimvox://file/ links. Canceling the call stops the job.")]
     async fn export_tracks(
         &self,
         Parameters(args): Parameters<ExportTracksArgs>,
@@ -3648,6 +3808,17 @@ impl Mimvox {
     ) -> Result<CallToolResult, ErrorData> {
         let mut progress = Progress::new(&meta, peer);
         Ok(self.export_tracks_inner(args, progress.as_mut(), &cancel).await.unwrap_or_else(|e| fail(&e)))
+    }
+
+    #[tool(description = "Save a dialogue, book, or dub as one time-aligned track per speaker (folder of files or \
+                       multichannel WAV) for mixing in a DAW or video editor. Pass path (with sidecar or explicit \
+                       segments) or book_id (with optional chapter). Returns the exported file paths with \
+                       mimvox://file/ links.")]
+    async fn export_speaker_tracks(
+        &self,
+        Parameters(args): Parameters<ExportSpeakerTracksArgs>,
+    ) -> Result<CallToolResult, ErrorData> {
+        Ok(self.export_speaker_tracks_inner(args).await.unwrap_or_else(|e| fail(&e)))
     }
 
     #[tool(description = "Save an audio file of the API's machine (a result, a book chapter, a design take) in \

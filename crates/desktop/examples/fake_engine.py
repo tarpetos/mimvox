@@ -401,16 +401,109 @@ def book_unsure(params):
     return {"places": [{"before": before[-40:], "was": was, "after": after[:40], **said}] if was else []}
 
 
-def redub_tracks_export(data_dir):
+def redub_tracks_export(data_dir, params=None):
+    params = params or {}
+    layout = params.get("layout") or "mix"
+
     def finish():
-        path = data_dir / "outputs" / f"edit_{time.time_ns()}.wav"
-        path.parent.mkdir(parents=True, exist_ok=True)
+        out_dir = data_dir / "outputs"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        stamp = time.time_ns()
+        if layout == "folder":
+            folder = out_dir / f"edit_{stamp}_tracks"
+            folder.mkdir(parents=True, exist_ok=True)
+            tracks = []
+            for idx, tr in enumerate([t for t in params.get("tracks") or [] if not t.get("muted")], 1):
+                label = tr.get("name") or f"Track {idx}"
+                p = folder / f"{idx:02d} {label}.wav"
+                write_tone(p, 1.0, 330 + 60 * idx)
+                tracks.append({"channel": idx, "name": label, "path": str(p.absolute()), "format": "wav"})
+            first = tracks[0]["path"]
+            return "redub.done", {
+                "layout": "folder",
+                "folder": str(folder.absolute()),
+                "path": first,
+                "path_play": first,
+                "format": "wav",
+                "mode": "tracks",
+                "duration_s": 1.0,
+                "tracks": tracks,
+                "source_name": "a.wav",
+                "elapsed_s": 0.2,
+                "video_path": None,
+            }
+        if layout == "multichannel":
+            path = out_dir / f"edit_{stamp}_tracks.wav"
+            write_tone(path, 1.0, 440)
+            name = str(path.absolute())
+            tracks = [
+                {"channel": idx, "name": tr.get("name") or f"Track {idx}", "path": name}
+                for idx, tr in enumerate([t for t in params.get("tracks") or [] if not t.get("muted")], 1)
+            ]
+            return "redub.done", {
+                "layout": "multichannel",
+                "path": name,
+                "path_play": name,
+                "format": "wav",
+                "channels": len(tracks),
+                "mode": "tracks",
+                "duration_s": 1.0,
+                "tracks": tracks,
+                "source_name": "a.wav",
+                "elapsed_s": 0.2,
+                "video_path": None,
+            }
+        path = out_dir / f"edit_{stamp}.wav"
         write_tone(path, 1.0, 440)
         name = str(path.absolute())
         done = {"path": name, "path_play": name, "format": "wav", "mode": "tracks", "duration_s": 1.0}
         return "redub.done", {**done, "source_name": "a.wav", "elapsed_s": 0.2, "video_path": None}
 
     return later("redub", "mix", finish)
+
+
+def tracks_export_speakers(data_dir, params):
+    if bool(params.get("path")) == bool(params.get("book_id")):
+        raise BadRequest("give either 'path' or 'book_id'")
+    layout = params.get("layout") or "folder"
+    out_dir = data_dir / "outputs"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    stamp = time.time_ns()
+    segs = params.get("segments") or [
+        {"start": 0.0, "end": 0.5, "speaker": "Speaker 1"},
+        {"start": 0.5, "end": 1.0, "speaker": "Speaker 2"},
+    ]
+    names = list(dict.fromkeys(s.get("speaker") or s.get("role") or "Speaker" for s in segs))
+    if layout == "multichannel":
+        dest = Path(params["dest"]) if params.get("dest") else out_dir / f"speakers_{stamp}.wav"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        write_tone(dest, 1.0, 440)
+        p = str(dest.absolute())
+        return {
+            "layout": "multichannel",
+            "path": p,
+            "format": "wav",
+            "channels": len(names),
+            "duration_s": 1.0,
+            "elapsed_s": 0.05,
+            "tracks": [{"channel": i, "name": nm, "path": p} for i, nm in enumerate(names, 1)],
+        }
+    folder = Path(params["dest"]) if params.get("dest") else out_dir / f"speakers_{stamp}"
+    folder.mkdir(parents=True, exist_ok=True)
+    tracks = []
+    for i, nm in enumerate(names, 1):
+        p = folder / f"{i:02d} {nm}.wav"
+        write_tone(p, 1.0, 330 + 60 * i)
+        tracks.append({"channel": i, "name": nm, "path": str(p.absolute()), "format": "wav"})
+    return {
+        "layout": "folder",
+        "folder": str(folder.absolute()),
+        "path": tracks[0]["path"],
+        "format": "wav",
+        "duration_s": 1.0,
+        "elapsed_s": 0.05,
+        "tracks": tracks,
+    }
 
 
 def voice_of(params, key="id"):
@@ -935,7 +1028,10 @@ def handle(data_dir, req):
             result = redub_tracks_voice(data_dir, params)
         elif method == "redub.tracks_export":
             recorded(data_dir, method, params)
-            result = redub_tracks_export(data_dir)
+            result = redub_tracks_export(data_dir, params)
+        elif method == "tracks.export_speakers":
+            recorded(data_dir, method, params)
+            result = tracks_export_speakers(data_dir, params)
         elif method in ("video.cancel", "redub.cancel"):
             recorded(data_dir, method, params)
             CANCELED.add(params.get("job"))

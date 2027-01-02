@@ -22,7 +22,7 @@ use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
 const WAIT: Duration = Duration::from_secs(30);
-const TOOLS: [&str; 41] = [
+const TOOLS: [&str; 42] = [
     "engine_call",
     "list_voices",
     "list_models",
@@ -59,6 +59,7 @@ const TOOLS: [&str; 41] = [
     "add_track_audio",
     "change_track_voice",
     "export_tracks",
+    "export_speaker_tracks",
     "export_audio",
     "list_results",
     "delete_result",
@@ -1830,4 +1831,47 @@ async fn streamable_http() {
         (out.status.success(), out.stdout, String::from_utf8_lossy(&out.stderr).to_string())
     };
     assert!(!ok && err.contains("--http-allow-remote"), "{err}");
+}
+
+#[tokio::test]
+async fn export_speaker_tracks_and_studio_stems() {
+    let api = api(None).await;
+    let mut mcp = Mcp::start(&api.url, &api.data, &[], &[]).await;
+
+    let src = api.data.join("outputs/dub.wav");
+    std::fs::create_dir_all(src.parent().unwrap()).unwrap();
+    std::fs::write(&src, b"RIFF").unwrap();
+
+    let folder = mcp
+        .ok(
+            "export_speaker_tracks",
+            json!({
+                "path": src.display().to_string(),
+                "layout": "folder",
+                "segments": [
+                    { "start": 0.0, "end": 0.5, "speaker": "Host" },
+                    { "start": 0.5, "end": 1.0, "speaker": "Guest" }
+                ]
+            }),
+        )
+        .await;
+    assert_eq!(folder["layout"], "folder");
+    assert_eq!(folder["tracks"].as_array().unwrap().len(), 2);
+    assert!(folder["tracks"][0]["uri"].as_str().unwrap().starts_with("mimvox://file/"));
+
+    let mc = mcp
+        .ok(
+            "export_speaker_tracks",
+            json!({
+                "path": src.display().to_string(),
+                "layout": "multichannel",
+                "segments": [
+                    { "start": 0.0, "end": 0.5, "speaker": "Host" },
+                    { "start": 0.5, "end": 1.0, "speaker": "Guest" }
+                ]
+            }),
+        )
+        .await;
+    assert_eq!(mc["layout"], "multichannel");
+    assert_eq!(mc["channels"], 2);
 }

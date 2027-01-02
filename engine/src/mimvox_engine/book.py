@@ -1911,6 +1911,8 @@ def timeline(
             "start": round(start, 3),
             "end": round(min(start + float(m.get("dur") or 0.0), duration_s), 3),
         }
+        if len(s) > 3 and s[3]:
+            row["role"] = str(s[3])
         if i < n_title:
             row["kind"] = "title"
             if n_title == 1 and title:

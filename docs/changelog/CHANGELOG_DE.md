@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* **Eine Spur pro Sprecher exportieren:** Dialoge, Bücher, Synchronisationen und Studio-Spurprojekte lassen sich nun als zeitlich ausgerichtete Einzelspur pro Sprecher speichern — als Ordner mit Dateien oder als Mehrkanal-WAV (`tracks.export_speakers`, `redub.tracks_export` mit `layout`, MCP `export_speaker_tracks`).
 * **Die richtige Größe unter XFCE:** Auf einem XFCE-Desktop mit Fensterskalierung 2x, etwa an einem 4K-Bildschirm, wurde
   Mimvox nur halb so groß dargestellt. Jetzt richtet es sich nach dieser Einstellung.
 * **Amerikanische Schreibweise:** Die englischen Texte der App, der Anleitungen und der Website verwenden jetzt nur noch

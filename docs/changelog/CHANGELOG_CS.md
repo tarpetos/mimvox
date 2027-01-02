@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* **Export stopy pro každého mluvčího:** dialogy, knihy, dabingy a projekty stop ve Studiu lze nyní uložit jako jednu časově zarovnanou stopu pro každého mluvčího — jako složku souborů nebo jeden vícekanálový WAV (`tracks.export_speakers`, `redub.tracks_export` s `layout`, MCP `export_speaker_tracks`).
 * **Správná velikost v XFCE:** v prostředí XFCE s měřítkem oken nastaveným na 2x, například na 4K obrazovce, se Mimvox
   zobrazoval v poloviční velikosti. Teď se tímto nastavením řídí.
 * **Americký pravopis:** anglické texty aplikace, návodů a webu teď používají jen americkou angličtinu. Příkaz, který na

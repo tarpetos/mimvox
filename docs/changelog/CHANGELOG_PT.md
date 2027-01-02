@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* **Exportar uma faixa por locutor:** diálogos, livros, dublagens e projetos de faixas do Studio agora podem ser salvos como uma faixa sincronizada por locutor, em uma pasta de arquivos ou em um único WAV multicanal (`tracks.export_speakers`, `redub.tracks_export` com `layout`, MCP `export_speaker_tracks`).
 * **O tamanho certo no XFCE:** em uma área de trabalho XFCE com a escala das janelas em 2x, como em uma tela 4K, o
   Mimvox aparecia com metade do tamanho. Agora ele segue essa configuração.
 * **Ortografia americana:** os textos em inglês do aplicativo, dos guias e do site agora usam somente o inglês

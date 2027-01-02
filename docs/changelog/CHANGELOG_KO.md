@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* **화자별 트랙 내보내기:** 대화, 오디오북, 더빙 및 스튜디오 트랙 프로젝트를 파일 폴더 또는 단일 멀티채널 WAV 형식의 화자별 시간 정렬 트랙으로 저장할 수 있습니다(`tracks.export_speakers`, `layout` 옵션의 `redub.tracks_export`, MCP `export_speaker_tracks`).
 * **XFCE에서 올바른 크기:** 4K 화면처럼 창 배율을 2배로 설정한 XFCE 데스크톱에서 Mimvox가 절반 크기로 표시되었습니다. 이제 이 설정을 따릅니다.
 * **미국식 철자:** 앱, 안내서, 웹사이트의 영어 텍스트가 이제 미국식 영어만 사용합니다. 서버에서 라이선스를 불러오는 명령은 이제 `mimvox-server license`이며, 이전 철자도 계속 작동합니다.
 
