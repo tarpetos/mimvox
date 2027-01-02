@@ -4,6 +4,8 @@ Follow [CONTRIBUTING.md](../CONTRIBUTING.md), in particular:
 
 - **Comments:** only when fully justified (a workaround, an outside constraint, a measured number), one or two lines.
   Never restate the code, never write module essays or history. When in doubt, leave it out.
+- **American English only**, never British ("license", "color", "canceled"), in everything: documentation, website, app
+  texts, code, comments, commits, pull requests. See "Ground rules".
 - Commit and pull request titles: Conventional Commits, see "Commit messages".
 - Update a branch only by rebasing it onto `origin/master`; never merge `master` into a branch (see "Branch names").
 - No attribution lines in commits or pull requests (no "Generated with", no co-author or session trailers).
